@@ -18,17 +18,27 @@ jobs:
           origin=https://portway-si-frontend-staging.nguyenminh2290.workers.dev
           probe() {
             name="$1"; shift
-            code=$(curl -sS --max-time 40 -o /tmp/si-body -w '%{http_code}' "$@") || code=network_error
+            code=$(curl -sS --max-time 40 -D /tmp/si-headers -o /tmp/si-body -w '%{http_code}' "$@") || code=network_error
             echo "$name: $code"
             if [ "$name" = storage ] || [ "$name" = status ]; then head -c 1500 /tmp/si-body || true; echo; fi
             echo "$name: $code" >> "$GITHUB_STEP_SUMMARY"
           }
           probe status "$base/api/status"
+          test "$code" = 200
+          jq -e '.service == "PortWay SI" and .status == "online" and .ai_configured == true and (.build_marker | type == "string" and length > 0)' /tmp/si-body >/dev/null
           probe storage -H "Origin: $origin" "$base/api/diagnostics/storage"
+          test "$code" = 401
+          jq -e 'type == "object" and (.error | type == "string")' /tmp/si-body >/dev/null
           probe cors_allowed -X OPTIONS -H "Origin: $origin" -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type,authorization' "$base/api/research-assist"
+          test "$code" = 204
+          tr -d '\r' < /tmp/si-headers | grep -Fix "access-control-allow-origin: $origin"
+          tr -d '\r' < /tmp/si-headers | grep -i '^access-control-allow-headers:' | grep -Eiq '(^|[,[:space:]])authorization([,[:space:]]|$)'
           probe cors_denied -X OPTIONS -H 'Origin: https://invalid.example' -H 'Access-Control-Request-Method: POST' "$base/api/research-assist"
+          test "$code" = 403
+          if grep -qi '^access-control-allow-origin:' /tmp/si-headers; then echo 'Unexpected CORS authorization on denied origin'; exit 1; fi
           probe pi_missing -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{}' "$base/api/pi/verify"
-          probe pi_invalid -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -H 'Authorization: Bearer invalid-test-token-not-real' -d '{}' "$base/api/pi/verify"
+          if [ "$code" != 401 ]; then echo 'pi_missing: expected HTTP 401; verify Pi provider reachability if 502'; exit 1; fi
+          jq -e 'type == "object" and (.error | type == "string")' /tmp/si-body >/dev/null
           probe ai -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"question":"For a synthetic API test, answer only the number: 2+2 = ?","consent":true,"useMemory":false,"store":false}' "$base/api/research-assist"
           if [ "$code" != 200 ]; then echo 'AI HTTP acceptance failed'; exit 1; fi
           if ! jq -e '(.answer // .response // "") | type == "string" and (length > 0)' /tmp/si-body >/dev/null; then
@@ -38,9 +48,13 @@ jobs:
             echo 'Synthetic arithmetic answer check failed'; exit 1
           fi
           echo 'AI HTTP, JSON answer and basic arithmetic check: PASS; broader semantic correctness, storage and Pi login remain unverified.' >> "$GITHUB_STEP_SUMMARY"
-          probe rag -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"query":"logistics"}' "$base/api/knowledge/search"
+          probe rag -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"query":"WTO"}' "$base/api/knowledge/search"
           if [ "$code" != 200 ]; then echo 'RAG endpoint acceptance failed'; exit 1; fi
-          jq -e '(.records | type == "array") and (.records | all(.approval_status == "approved" and (.source_url | startswith("https://"))))' /tmp/si-body >/dev/null
+          jq -e '(.records | type == "array" and length > 0) and (.records | all(.approval_status == "approved" and (.source_url | startswith("https://")))) and (.records | any(.id == "P101" and (.source_url | test("^https://(www[.])?wto[.]org/"))))' /tmp/si-body >/dev/null
           jq -r '"RAG returned records: " + (.records | length | tostring)' /tmp/si-body >> "$GITHUB_STEP_SUMMARY"
           probe memory_unauthenticated -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"action":"read","consent":true}' "$base/api/memory"
           if [ "$code" != 401 ]; then echo 'Memory unauthorized access check failed'; exit 1; fi
+          # Check the real provider last so storage, CORS, RAG and AI evidence remains visible on upstream outages.
+          probe pi_invalid -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -H 'Authorization: Bearer invalid-test-token-not-real' -d '{}' "$base/api/pi/verify"
+          if [ "$code" != 401 ]; then echo "Pi invalid-token check BLOCKED/FAIL: expected 401; got $code (502 means verification unavailable)."; exit 1; fi
+          jq -e '(.code == "PI_AUTH_REJECTED") and (.verified != true)' /tmp/si-body >/dev/null

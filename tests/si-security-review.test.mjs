@@ -36,3 +36,129 @@ test('MCP route authenticates, filters records and rejects mutation',async()=>{
 
 import { reviewDueKnowledge } from '../modules/knowledge-cron.mjs';
 test('Cron review is bounded and read only',async()=>{let sql;const e={KNOWLEDGE_DB:{prepare:s=>{sql=s;return {all:async()=>({results:[{id:'synthetic'}]})}}}};assert.deepEqual(await reviewDueKnowledge(e),{due:1});assert.match(sql,/^SELECT /);assert.match(sql,/LIMIT 20/);assert.match(sql,/review_due_at/);await assert.rejects(reviewDueKnowledge({}));await assert.rejects(reviewDueKnowledge({KNOWLEDGE_DB:{prepare:()=>{throw Error('offline')}}}));let pending;await worker.scheduled({},e,{waitUntil:p=>{pending=p}});await pending;});
+
+import { portwayDateICT } from '../frontend/lib/portway/as-of.mjs';
+test('ICT server date changes at 17:00 UTC, including month and year rollover', () => {
+  for (const [instant, expected] of [
+    ['2026-11-27T16:59:59.999Z', '2026-11-27'],
+    ['2026-11-27T17:00:00.000Z', '2026-11-28'],
+    ['2026-11-30T17:00:00.000Z', '2026-12-01'],
+    ['2026-12-31T16:59:59.999Z', '2026-12-31'],
+    ['2026-12-31T17:00:00.000Z', '2027-01-01'],
+  ]) assert.equal(portwayDateICT(new Date(instant)), expected);
+});
+
+test('Worker research prompt uses trusted server ICT date before curated/user data', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-27T17:00:00.000Z') });
+  const checkedEnv = { ...env, AI: { run: async (_model, options) => {
+    const [system, user] = options.messages;
+    assert.match(system.content, /^Ngày tham chiếu do máy chủ xác định: 2026-11-28 \(Asia\/Ho_Chi_Minh, ICT\/UTC\+07:00\)/);
+    assert.match(system.content, /không phải bằng chứng dữ kiện bên ngoài đã được cập nhật/);
+    assert.doesNotMatch(system.content, /1970-01-01/);
+    assert.match(user.content, /1970-01-01/);
+    return { response: 'Synthetic answer' };
+  } } };
+  const response = await worker.fetch(req('/api/research-assist', JSON.stringify({ question: 'Hôm nay? Client date: 1970-01-01', today: '1970-01-01' })), checkedEnv, {});
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).answer, 'Synthetic answer');
+});
+
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+test('RAG executes actual staging schema and returns approved WTO source for its acronym and names', async () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec(readFileSync(new URL('../migrations/0001_knowledge.sql', import.meta.url), 'utf8'));
+    const insert = db.prepare('INSERT INTO portway_knowledge (id, title, body, source_title, source_organization, source_url, approval_status, evidence_status, modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    const source = ['Trade Facilitation Agreement', 'World Trade Organization', 'https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm'];
+    insert.run('P101', 'Hiệp định Thuận lợi hóa Thương mại', 'Hồ sơ tham chiếu tổng hợp.', ...source, 'approved', 'unknown', '2026-11-01');
+    insert.run('draft', 'Mục chưa duyệt', 'WTO logistics draft', ...source, 'draft', 'unknown', '2026-11-28');
+    insert.run('insecure', 'Mục nguồn không an toàn', 'WTO logistics insecure', source[0], source[1], 'http://example.invalid/wto', 'approved', 'unknown', '2026-11-28');
+    insert.run('blank', 'Mục trống', '   ', ...source, 'approved', 'unknown', '2026-11-28');
+    insert.run('generic', 'Port logistics', 'Thông tin logistics.', 'Logistics data', 'Other publisher', 'https://example.invalid/port', 'approved', 'unknown', '2026-11-28');
+    const d1 = { prepare: sql => ({ bind: (...args) => ({ all: async () => ({ results: db.prepare(sql).all(...args) }) }) }) };
+    const query = async (q) => {
+      const result = await worker.fetch(req('/api/knowledge/search', JSON.stringify({ query: q })), {...env,KNOWLEDGE_DB:d1}, {});
+      assert.equal(result.status, 200);
+      return (await result.json()).records;
+    };
+    for (const q of ['WTO', 'WTO?', 'World Trade Organization', 'Tổ chức Thương mại Thế giới', 'to chuc thuong mai the gioi']) {
+      const records = await query(q);
+      assert.deepEqual(records.map(x => x.id), ['P101'], q);
+      assert.equal(records[0].evidence_status, 'unknown');
+      assert.equal(records[0].last_checked_at, '');
+    }
+    assert.deepEqual((await query('logistics WTO')).map(x => x.id), ['P101', 'generic']);
+    assert.deepEqual((await query('wtoexample')).map(x => x.id), []);
+  } finally {
+    db.close();
+  }
+});
+
+test('Pi verification distinguishes explicit upstream rejection, outage, and invalid identity', async () => {
+  const original = globalThis.fetch;
+  const authorization = 'Bearer synthetic-opaque-not-real';
+  const verify = () => worker.fetch(req('/api/pi/verify', '{}', {Authorization:authorization}),env,{});
+  try {
+    const scenarios = [
+      [() => new Response('', {status:401}), 401, 'PI_AUTH_REJECTED'],
+      [() => new Response('', {status:302,headers:{Location:'https://redirect.test/identity'}}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('', {status:403}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('', {status:429}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('', {status:503}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => { throw new Error('timeout'); }, 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('invalid JSON'), 502, 'PI_INVALID_IDENTITY'],
+      [() => Response.json({user:{}}), 502, 'PI_INVALID_IDENTITY'],
+    ];
+    for (const [upstream, status, code] of scenarios) {
+      let calls = 0;
+      globalThis.fetch = async (url, options) => {
+        assert.equal(url, 'https://api.minepi.com/v2/me');
+        assert.equal(options.headers.Authorization, authorization);
+        assert.equal(options.redirect, 'manual');
+        calls++;
+        assert.ok(options.signal instanceof AbortSignal);
+        return upstream();
+      };
+      const response = await verify();
+      const body = await response.json();
+      assert.equal(response.status, status);
+      assert.equal(body.code, code);
+      assert.notEqual(body.verified, true);
+      assert.equal(JSON.stringify(body).includes(authorization), false);
+      assert.equal(calls, 1);
+    }
+    globalThis.fetch = async () => Response.json({uid:'test-pioneer',username:'test'});
+    const response = await verify();
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {verified:true,user:{uid:'test-pioneer',username:'test'}});
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+
+test('redirected Pi identity cannot read Memory or add preferences to chat', async () => {
+  const original = globalThis.fetch;
+  let upstreamCalls = 0;
+  let kvCalls = 0;
+  const headers = {Authorization:'Bearer synthetic-opaque-not-real'};
+  const e = {...env, MEMORY_KV:{get:async()=>{kvCalls++;throw Error('unexpected KV read');}}};
+  try {
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, 'https://api.minepi.com/v2/me');
+      assert.equal(options.redirect, 'manual');
+      upstreamCalls++;
+      return new Response('', {status:307, headers:{Location:'https://redirect.test/private'}});
+    };
+    const read = await worker.fetch(req('/api/memory', '{"action":"read","consent":true}', headers),e,{});
+    assert.equal(read.status, 502);
+    assert.equal(read.headers.get('cache-control'), 'no-store');
+    assert.equal(await memoryContext(req('/api/research-assist','{}',headers),e,true), '');
+    assert.equal(upstreamCalls,2);
+    assert.equal(kvCalls,0);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

@@ -1,3 +1,4 @@
+import { verifyPiIdentity } from "./pi-auth.mjs";
 const allowed={language:["vi","en"],format:["brief","detailed"],units:["metric","imperial"]};
 function clean(input){if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Invalid preferences");const out={};for(const [k,v] of Object.entries(input)){if(!Object.hasOwn(allowed,k)||!allowed[k].includes(v))throw Error("Unsupported preference");out[k]=v;}return out;}
 export async function preferenceMemory(env,uid,input){
@@ -13,9 +14,8 @@ export async function preferenceMemory(env,uid,input){
  return {saved:true,preferences};
 }
 export async function verifiedUid(request,fetchIdentity=fetch){
- const authorization=request.headers.get("Authorization")||"";
- if(!authorization.startsWith("Bearer ")||authorization.length<20)return null;
- try{const res=await fetchIdentity("https://api.minepi.com/v2/me",{headers:{Authorization:authorization,Accept:"application/json"},signal:AbortSignal.timeout(10000),redirect:"error"});if(!res.ok)return null;const data=await res.json();const uid=(data?.user||data)?.uid;return typeof uid==="string"&&uid.length>0&&uid.length<=256?uid:null;}catch{return null;}
+ const result=await verifyPiIdentity(request,fetchIdentity);
+ return result.kind==="verified"?result.user.uid:null;
 }
 export async function memoryContext(request,env,enabled,fetchIdentity=fetch){
  if(enabled!==true||!env.MEMORY_KV)return "";

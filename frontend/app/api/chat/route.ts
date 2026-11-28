@@ -1,3 +1,4 @@
+import { portwayDateICT } from "@/lib/portway/as-of.mjs";
 import { CHAT_PRIMARY_MODEL, chatFallbackModel, classifyGatewayIssue, sameAccountRetryIsBlocked } from "@/lib/portway/chat-diagnostics";
 import { formatEmployeeLearningContext } from "@/lib/portway/employee-learning";
 import { gateway, generateText, isStepCount } from "ai";
@@ -70,7 +71,7 @@ export async function POST(req: Request) {
       return answer && hasAnswerContent(answer) ? Response.json({answer}) : fail("unreadable_answer",502);
     } catch { return fail("generation_failed",502); }
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = portwayDateICT();
 
   const latestQuestion = messages.at(-1)?.content ?? "";
   const businessReferences = formatBusinessReferenceContext(latestQuestion);
