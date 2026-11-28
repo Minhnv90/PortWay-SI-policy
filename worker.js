@@ -487,7 +487,7 @@ async function handleKnowledge(request, env, headers, url) {
 
 export default {
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(reviewDueKnowledge(env).then(result => console.log('Knowledge review due count:',result.due)));
+    ctx.waitUntil(reviewDueKnowledge(env).then(result => console.log('PortWay knowledge review queue:', JSON.stringify({ due: result.due, record_ids: result.record_ids }))).catch(error => console.error('PortWay knowledge review queue unavailable:', error?.message || 'unknown error')));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
