@@ -9,7 +9,6 @@
     "https://www.oecd.org/en/publications/asia-capital-markets-report-2026_08f87bed-en/full-report/methodology-for-data-collection-and-classification_8d67a868.html",
     "https://www.reuters.com/legal/government/us-senate-vote-advancing-landmark-crypto-bill-2026-09-15/",
     "https://www.everycrsreport.com/files/2026-09-15_IF13313_244ddb7aea18c9000074e0be4d418d15c846d2ef.pdf",
-    "https://crypency.com/regulation/asia"
   ],
   "records": [
     {
@@ -74,5 +73,5 @@
     }
   ],
   "review_due_at": "2026-12-05",
-  "notes": "Preliminary source review; verify against primary regulators before individual approval. No implication of payment legality, token approval or price."
+  "notes": "BẢN NHÁP CHƯA ĐỦ ĐIỀU KIỆN RAG. Danh sách nguồn hiện thiếu nguồn pháp quy sơ cấp cho nhiều quốc gia; nguồn tổng hợp phi cơ quan đã loại bỏ. Mỗi mục jurisdiction phải được kiểm tra trực tiếp với regulator/law gazette, xác định ngày ban hành, hiệu lực, trạng thái (proposal/enacted/effective), và chỉ ghi VERIFIED sau khi mở/đối chiếu nguồn. Không suy diễn tính hợp pháp thanh toán, cấp phép token, hay giá."
 }
