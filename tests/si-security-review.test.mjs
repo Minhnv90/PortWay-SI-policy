@@ -23,7 +23,7 @@ test('GET diagnostics preflight permits authorization',async()=>{const r=await w
 
 test('MCP route authenticates, filters records and rejects mutation',async()=>{
  const token='synthetic-mcp-token'; let reads=0;
- const e={...env,MCP_READ_TOKEN:token,KNOWLEDGE_DB:{prepare:()=>{reads++;return {bind:()=>({all:async()=>({results:[{title:'Approved',approval_status:'approved',source_url:'https://example.com/source'},{title:'Draft',approval_status:'draft',source_url:'https://example.com/draft'},{title:'Unsafe',approval_status:'approved',source_url:'http://example.com'}]})})}}}};
+ const e={...env,MCP_READ_TOKEN:token,KNOWLEDGE_DB:{prepare:()=>{reads++;return {bind:()=>({all:async()=>({results:[{title:'Approved',approval_status:'approved',source_url:'https://example.com/source',body:'Synthetic approved evidence'},{title:'Draft',approval_status:'draft',source_url:'https://example.com/draft'},{title:'Unsafe',approval_status:'approved',source_url:'http://example.com'}]})})}}}};
  const call=(method,params={},auth=token,origin='https://example.com')=>worker.fetch(req('/api/mcp',JSON.stringify({jsonrpc:'2.0',id:1,method,params}),{Authorization:'Bearer '+auth,Origin:origin}),e,{});
  assert.equal((await call('tools/list',{},'wrong')).status,401);
  assert.equal((await call('tools/list',{},token,'https://evil.example')).status,403);
@@ -35,7 +35,7 @@ test('MCP route authenticates, filters records and rejects mutation',async()=>{
 });
 
 import { reviewDueKnowledge } from '../modules/knowledge-cron.mjs';
-test('Cron review is bounded and read only',async()=>{let sql;const e={KNOWLEDGE_DB:{prepare:s=>{sql=s;return {all:async()=>({results:[{id:'synthetic'}]})}}}};assert.deepEqual(await reviewDueKnowledge(e),{due:1});assert.match(sql,/^SELECT /);assert.match(sql,/LIMIT 20/);assert.match(sql,/review_due_at/);await assert.rejects(reviewDueKnowledge({}));await assert.rejects(reviewDueKnowledge({KNOWLEDGE_DB:{prepare:()=>{throw Error('offline')}}}));let pending;await worker.scheduled({},e,{waitUntil:p=>{pending=p}});await pending;});
+test('Cron review is bounded and read only',async()=>{let sql;const e={KNOWLEDGE_DB:{prepare:s=>{sql=s;return {all:async()=>({results:[{id:'synthetic'}]})}}}};assert.deepEqual(await reviewDueKnowledge(e),{due:1,record_ids:['synthetic']});assert.match(sql,/^SELECT /);assert.match(sql,/LIMIT 20/);assert.match(sql,/review_due_at/);await assert.rejects(reviewDueKnowledge({}));await assert.rejects(reviewDueKnowledge({KNOWLEDGE_DB:{prepare:()=>{throw Error('offline')}}}));let pending;await worker.scheduled({},e,{waitUntil:p=>{pending=p}});await pending;});
 
 import { portwayDateICT } from '../frontend/lib/portway/as-of.mjs';
 test('ICT server date changes at 17:00 UTC, including month and year rollover', () => {
