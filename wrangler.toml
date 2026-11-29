@@ -8,7 +8,7 @@ AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 
 # Read-only daily review queue. Does not approve or modify knowledge.
 [triggers]
-crons = ["0 0 * * *"]
+crons = ["0 */6 * * *"]
 
 # After creating a D1 database, configure its binding separately.
 
