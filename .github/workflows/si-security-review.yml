@@ -1,5 +1,8 @@
 name: SI security regression
 on:
+  push:
+    branches:
+      - staging/si-handover
   pull_request:
   workflow_dispatch:
 permissions:
