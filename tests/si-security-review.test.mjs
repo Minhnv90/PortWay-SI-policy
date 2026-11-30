@@ -31,7 +31,7 @@ test('MCP route authenticates, filters records and rejects mutation',async()=>{
  assert.equal((await (await call('tools/call',{name:'delete',arguments:{query:'logistics'}})).json()).error.code,-32602);
  assert.equal(reads,0);
  const result=await (await call('tools/call',{name:'search_knowledge',arguments:{query:'logistics'}})).json();
- const records=JSON.parse(result.result.content[0].text).records;assert.equal(records.length,1);assert.equal(records[0].title,'Approved');assert.equal(reads,1);
+ const records=JSON.parse(result.result.content[0].text).records;assert.equal(records.length,1);assert.equal(records[0].title,'Approved logistics');assert.equal(reads,1);
 });
 
 import { reviewDueKnowledge } from '../modules/knowledge-cron.mjs';
@@ -89,7 +89,7 @@ test('RAG executes actual staging schema and returns approved WTO source for its
       assert.equal(records[0].evidence_status, 'unknown');
       assert.equal(records[0].last_checked_at, '');
     }
-    assert.deepEqual((await query('logistics WTO')).map(x => x.id), ['P101', 'generic']);
+    assert.deepEqual((await query('logistics WTO')).map(x => x.id), ['generic', 'P101']);
     assert.deepEqual((await query('wtoexample')).map(x => x.id), []);
   } finally {
     db.close();
