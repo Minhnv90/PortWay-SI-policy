@@ -35,7 +35,7 @@ test("RAG search filters approved HTTPS records and matches Vietnamese/acronym t
   }
   assert.match(sql, /approval_status = 'approved'/);
   assert.match(sql, /source_url LIKE 'https:\\/\\/%'/);
-  assert.match(sql, /trim\\(body\\) <> ''/);
+  assert.ok(sql.includes("trim(body) <> ''"));
   assert.match(sql, /LIMIT 500/);
 });
 
