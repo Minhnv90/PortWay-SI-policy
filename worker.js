@@ -423,28 +423,33 @@ const KNOWLEDGE_TABLE = "portway_knowledge";
 const KNOWLEDGE_FIELDS = ["id","title","category","geography","entities","claim","summary","body","source_title","source_organization","source_url","source_type","published_at","effective_at","retrieved_at","last_checked_at","legal_status","project_stage","designed_capacity","actual_throughput","evidence_status","confidence_rationale","counter_evidence","unknowns","reviewer","approval_status","review_due_at","tags"];
 const APPROVAL_STATES = ["draft","needs_review","approved","archived"];
 const safeText = (value, max = 12000) => String(value ?? "").trim().slice(0, max);
+const normalizeKnowledgeText = value => String(value ?? "").normalize("NFD").replace(/\\p{M}/gu, "").replace(/đ/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 async function searchKnowledge(env, question, limit = 5) {
   if (!env.KNOWLEDGE_DB) return [];
-  const normalized = question.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().replace(/\s+/g, " ");
-  const wto = /(?:^|[^\p{L}\p{N}])(?:wto|world trade organization|to chuc thuong mai the gioi)(?=$|[^\p{L}\p{N}])/u.test(normalized);
-  const aliases = wto ? ["wto", "world trade organization", "Tổ chức Thương mại Thế giới", "tổ chức thương mại thế giới", "to chuc thuong mai the gioi"] : [];
-  const exactWto = wto && /^(?:wto|world trade organization|to chuc thuong mai the gioi)[.!?]*$/.test(normalized);
-  const keywords = exactWto ? [] : (question.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).slice(0, 8);
-  const terms = [...new Set([...aliases, ...keywords])];
-  if (!terms.length) return [];
-  const fields = ["id", "title", "category", "geography", "entities", "claim", "summary", "body", "tags", "source_title", "source_organization"];
-  const clauses = terms.map(() => "(" + fields.map(field => field + " LIKE ?").join(" OR ") + ")");
-  const binds = terms.flatMap(term => fields.map(() => "%" + term + "%"));
-  let ranking = "";
-  if (wto) {
-    // Prefer publisher/title matches for WTO terms over generic matches in narrative text.
-    ranking = "CASE WHEN (" + aliases.map(() => "source_title LIKE ? OR source_organization LIKE ?").join(" OR ") + ") THEN 0 ELSE 1 END, ";
-    binds.push(...aliases.flatMap(term => ["%" + term + "%", "%" + term + "%"]));
-  }
-  const sql = "SELECT * FROM " + KNOWLEDGE_TABLE + " WHERE approval_status = 'approved' AND source_url LIKE 'https://%' AND trim(body) <> '' AND (" + clauses.join(" OR ") + ") ORDER BY " + ranking + "modified_at DESC LIMIT ?";
-  binds.push(Math.max(1, Math.min(8, limit)));
-  const result = await env.KNOWLEDGE_DB.prepare(sql).bind(...binds).all();
-  return result.results || [];
+  const normalized = normalizeKnowledgeText(question);
+  const stopWords = new Set(["la","va","cua","cho","voi","nhung","cac","mot","gi","nao","the","duoc","co","trong","ve","tai","tu","den"]);
+  const tokens = [...new Set(normalized.split(/\\s+/).filter(token => token.length >= 2 && !stopWords.has(token)))].slice(0, 12);
+  if (!tokens.length) return [];
+  // Bounded scan keeps Vietnamese accent-insensitive matching correct without requiring a new D1 migration.
+  const result = await env.KNOWLEDGE_DB.prepare(
+    "SELECT * FROM " + KNOWLEDGE_TABLE + " WHERE approval_status = 'approved' AND source_url LIKE 'https://%' AND trim(body) <> '' ORDER BY modified_at DESC LIMIT 500"
+  ).all();
+  const rows = result.results || [];
+  const scored = rows.map(record => {
+    const id = normalizeKnowledgeText(record.id);
+    const searchable = normalizeKnowledgeText([
+      record.id, record.title, record.category, record.geography, record.entities,
+      record.claim, record.summary, record.body, record.tags,
+      record.source_title, record.source_organization
+    ].join(" "));
+    const idExact = id && tokens.some(token => token === id);
+    const hits = tokens.filter(token => searchable.includes(token));
+    const score = (idExact ? 100 : 0) + hits.length * 10 +
+      (normalized && searchable.includes(normalized) ? 30 : 0);
+    return { record, score, hits: hits.length };
+  }).filter(item => item.score > 0 && (item.hits >= 1));
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, Math.max(1, Math.min(8, limit))).map(item => item.record);
 }
 async function handleKnowledge(request, env, headers, url) {
   if (url.pathname === "/api/knowledge/search" && request.method === "POST") {
@@ -583,7 +588,7 @@ export default {
       if (typeof answer !== "string" || !answer.trim()) return Response.json({ error: "Empty AI response." }, { status: 502, headers });
       const usage = tokenUsage(data?.usage);
       const costEstimate = estimateAIListPrice(env.AI_MODEL, usage);
-      return Response.json({ answer: answer.trim(), usage, cost_estimate: costEstimate, curated_sources: curated.map(({id,title,org,url,checked,scope}) => ({id,title,org,url,checked,scope})), evidence_count: evidence.length, knowledge_count: knowledge.length, knowledge_sources: knowledge.map(r => { const status = String(r.evidence_status || "unknown").toLowerCase(); return { title: r.title, geography: r.geography, evidence_status: status, classification: ["verified_primary", "corroborated"].includes(status) ? "ĐÃ XÁC NHẬN" : status === "inference" ? "NHẬN ĐỊNH" : "CHƯA XÁC NHẬN", source_title: r.source_title, organization: r.source_organization, url: r.source_url, published_at: r.published_at, effective_at: r.effective_at, last_checked_at: r.last_checked_at, reviewer: r.reviewer, confidence_rationale: r.confidence_rationale, counter_evidence: r.counter_evidence, unknowns: r.unknowns }; }) }, { headers });
+      return Response.json({ answer: answer.trim(), usage, cost_estimate: costEstimate, curated_sources: curated.map(({id,title,org,url,checked,scope}) => ({id,title,org,url,checked,scope})), evidence_count: evidence.length, knowledge_count: knowledge.length, knowledge_sources: knowledge.map(r => { const status = String(r.evidence_status || "unknown").toLowerCase(); return { id: r.id, title: r.title, geography: r.geography, evidence_status: status, approval_status: r.approval_status, classification: ["verified_primary", "corroborated"].includes(status) ? "ĐÃ XÁC NHẬN" : status === "inference" ? "NHẬN ĐỊNH" : "CHƯA XÁC NHẬN", source_title: r.source_title, organization: r.source_organization, url: r.source_url, published_at: r.published_at, effective_at: r.effective_at, last_checked_at: r.last_checked_at, reviewer: r.reviewer, confidence_rationale: r.confidence_rationale, counter_evidence: r.counter_evidence, unknowns: r.unknowns }; }) }, { headers });
     } catch {
       return Response.json({ error: "Could not reach AI provider." }, { status: 502, headers });
     }
