@@ -14,23 +14,29 @@ test("PortWay knowledge RAG rejects missing, malformed and non-object query bodi
   }
 });
 
-test("RAG search is parameterized and limits to approved HTTPS non-empty sources", async () => {
-  let sql, params;
-  const resultRow = { id: "synthetic", title: "Verified port source", approval_status: "approved", source_url: "https://example.org/source", body: "synthetic test evidence" };
-  const db = { prepare: statement => { sql = statement; return { bind: (...values) => { params = values; return { all: async () => ({ results: [resultRow] }) }; } }; } };
-  const response = await worker.fetch(request(JSON.stringify({ query: "Cái Mép logistics" })), { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: db }, {});
-  assert.equal(response.status, 200);
-  const payload = await response.json();
-  assert.equal(payload.mode, "approved_records_keyword_search");
-  assert.equal(payload.count, 1);
-  assert.equal(payload.records[0].id, "synthetic");
+test("RAG search filters approved HTTPS records and matches Vietnamese/acronym terms", async () => {
+  const rows = [
+    { id: "P101", title: "Hiệp định Thuận lợi hóa Thương mại", source_organization: "World Trade Organization", source_url: "https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm", approval_status: "approved", body: "TFA simplifies customs procedures." },
+    { id: "draft", title: "WTO draft", source_url: "https://example.org/draft", approval_status: "draft", body: "Draft evidence" },
+    { id: "unsafe", title: "WTO unsafe", source_url: "http://example.org/source", approval_status: "approved", body: "Unsafe source" },
+    { id: "blank", title: "WTO blank", source_url: "https://example.org/blank", approval_status: "approved", body: "  " }
+  ];
+  let sql;
+  const db = { prepare: statement => { sql = statement; return { all: async () => ({ results: rows }) }; } };
+  const search = async query => {
+    const response = await worker.fetch(request(JSON.stringify({ query })), { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  for (const query of ["P101", "WTO", "thuan loi thuong mai", "Tổ chức Thương mại Thế giới"]) {
+    const payload = await search(query);
+    assert.equal(payload.count, 1, query);
+    assert.equal(payload.records[0].id, "P101", query);
+  }
   assert.match(sql, /approval_status = 'approved'/);
-  assert.match(sql, /source_url LIKE 'https:\/\/%'/);
-  assert.match(sql, /trim\(body\) <> ''/);
-  assert.match(sql, /LIMIT \?/);
-  assert.ok(params.includes("%logistics%"));
-  assert.ok(!sql.includes("logistics"));
-  assert.ok(!sql.includes("Cái Mép"));
+  assert.match(sql, /source_url LIKE 'https:\\/\\/%'/);
+  assert.match(sql, /trim\\(body\\) <> ''/);
+  assert.match(sql, /LIMIT 500/);
 });
 
 test("knowledge search fails closed when D1 is unavailable and rejects foreign origins", async () => {
@@ -47,7 +53,7 @@ test("research-assist passes conservative evidence labels and provenance to AI a
     { id: "inference", title: "Inference record", geography: "Vietnam", claim: "Synthetic inference", summary: "Derived", body: "SYNTHETIC_INFERENCE_BODY", approval_status: "approved", evidence_status: "inference", source_title: "Analysis", source_organization: "Research desk", source_url: "https://source.example/analysis", last_checked_at: "2026-03-01", confidence_rationale: "Analytical interpretation", counter_evidence: "Alternative explanation", unknowns: "Not independently confirmed" },
     { id: "unknown", title: "Unknown record", geography: "Vietnam", claim: "Unverified claim", summary: "Unknown", body: "SYNTHETIC_UNKNOWN_BODY", approval_status: "approved", source_url: "https://source.example/unknown" }
   ];
-  const db = { prepare: sql => ({ bind: (...params) => ({ all: async () => ({ results: records }) }) }) };
+  const db = { prepare: sql => ({ all: async () => ({ results: records }) }) };
   const env = {
     ALLOWED_ORIGINS: "https://example.com",
     AI_MODEL: "test-model",
@@ -56,7 +62,7 @@ test("research-assist passes conservative evidence labels and provenance to AI a
   };
   const response = await worker.fetch(new Request("https://worker.example/api/research-assist", {
     method: "POST", headers: { Origin: "https://example.com", "Content-Type": "application/json" },
-    body: JSON.stringify({ question: "Nghiên cứu dữ liệu cảng giả lập" })
+    body: JSON.stringify({ question: "synthetic" })
   }), env, {});
   assert.equal(response.status, 200);
   assert.match(messages[0].content, /classification ĐÃ XÁC NHẬN/);
