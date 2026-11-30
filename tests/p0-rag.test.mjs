@@ -22,7 +22,7 @@ test("RAG search filters approved HTTPS records and matches Vietnamese/acronym t
     { id: "blank", title: "WTO blank", source_url: "https://example.org/blank", approval_status: "approved", body: "  " }
   ];
   let sql;
-  const db = { prepare: statement => { sql = statement; return { all: async () => ({ results: rows }) }; } };
+  const db = { prepare: statement => { sql = statement; return { all: async () => ({ results: rows.filter(row => row.approval_status === "approved" && /^https:\/\//i.test(row.source_url) && String(row.body || "").trim()) }) }; } };
   const search = async query => {
     const response = await worker.fetch(request(JSON.stringify({ query })), { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: db }, {});
     assert.equal(response.status, 200);
