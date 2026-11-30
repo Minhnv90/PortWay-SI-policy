@@ -440,7 +440,7 @@ async function searchKnowledge(env, question, limit = 5) {
     const searchable = normalizeKnowledgeText([
       record.id, record.title, record.category, record.geography, record.entities,
       record.claim, record.summary, record.body, record.tags,
-      record.source_title, record.source_organization
+      record.source_title, record.source_organization, record.source_url
     ].join(" "));
     const idExact = id && tokens.some(token => token === id);
     const hits = tokens.filter(token => searchable.includes(token));
