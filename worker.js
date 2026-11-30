@@ -423,12 +423,12 @@ const KNOWLEDGE_TABLE = "portway_knowledge";
 const KNOWLEDGE_FIELDS = ["id","title","category","geography","entities","claim","summary","body","source_title","source_organization","source_url","source_type","published_at","effective_at","retrieved_at","last_checked_at","legal_status","project_stage","designed_capacity","actual_throughput","evidence_status","confidence_rationale","counter_evidence","unknowns","reviewer","approval_status","review_due_at","tags"];
 const APPROVAL_STATES = ["draft","needs_review","approved","archived"];
 const safeText = (value, max = 12000) => String(value ?? "").trim().slice(0, max);
-const normalizeKnowledgeText = value => String(value ?? "").normalize("NFD").replace(/\\p{M}/gu, "").replace(/đ/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const normalizeKnowledgeText = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 async function searchKnowledge(env, question, limit = 5) {
   if (!env.KNOWLEDGE_DB) return [];
   const normalized = normalizeKnowledgeText(question);
   const stopWords = new Set(["la","va","cua","cho","voi","nhung","cac","mot","gi","nao","the","duoc","co","trong","ve","tai","tu","den"]);
-  const tokens = [...new Set(normalized.split(/\\s+/).filter(token => token.length >= 2 && !stopWords.has(token)))].slice(0, 12);
+  const tokens = [...new Set(normalized.split(/\s+/).filter(token => token.length >= 2 && !stopWords.has(token)))].slice(0, 12);
   if (!tokens.length) return [];
   // Bounded scan keeps Vietnamese accent-insensitive matching correct without requiring a new D1 migration.
   const result = await env.KNOWLEDGE_DB.prepare(
