@@ -60,8 +60,9 @@ The Pi login button sends the Pi SDK access token to this app's Worker at `POST 
 See [`KNOWLEDGE_ENGINE.md`](./KNOWLEDGE_ENGINE.md) for the separate Cloudflare D1 schema, migration, admin ingestion API, approved-record search, and deployment instructions. The D1 binding and `KNOWLEDGE_ADMIN_TOKEN` must be configured before knowledge retrieval or ingestion will work.
 
 
-## Commercial logistics intelligence roadmap
 
-See [`docs/PORTWAY_COMMERCIAL_INTELLIGENCE.md`](./docs/PORTWAY_COMMERCIAL_INTELLIGENCE.md) for the business-development workflow, lead/partner discovery, route and RFQ comparison, supply-chain cost model, privacy/evidence controls, sellable service packages, and acceptance tests.
+## Commercial logistics intelligence
 
-Initial Cái Mép–Thị Vải research seeds are staged in [`knowledge-seeds/2026-12-01-cai-mep-commercial-research.json`](./knowledge-seeds/2026-12-01-cai-mep-commercial-research.json). All four records are `needs_review`; they are not in D1 and must not be treated as approved RAG knowledge until a human reviewer checks each source and approves through the controlled process.
+See [`docs/PORTWAY-SI-commercial-logistics-intelligence.md`](./docs/PORTWAY-SI-commercial-logistics-intelligence.md) for the commercial workflow, service packages, evidence and privacy rules, and pilot acceptance criteria. The detailed D1 workspace schema is in [`migrations/0002_commercial_workspace.sql`](./migrations/0002_commercial_workspace.sql); it is staging-only and must not be applied until tenant authentication and isolation tests are accepted.
+
+Current research packets are under `knowledge/drafts/` and remain `needs_review` with `rag_enabled=false`; they are not live D1 records or approved customer-facing facts. See `knowledge/staging/` for the controlled review/import runbook.
