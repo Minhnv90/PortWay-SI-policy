@@ -3,6 +3,8 @@ import { reviewDueKnowledge } from "./modules/knowledge-cron.mjs";
 import { knowledgeMcp } from "./modules/knowledge-mcp.mjs";
 import { preferenceMemory, memoryContext } from "./modules/memory.mjs";
 import { verifyPiIdentity } from "./modules/pi-auth.mjs";
+import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
+import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
 const localPortWayKnowledge = [
   {
     "id": "cmit-overview",
@@ -497,6 +499,22 @@ export default {
     const headers = cors(request, env);
     if (!headers) return new Response("Origin not allowed", { status: 403 });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+    if (url.pathname === "/api/workspaces" && request.method === "GET") {
+      const h = { ...headers, "Cache-Control": "no-store" };
+      const identity = await verifyCloudflareAccess(request, env);
+      if (identity.kind === "missing" || identity.kind === "rejected") {
+        return Response.json({ error: "Cloudflare Access authentication required." }, { status: 401, headers: h });
+      }
+      if (identity.kind !== "verified") {
+        return Response.json({ error: identity.kind === "misconfigured" ? "Enterprise sign-in is not configured." : "Enterprise identity verification unavailable." }, { status: 503, headers: h });
+      }
+      try {
+        const workspaces = await listWorkspaceMemberships(env, identity.principal);
+        return Response.json({ workspaces, identity_provider: "cloudflare_access" }, { headers: h });
+      } catch {
+        return Response.json({ error: "Workspace directory unavailable. Apply the reviewed staging migration before onboarding." }, { status: 503, headers: h });
+      }
+    }
     if (request.method === "GET" && url.pathname === "/api/port-weather") return handlePortWeather(url, headers, ctx);
     if (request.method === "GET" && url.pathname === "/api/diagnostics/storage") {
       if (!env.MCP_READ_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.MCP_READ_TOKEN) return Response.json({error:"Authentication required"},{status:401,headers:{...headers,"Cache-Control":"no-store"}});
