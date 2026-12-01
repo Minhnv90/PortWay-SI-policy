@@ -87,3 +87,46 @@ test("fails closed when staging D1 is unavailable", async () => withJwks(async (
   const response = await worker.fetch(request(JSON.stringify({ display_name: "Pilot" }), await token()), env, {});
   assert.equal(response.status, 503);
 }));
+
+test("rejects non-JSON media types that merely contain application/json", async () => withJwks(async () => {
+  const response = await worker.fetch(new Request("https://worker.example/api/workspaces", {
+    method: "POST",
+    headers: {
+      Origin: "https://example.com",
+      "Content-Type": "text/plain; x=application/json",
+      "Cf-Access-Jwt-Assertion": await token()
+    },
+    body: JSON.stringify({ display_name: "Must be rejected" })
+  }), { ...env, KNOWLEDGE_DB: fakeDb() }, {});
+  assert.equal(response.status, 415);
+}));
+
+test("valid Access identity cannot be overridden by spoofed headers or body fields", async () => withJwks(async () => {
+  const db = fakeDb();
+  const response = await worker.fetch(new Request("https://worker.example/api/workspaces", {
+    method: "POST",
+    headers: {
+      Origin: "https://example.com",
+      "Content-Type": "application/json; charset=utf-8",
+      "Cf-Access-Jwt-Assertion": await token("verified-subject-A"),
+      "X-Email": "victim@example.com",
+      "X-Workspace-Id": "victim-workspace",
+      "X-User-Id": "victim-user"
+    },
+    body: JSON.stringify({
+      display_name: "A workspace",
+      owner_subject: "victim-subject-B",
+      workspace_id: "victim-workspace",
+      userId: "victim-user",
+      tenantId: "victim-tenant"
+    })
+  }), { ...env, KNOWLEDGE_DB: db }, {});
+  assert.equal(response.status, 201);
+  assert.equal(db.statements.length, 2);
+  assert.deepEqual(db.statements[0].params.slice(1), [
+    "A workspace", "verified-subject-A", "cloudflare_access"
+  ]);
+  assert.deepEqual(db.statements[1].params.slice(1), [
+    "verified-subject-A", "cloudflare_access"
+  ]);
+}));
