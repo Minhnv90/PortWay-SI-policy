@@ -7,10 +7,14 @@
 
 ## 1. CMIT – TCTT shared berth
 
+- **Government corroboration:** a Government of Viet Nam / Ho Chi Minh City government news page dated 2026-10-10 reports that commercial operation began on 2026-10-09. This independently corroborates the event date and the 1,200 m connected berth. Source: https://tphcm.chinhphu.vn/cai-mep-thi-vai-dua-ben-chung-vao-khai-thac-tang-nang-luc-tiep-nhan-tau-lon-101261009223032572.htm
+- **Operator primary source:** CMIT's 2026-10-09 announcement is the primary operator source for the shared-berth arrangement and its stated potential. Source: https://www.cmit.com.vn/vi/News/cmit-and-tctt-officially-launch-commercial-operations-at-joint-berth
+
 - **Source-reported event:** CMIT and TCTT announced commercial operation of the shared berth on 2026-10-09.
 - **Source-reported infrastructure:** connected berth length 1,200 m; the operator describes the arrangement as able to handle three large mother vessels simultaneously.
 - **Source-reported potential:** the operator reports potential additional throughput capacity of approximately 30–40% per terminal, equivalent to 400,000–500,000 TEU/year per terminal. Treat this as operator-reported potential, not verified actual throughput.
-- **Evidence boundary:** this does not prove current berth windows, vessel calls, actual throughput, service frequency, or slot availability.
+- **Trial operation evidence:** CMIT reported that ZIM SHENZHEN (335.23 m, 102,517 DWT) was handled at the joint berth on 07–08/09/2026, with approximately 3,200 TEU handled during nearly one day. This supports a specific historical trial operation only. Source: https://www.cmit.com.vn/vi/News/cmit-and-tctt-successfully-operate-the-first-trial-vessel-call-at-the-joint-berth-connecting-the-two-terminals
+- **Evidence boundary:** this does not prove current berth windows, current vessel calls, actual annual throughput, service frequency, or slot availability.
 - **Primary sources:**  
   - CMIT announcement: https://www.cmit.com.vn/vi/News/cmit-and-tctt-officially-launch-commercial-operations-at-joint-berth  
   - VIMC report: https://vimc.co/cmit-va-tctt-dua-ben-chung-tai-cai-mep-thi-vai-vao-khai-thac-thuong-mai/
@@ -33,9 +37,9 @@
 - **Classification:** proposal / recommendation reported by VIMC. This source alone does not establish government approval, funding allocation, construction commencement, completion, or operational depth.
 - Source: https://vimc.co/kien-nghi-nang-cap-luong-hang-hai-phuc-vu-du-an-cang-trung-chuyen-quoc-te-can-gio/
 
-## 5. Required reviewer checks before D1 ingestion
+## 5. Evidence quality and reviewer checks before D1 ingestion
 
-1. Open and archive the full primary-source pages; record retrieval timestamp (Asia/Ho_Chi_Minh).
+1. Archive the full CMIT operator announcement and the government news corroboration; record retrieval timestamp (Asia/Ho_Chi_Minh).
 2. Separate designed capacity, operator-reported potential, and actual throughput into distinct fields.
 3. Confirm whether the Ministry article's regional counts are still current.
 4. Obtain current official nautical notices and terminal operating data before stating channel/berth restrictions.
