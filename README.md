@@ -61,8 +61,11 @@ See [`KNOWLEDGE_ENGINE.md`](./KNOWLEDGE_ENGINE.md) for the separate Cloudflare D
 
 
 
+
 ## Commercial logistics intelligence
 
-See [`docs/PORTWAY-SI-commercial-logistics-intelligence.md`](./docs/PORTWAY-SI-commercial-logistics-intelligence.md) for the commercial workflow, service packages, evidence and privacy rules, and pilot acceptance criteria. The detailed D1 workspace schema is in [`migrations/0002_commercial_workspace.sql`](./migrations/0002_commercial_workspace.sql); it is staging-only and must not be applied until tenant authentication and isolation tests are accepted.
-
-Current research packets are under `knowledge/drafts/` and remain `needs_review` with `rag_enabled=false`; they are not live D1 records or approved customer-facing facts. See `knowledge/staging/` for the controlled review/import runbook.
+- Product and service design: [`docs/PORTWAY-SI-commercial-logistics-intelligence.md`](./docs/PORTWAY-SI-commercial-logistics-intelligence.md)
+- Readiness audit and technical blockers: [`docs/PORTWAY-COMMERCIAL-READINESS-AUDIT-20261201.md`](./docs/PORTWAY-COMMERCIAL-READINESS-AUDIT-20261201.md)
+- Proposed CAMIL pilot: [`docs/PORTWAY-CAMIL-PILOT-BRIEF-20261201.md`](./docs/PORTWAY-CAMIL-PILOT-BRIEF-20261201.md)
+- Research packets in `knowledge/drafts/` remain `needs_review` and `rag_enabled=false`; they are not live D1 records or approved customer-facing facts.
+- The commercial workspace schema in [`migrations/0002_commercial_workspace.sql`](./migrations/0002_commercial_workspace.sql) is staging-only. Do not apply until tenant authentication and isolation tests are accepted.
