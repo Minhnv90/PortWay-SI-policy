@@ -4,6 +4,8 @@ on:
     branches: [staging/si-handover]
     paths:
       - 'tests/**'
+      - 'worker.js'
+      - 'modules/**'
       - 'scripts/validate-policy-pack.mjs'
       - 'knowledge/drafts/vietnam-policy-pack-20261201.json'
       - '.github/workflows/staging-policy-tests.yml'
@@ -19,7 +21,7 @@ jobs:
         with:
           node-version: 22
       - name: Run policy pack tests
-        run: node --test tests/policy-pack.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Validate review-only pack
         run: node scripts/validate-policy-pack.mjs knowledge/drafts/vietnam-policy-pack-20261201.json --sql-out /tmp/portway-review-only.sql
       - name: Ensure generated SQL cannot approve records
