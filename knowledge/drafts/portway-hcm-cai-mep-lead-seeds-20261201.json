@@ -1,0 +1,101 @@
+{
+  "pack_id": "portway-hcm-cai-mep-lead-seeds-20261201",
+  "pack_date": "2026-12-01",
+  "status": "DRAFT_NEEDS_REVIEW",
+  "rag_enabled": false,
+  "purpose": "Public business-directory seed list for manual qualification; not customers, endorsements, confirmed partner capacity or permission for bulk outreach.",
+  "records": [
+    {
+      "id": "hla-cp-logistics-cai-mep",
+      "legal_name": "CÔNG TY CP LOGISTICS CÁI MÉP",
+      "trading_name": "Logistics Cái Mép",
+      "enterprise_id": "",
+      "location": "B12 TTĐT Chí Linh, phường Tam Thắng, TP.HCM, Việt Nam",
+      "public_business_phone": "0901 011 568",
+      "public_business_email": "ctycp@logisticscaimep.vn",
+      "website": "http://logisticscaimep.vn/",
+      "directory_category": "Logistics; cho thuê kho-bãi-văn phòng; dịch vụ vận chuyển",
+      "source_url": "https://hla-hcm.vn/en/member-directory/",
+      "source_checked_at": "2026-12-01",
+      "lead_hypothesis": "Ứng viên để trao đổi về dịch vụ nghiên cứu khách hàng thuê kho/bãi, tuyến vận tải và kết nối đối tác tại vùng Cái Mép.",
+      "fit_score": null,
+      "fit_status": "unscored_pending_identity_and_needs_check",
+      "verification_needed": [
+        "Tra mã số doanh nghiệp và tình trạng hoạt động",
+        "Xác minh dịch vụ/kho thực tế và địa chỉ vận hành",
+        "Hỏi rõ nhóm khách hàng mục tiêu và tuyến đang khai thác",
+        "Xác nhận người phụ trách kinh doanh qua tổng đài/kênh công khai"
+      ],
+      "caveats": "Thông tin ngành và liên hệ lấy từ danh bạ HLA; chưa xác minh độc lập pháp nhân, năng lực, công suất kho, nhu cầu mua dịch vụ hoặc sự đồng ý nhận tiếp thị."
+    },
+    {
+      "id": "hla-topasia-logistics",
+      "legal_name": "CÔNG TY TNHH TOPASIA LOGISTICS",
+      "trading_name": "TopAsia Logistics",
+      "enterprise_id": "",
+      "location": "Tầng 14, Tòa nhà Robot, 308-308C Điện Biên Phủ, phường Xuân Hòa, TP.HCM, Việt Nam",
+      "public_business_phone": "0903 304 210",
+      "public_business_email": "assistant.hcm@topasia.vn",
+      "website": "",
+      "directory_category": "Đại lý vận tải hàng hóa; kho bãi và lưu giữ hàng hóa",
+      "source_url": "https://hla-hcm.vn/en/member-directory/",
+      "source_checked_at": "2026-12-01",
+      "lead_hypothesis": "Ứng viên để nghiên cứu nhu cầu mở rộng đối tác vận tải/kho và tìm khách hàng theo tuyến.",
+      "fit_score": null,
+      "fit_status": "unscored_pending_identity_and_needs_check",
+      "verification_needed": [
+        "Tra mã số doanh nghiệp và tình trạng hoạt động",
+        "Xác minh website và dịch vụ đang cung cấp",
+        "Xác minh phạm vi địa lý và năng lực kho/đại lý vận tải",
+        "Xác nhận kênh liên hệ doanh nghiệp"
+      ],
+      "caveats": "Danh bạ ghi website đang cập nhật; chưa xác minh năng lực, công suất, tuyến hoặc nhu cầu mua dịch vụ."
+    },
+    {
+      "id": "hla-sp-psa",
+      "legal_name": "CÔNG TY TNHH CẢNG QUỐC TẾ SP-PSA",
+      "trading_name": "SP-PSA International Port",
+      "enterprise_id": "",
+      "location": "Đường liên cảng Cái Mép–Thị Vải, phường Phú Mỹ, TP.HCM, Việt Nam",
+      "public_business_phone": "(0254) 392 4567",
+      "public_business_email": "info@sp-psa.com.vn",
+      "website": "http://www.sp-psa.com.vn/",
+      "directory_category": "Dịch vụ tác nghiệp container; hàng rời; hàng dự án",
+      "source_url": "https://hla-hcm.vn/en/member-directory/",
+      "source_checked_at": "2026-12-01",
+      "lead_hypothesis": "Đối tượng để lập hồ sơ năng lực cảng và kiểm tra xem có nhu cầu dịch vụ nghiên cứu thị trường, kết nối nhà vận tải/khách hàng hay không; không mặc định là khách mua.",
+      "fit_score": null,
+      "fit_status": "unscored_partner_or_market_entity",
+      "verification_needed": [
+        "Đối chiếu thông tin pháp nhân và cảng với cơ quan quản lý",
+        "Xác minh phạm vi dịch vụ và loại hàng tiếp nhận hiện hành",
+        "Tra cứu cut-off, biểu phí, quy trình và kênh báo giá chính thức",
+        "Chỉ đề xuất hợp tác sau khi xác định đầu mối và nhu cầu"
+      ],
+      "caveats": "Danh bạ HLA nêu dịch vụ tác nghiệp container, hàng rời và hàng dự án; chưa có xác nhận trực tiếp về công suất, bảng giá hay hợp tác."
+    },
+    {
+      "id": "hla-transimex-logistics",
+      "legal_name": "CÔNG TY CỔ PHẦN TRANSIMEX LOGISTICS",
+      "trading_name": "Transimex Logistics",
+      "enterprise_id": "",
+      "location": "Tầng 2, Phú Nhuận Plaza, 82 Trần Huy Liệu, phường Cầu Kiệu, TP.HCM, Việt Nam",
+      "public_business_phone": "0948 666 057",
+      "public_business_email": "tmstrans.info@transimex.com.vn",
+      "website": "https://transimextrans.com.vn",
+      "directory_category": "Vận tải đường bộ; vận tải ven biển và viễn dương; đường thủy nội địa; bốc xếp; lưu giữ hàng hóa",
+      "source_url": "https://hla-hcm.vn/en/member-directory/",
+      "source_checked_at": "2026-12-01",
+      "lead_hypothesis": "Ứng viên phù hợp để phỏng vấn nhu cầu tối ưu vận tải đa phương thức và phân tích KPI tuyến; chưa biết có nhu cầu mua dịch vụ hay không.",
+      "fit_score": null,
+      "fit_status": "unscored_pending_identity_and_needs_check",
+      "verification_needed": [
+        "Tra mã số doanh nghiệp và tình trạng hoạt động",
+        "Xác minh phương tiện/tuyến/phạm vi khai thác thực tế",
+        "Làm rõ dữ liệu vận hành nào có thể chia sẻ cho thử nghiệm",
+        "Xác định nhu cầu nghiên cứu/giám sát tuyến"
+      ],
+      "caveats": "Mô tả dịch vụ lấy từ danh bạ HLA; chưa xác minh trực tiếp phương tiện, tuyến, giá hoặc nhu cầu."
+    }
+  ]
+}
