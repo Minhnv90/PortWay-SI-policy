@@ -148,7 +148,7 @@ test("rejects invalid Content-Type variants before any D1 statement", async () =
     const db = sqliteDb();
     try {
       const headers = { "Cf-Access-Jwt-Assertion": await token() };
-      if (contentType !== null) headers["Content-Type"] = contentType;
+      headers["Content-Type"] = contentType;
       const response = await worker.fetch(request(JSON.stringify({ display_name: "Must be rejected" }), headers["Cf-Access-Jwt-Assertion"], headers), { ...env, KNOWLEDGE_DB: db }, {});
       assert.equal(response.status, 415, String(contentType));
       assert.equal(db.statements.length, 0, String(contentType));
