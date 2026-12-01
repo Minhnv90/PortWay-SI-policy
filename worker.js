@@ -499,7 +499,7 @@ export default {
     const headers = cors(request, env);
     if (!headers) return new Response("Origin not allowed", { status: 403 });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-    if (url.pathname === "/api/workspaces" && request.method === "GET") {
+    if (url.pathname === "/api/workspaces" && (request.method === "GET" || request.method === "POST")) {
       const h = { ...headers, "Cache-Control": "no-store" };
       const identity = await verifyCloudflareAccess(request, env);
       if (identity.kind === "missing" || identity.kind === "rejected") {
@@ -508,11 +508,41 @@ export default {
       if (identity.kind !== "verified") {
         return Response.json({ error: identity.kind === "misconfigured" ? "Enterprise sign-in is not configured." : "Enterprise identity verification unavailable." }, { status: 503, headers: h });
       }
+      if (request.method === "GET") {
+        try {
+          const workspaces = await listWorkspaceMemberships(env, identity.principal);
+          return Response.json({ workspaces, identity_provider: "cloudflare_access" }, { headers: h });
+        } catch {
+          return Response.json({ error: "Workspace directory unavailable. Apply the reviewed staging migration before onboarding." }, { status: 503, headers: h });
+        }
+      }
+      if (!env.KNOWLEDGE_DB) return Response.json({ error: "Workspace directory unavailable. Apply the reviewed staging migration before onboarding." }, { status: 503, headers: h });
+      const declaredLength = Number(request.headers.get("Content-Length") || 0);
+      if (declaredLength > 4096) return Response.json({ error: "Workspace request too large." }, { status: 413, headers: h });
+      if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return Response.json({ error: "JSON request required." }, { status: 415, headers: h });
+      let input;
       try {
-        const workspaces = await listWorkspaceMemberships(env, identity.principal);
-        return Response.json({ workspaces, identity_provider: "cloudflare_access" }, { headers: h });
+        const raw = await request.text();
+        if (new TextEncoder().encode(raw).byteLength > 4096) return Response.json({ error: "Workspace request too large." }, { status: 413, headers: h });
+        input = JSON.parse(raw);
       } catch {
-        return Response.json({ error: "Workspace directory unavailable. Apply the reviewed staging migration before onboarding." }, { status: 503, headers: h });
+        return Response.json({ error: "Invalid JSON request." }, { status: 400, headers: h });
+      }
+      if (!input || typeof input !== "object" || Array.isArray(input)) return Response.json({ error: "JSON object required." }, { status: 400, headers: h });
+      const displayName = typeof input.display_name === "string" ? input.display_name.trim() : "";
+      if (!displayName || Array.from(displayName).length > 120) return Response.json({ error: "Workspace name must be 1–120 characters." }, { status: 400, headers: h });
+      const workspaceId = crypto.randomUUID();
+      try {
+        const statements = [
+          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_workspaces (id, display_name, owner_subject, identity_provider) VALUES (?, ?, ?, ?)").bind(workspaceId, displayName, identity.principal.subject, identity.principal.provider),
+          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_workspace_members (workspace_id, member_subject, identity_provider, role, status) VALUES (?, ?, ?, 'owner', 'active')").bind(workspaceId, identity.principal.subject, identity.principal.provider)
+        ];
+        const results = await env.KNOWLEDGE_DB.batch(statements);
+        if (Array.isArray(results) && results.some(result => result?.success === false)) throw new Error("Workspace batch failed");
+        return Response.json({ workspace: { id: workspaceId, display_name: displayName, role: "owner" }, identity_provider: identity.principal.provider }, { status: 201, headers: h });
+      } catch (error) {
+        if (/UNIQUE constraint failed/i.test(String(error?.message || ""))) return Response.json({ error: "A workspace already exists for this enterprise identity." }, { status: 409, headers: h });
+        return Response.json({ error: "Workspace creation unavailable. Verify the reviewed staging migration and database." }, { status: 503, headers: h });
       }
     }
     if (request.method === "GET" && url.pathname === "/api/port-weather") return handlePortWeather(url, headers, ctx);
