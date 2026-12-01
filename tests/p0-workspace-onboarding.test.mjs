@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import worker from "../worker.js";
 
 const env = {
@@ -18,7 +20,7 @@ Object.assign(jwk, { kid: "workspace-test-key", alg: "RS256", use: "sig" });
 async function token(subject = "verified-owner") {
   const now = Math.floor(Date.now() / 1000);
   const header = b64({ alg: "RS256", typ: "JWT", kid: jwk.kid });
-  const payload = b64({ iss: env.ACCESS_ISSUER, aud: env.ACCESS_AUD, sub: subject, exp: now + 300, nbf: now - 5, email: "owner@example.com", email_verified: true });
+  const payload = b64({ iss: env.ACCESS_ISSUER, aud: env.ACCESS_AUD, sub: subject, exp: now + 300, nbf: now - 5, email: subject + "@example.com", email_verified: true });
   const signingInput = header + "." + payload;
   const signature = await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(signingInput));
   return signingInput + "." + Buffer.from(signature).toString("base64url");
@@ -31,10 +33,14 @@ const withJwks = async fn => {
   };
   try { return await fn(); } finally { globalThis.fetch = original; }
 };
-const request = (body, assertion) => new Request("https://worker.example/api/workspaces", {
+const request = (body, assertion, headers = {}) => new Request("https://worker.example/api/workspaces", {
   method: "POST",
-  headers: { Origin: "https://example.com", "Content-Type": "application/json", ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}) },
+  headers: { Origin: "https://example.com", "Content-Type": "application/json", ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}), ...headers },
   body
+});
+const getRequest = (assertion, headers = {}) => new Request("https://worker.example/api/workspaces", {
+  method: "GET",
+  headers: { Origin: "https://example.com", ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}), ...headers }
 });
 const fakeDb = ({ batchError = null } = {}) => {
   const statements = [];
@@ -45,42 +51,87 @@ const fakeDb = ({ batchError = null } = {}) => {
   };
 };
 
-test("POST workspace creates workspace and owner membership from verified Access subject", async () => withJwks(async () => {
-  const db = fakeDb();
-  const response = await worker.fetch(request(JSON.stringify({ display_name: "CAMIL Pilot", owner_subject: "attacker", workspace_id: "victim" }), await token()), { ...env, KNOWLEDGE_DB: db }, {});
-  assert.equal(response.status, 201);
-  const data = await response.json();
-  assert.equal(data.workspace.display_name, "CAMIL Pilot");
-  assert.equal(data.workspace.role, "owner");
-  assert.match(data.workspace.id, /^[0-9a-f-]{36}$/i);
-  assert.equal(db.statements.length, 2);
-  assert.match(db.statements[0].sql, /INSERT INTO pw_workspaces/);
-  assert.deepEqual(db.statements[0].params.slice(1), ["CAMIL Pilot", "verified-owner", "cloudflare_access"]);
-  assert.match(db.statements[1].sql, /INSERT INTO pw_workspace_members/);
-  assert.deepEqual(db.statements[1].params, [data.workspace.id, "verified-owner", "cloudflare_access"]);
-  assert.match(db.statements[1].sql, /'owner', 'active'/);
+// SQLite executes the exact checked-in migration and the actual SQL issued by the Worker.
+const sqliteDb = () => {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(readFileSync(new URL("../migrations/0002_commercial_workspace.sql", import.meta.url), "utf8"));
+  const statements = [];
+  const wrap = (sql, params = []) => ({
+    sql, params,
+    async run() { statements.push({ sql, params }); return sqlite.prepare(sql).run(...params); },
+    async first() { statements.push({ sql, params }); return sqlite.prepare(sql).get(...params) ?? null; },
+    async all() { statements.push({ sql, params }); return { results: sqlite.prepare(sql).all(...params) }; }
+  });
+  return {
+    statements,
+    prepare(sql) { return { bind(...params) { return wrap(sql, params); } }; },
+    async batch(items) {
+      sqlite.exec("BEGIN");
+      try {
+        const results = [];
+        for (const item of items) {
+          statements.push({ sql: item.sql, params: item.params });
+          results.push(sqlite.prepare(item.sql).run(...item.params));
+        }
+        sqlite.exec("COMMIT");
+        return results.map(() => ({ success: true }));
+      } catch (error) {
+        sqlite.exec("ROLLBACK");
+        throw error;
+      }
+    },
+    close() { sqlite.close(); }
+  };
+};
+
+test("POST workspace creates workspace and owner membership from verified Access subject in migrated SQLite", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const response = await worker.fetch(request(JSON.stringify({ display_name: "CAMIL Pilot", owner_subject: "attacker", workspace_id: "victim" }), await token()), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 201);
+    const data = await response.json();
+    assert.equal(data.workspace.display_name, "CAMIL Pilot");
+    assert.equal(data.workspace.role, "owner");
+    assert.match(data.workspace.id, /^[0-9a-f-]{36}$/i);
+    assert.equal(db.statements.length, 2);
+    const stored = await db.prepare("SELECT owner_subject, identity_provider FROM pw_workspaces WHERE id = ?").bind(data.workspace.id).first();
+    assert.deepEqual(stored, { owner_subject: "verified-owner", identity_provider: "cloudflare_access" });
+  } finally { db.close(); }
 }));
 
-test("rejects missing Access assertion and ignores spoofed identity headers", async () => withJwks(async () => {
-  const missing = await worker.fetch(new Request("https://worker.example/api/workspaces", { method: "POST", headers: { Origin: "https://example.com", "Content-Type": "application/json", "X-Email": "owner@example.com", "X-Workspace-Id": "victim" }, body: JSON.stringify({ display_name: "Attacker workspace" }) }), { ...env, KNOWLEDGE_DB: fakeDb() }, {});
-  assert.equal(missing.status, 401);
+test("rejects missing Access assertion without executing database statements", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const missing = await worker.fetch(request(JSON.stringify({ display_name: "Attacker workspace" }), null, { "X-Email": "owner@example.com", "X-Workspace-Id": "victim" }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(missing.status, 401);
+    assert.equal(db.statements.length, 0);
+  } finally { db.close(); }
 }));
 
-test("rejects malformed JSON and invalid workspace names", async () => withJwks(async () => {
-  const db = fakeDb();
-  const assertion = await token();
-  for (const body of ["{", "null", "[]", JSON.stringify({ display_name: "  " }), JSON.stringify({ display_name: "x".repeat(121) })]) {
-    const response = await worker.fetch(request(body, assertion), { ...env, KNOWLEDGE_DB: db }, {});
-    assert.equal(response.status, 400);
-  }
-  assert.equal(db.statements.length, 0);
+test("rejects malformed JSON and invalid workspace names without database statements", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const assertion = await token();
+    for (const body of ["{", "null", "[]", JSON.stringify({ display_name: "  " }), JSON.stringify({ display_name: "x".repeat(121) })]) {
+      const response = await worker.fetch(request(body, assertion), { ...env, KNOWLEDGE_DB: db }, {});
+      assert.equal(response.status, 400);
+    }
+    assert.equal(db.statements.length, 0);
+  } finally { db.close(); }
 }));
 
-test("returns a safe conflict when owner already has a workspace", async () => withJwks(async () => {
-  const db = fakeDb({ batchError: new Error("UNIQUE constraint failed: pw_workspaces.identity_provider, pw_workspaces.owner_subject") });
-  const response = await worker.fetch(request(JSON.stringify({ display_name: "Second workspace" }), await token()), { ...env, KNOWLEDGE_DB: db }, {});
-  assert.equal(response.status, 409);
-  assert.doesNotMatch(await response.text(), /UNIQUE|SQL|verified-owner/);
+test("returns a real SQLite UNIQUE conflict when the same owner creates a second workspace", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const assertion = await token("unique-owner");
+    const first = await worker.fetch(request(JSON.stringify({ display_name: "First workspace" }), assertion), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(first.status, 201);
+    const second = await worker.fetch(request(JSON.stringify({ display_name: "Second workspace" }), assertion), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(second.status, 409);
+    assert.doesNotMatch(await second.text(), /UNIQUE|SQL|unique-owner/);
+    const rows = await db.prepare("SELECT id FROM pw_workspaces WHERE owner_subject = ?").bind("unique-owner").all();
+    assert.equal(rows.results.length, 1);
+  } finally { db.close(); }
 }));
 
 test("fails closed when staging D1 is unavailable", async () => withJwks(async () => {
@@ -88,45 +139,84 @@ test("fails closed when staging D1 is unavailable", async () => withJwks(async (
   assert.equal(response.status, 503);
 }));
 
-test("rejects non-JSON media types that merely contain application/json", async () => withJwks(async () => {
-  const response = await worker.fetch(new Request("https://worker.example/api/workspaces", {
-    method: "POST",
-    headers: {
-      Origin: "https://example.com",
-      "Content-Type": "text/plain; x=application/json",
-      "Cf-Access-Jwt-Assertion": await token()
-    },
-    body: JSON.stringify({ display_name: "Must be rejected" })
-  }), { ...env, KNOWLEDGE_DB: fakeDb() }, {});
-  assert.equal(response.status, 415);
+test("rejects invalid Content-Type variants before any D1 statement", async () => withJwks(async () => {
+  const invalidTypes = ["text/plain; x=application/json", "application/jsonx", "application/json, text/plain", null];
+  for (const contentType of invalidTypes) {
+    const db = sqliteDb();
+    try {
+      const headers = { "Cf-Access-Jwt-Assertion": await token() };
+      if (contentType !== null) headers["Content-Type"] = contentType;
+      const response = await worker.fetch(request(JSON.stringify({ display_name: "Must be rejected" }), headers["Cf-Access-Jwt-Assertion"], headers), { ...env, KNOWLEDGE_DB: db }, {});
+      assert.equal(response.status, 415, String(contentType));
+      assert.equal(db.statements.length, 0, String(contentType));
+    } finally { db.close(); }
+  }
 }));
 
-test("valid Access identity cannot be overridden by spoofed headers or body fields", async () => withJwks(async () => {
-  const db = fakeDb();
-  const response = await worker.fetch(new Request("https://worker.example/api/workspaces", {
-    method: "POST",
-    headers: {
-      Origin: "https://example.com",
-      "Content-Type": "application/json; charset=utf-8",
-      "Cf-Access-Jwt-Assertion": await token("verified-subject-A"),
-      "X-Email": "victim@example.com",
-      "X-Workspace-Id": "victim-workspace",
-      "X-User-Id": "victim-user"
-    },
-    body: JSON.stringify({
+test("accepts application/json with charset and rejects client-supplied identity fields", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const response = await worker.fetch(request(JSON.stringify({
       display_name: "A workspace",
       owner_subject: "victim-subject-B",
       workspace_id: "victim-workspace",
       userId: "victim-user",
       tenantId: "victim-tenant"
-    })
-  }), { ...env, KNOWLEDGE_DB: db }, {});
-  assert.equal(response.status, 201);
-  assert.equal(db.statements.length, 2);
-  assert.deepEqual(db.statements[0].params.slice(1), [
-    "A workspace", "verified-subject-A", "cloudflare_access"
-  ]);
-  assert.deepEqual(db.statements[1].params.slice(1), [
-    "verified-subject-A", "cloudflare_access"
-  ]);
+    }), await token("verified-subject-A"), {
+      "Content-Type": "application/json; charset=utf-8",
+      "X-Email": "victim@example.com",
+      "X-Workspace-Id": "victim-workspace",
+      "X-User-Id": "victim-user"
+    }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 201);
+    const data = await response.json();
+    const stored = await db.prepare("SELECT owner_subject FROM pw_workspaces WHERE id = ?").bind(data.workspace.id).first();
+    assert.deepEqual(stored, { owner_subject: "verified-subject-A" });
+    const member = await db.prepare("SELECT member_subject FROM pw_workspace_members WHERE workspace_id = ?").bind(data.workspace.id).first();
+    assert.deepEqual(member, { member_subject: "verified-subject-A" });
+  } finally { db.close(); }
+}));
+
+test("rejects missing Origin with valid Access JWT before any D1 statement", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/workspaces", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": await token() },
+      body: JSON.stringify({ display_name: "No origin" })
+    }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 403);
+    assert.equal(db.statements.length, 0);
+  } finally { db.close(); }
+}));
+
+test("rejects foreign Origin with valid Access JWT before any D1 statement", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const response = await worker.fetch(new Request("https://worker.example/api/workspaces", {
+      method: "POST",
+      headers: { Origin: "https://attacker.example", "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": await token() },
+      body: JSON.stringify({ display_name: "Foreign origin" })
+    }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 403);
+    assert.equal(db.statements.length, 0);
+  } finally { db.close(); }
+}));
+
+test("verified user A creates workspace and user B cannot read it despite spoofed identity fields", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const created = await worker.fetch(request(JSON.stringify({ display_name: "A private workspace", owner_subject: "subject-B" }), await token("subject-A")), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(created.status, 201);
+    const workspace = (await created.json()).workspace;
+    const bResponse = await worker.fetch(getRequest(await token("subject-B"), { "X-User-Id": "subject-A", "X-Workspace-Id": workspace.id }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(bResponse.status, 200);
+    const bData = await bResponse.json();
+    assert.deepEqual(bData.workspaces, []);
+    const aResponse = await worker.fetch(getRequest(await token("subject-A"), { "X-User-Id": "subject-B" }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(aResponse.status, 200);
+    const aData = await aResponse.json();
+    assert.equal(aData.workspaces.length, 1);
+    assert.equal(aData.workspaces[0].id, workspace.id);
+  } finally { db.close(); }
 }));
