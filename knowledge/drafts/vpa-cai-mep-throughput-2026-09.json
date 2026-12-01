@@ -1,0 +1,38 @@
+{
+  "pack_id": "portway-vpa-throughput-2026-09-2026-12-01",
+  "pack_date": "2026-12-01",
+  "status": "DRAFT_NEEDS_REVIEW",
+  "rag_enabled": false,
+  "records": [
+    {
+      "id": "vpa-cai-mep-throughput-2026-09",
+      "title": "Sản lượng container cụm Cái Mép–Thị Vải tháng 9/2026 theo VPA",
+      "category": "port_market_statistics",
+      "geography": "Cái Mép–Thị Vải, TP.HCM, Việt Nam",
+      "entities": "Hiệp hội Cảng biển Việt Nam; cụm cảng Cái Mép–Thị Vải",
+      "claim": "Bảng thống kê VPA tháng 9/2026 ghi nhận 720.876 TEU tại cụm Cái Mép–Thị Vải, tăng 21,48% so với cùng kỳ tháng 9/2025.",
+      "summary": "Số liệu thống kê theo tháng do VPA công bố. Dùng làm tín hiệu quy mô/thay đổi thị trường, không suy ra nhu cầu của một doanh nghiệp, mức sử dụng công suất, khách hàng cụ thể hay hàng hóa sẵn có để bán dịch vụ.",
+      "body": "Bảng sản lượng container tháng 9/2026 của Hiệp hội Cảng biển Việt Nam ghi nhận cụm Cái Mép–Thị Vải đạt 720.876 TEU so với 593.429 TEU tháng 9/2025, tăng 21,48%. Nguồn lưu ý số liệu có thể bao gồm ước tính/tham khảo và không tính bốc xếp sà lan. Số liệu là throughput cụm cảng theo cách thống kê của VPA, không phải sản lượng của riêng một terminal, không thể hiện doanh thu, công suất còn trống, số khách hàng tiềm năng hay lịch tàu. Trước khi dùng cho quyết định thương mại cần đối chiếu báo cáo VPA các tháng tiếp theo và định nghĩa phạm vi thống kê.",
+      "source_title": "Sản lượng container tháng 9 năm 2026",
+      "source_organization": "Hiệp hội Cảng biển Việt Nam (VPA)",
+      "source_url": "https://www.vpa.org.vn/vn/wp-content/uploads/2026/10/VPA_Bao_cao_container_T9-2026_cong_khai.html",
+      "source_type": "port_association_monthly_statistics",
+      "published_at": "2026-10-31",
+      "effective_at": "2026-09-30",
+      "retrieved_at": "2026-12-01",
+      "last_checked_at": "2026-12-01",
+      "legal_status": "Not a legal instrument; statistical publication.",
+      "project_stage": "monthly_market_observation",
+      "designed_capacity": "",
+      "actual_throughput": "720876 TEU, September 2026; cluster-level VPA statistic",
+      "evidence_status": "verified_primary",
+      "confidence_rationale": "The source is the VPA's published monthly throughput report and provides the cluster figure and comparison period.",
+      "counter_evidence": "VPA notes some figures may be estimated/reference values and barge handling is excluded.",
+      "unknowns": "Terminal-level split, cargo-owner identities, empty/full container mix, available capacity, forward bookings, service rates and customer demand.",
+      "reviewer": "",
+      "approval_status": "needs_review",
+      "review_due_at": "2026-12-15",
+      "tags": "VPA,Cai Mep,Thi Vai,throughput,TEU,market intelligence,September 2026"
+    }
+  ]
+}
