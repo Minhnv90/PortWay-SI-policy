@@ -473,6 +473,8 @@ async function handleKnowledge(request, env, headers, url) {
     const approval = safeText(record.approval_status || "draft", 30);
     if (!id || !title || !content) return Response.json({ error: "id, title and body are required." }, { status: 400, headers });
     if (!APPROVAL_STATES.includes(approval)) return Response.json({ error: "Invalid approval_status." }, { status: 400, headers });
+    // Upsert is ingestion-only. Approval must be a separate, auditable human action in D1.
+    if (approval === "approved") return Response.json({ error: "Direct approval is disabled. Save as needs_review and use the controlled review process." }, { status: 403, headers });
     if (approval === "approved") {
       const sourceUrl = safeText(record.source_url, 1000);
       const evidenceStatus = safeText(record.evidence_status, 40);
