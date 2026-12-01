@@ -10,7 +10,7 @@ try { pack = JSON.parse(fs.readFileSync(input, "utf8")); }
 catch (error) { console.error("INVALID JSON:", error.message); process.exit(1); }
 
 const errors = [];
-const required = ["id","title","category","geography","entities","claim","summary","body","source_title","source_organization","source_url","source_type","published_at","effective_at","retrieved_at","last_checked_at","legal_status","project_stage","evidence_status","confidence_rationale","counter_evidence","unknowns","approval_status","review_due_at","tags"];
+const required = ["id","title","category","geography","entities","claim","summary","body","source_title","source_organization","source_url","source_type","published_at","retrieved_at","last_checked_at","legal_status","project_stage","evidence_status","confidence_rationale","counter_evidence","unknowns","approval_status","review_due_at","tags"];
 if (pack.status !== "DRAFT_NEEDS_REVIEW") errors.push("status must be DRAFT_NEEDS_REVIEW");
 if (pack.rag_enabled !== false) errors.push("rag_enabled must be false");
 if (!Array.isArray(pack.records) || pack.records.length === 0) errors.push("records must be a non-empty array");
@@ -25,6 +25,7 @@ else {
     if (record.approval_status !== "needs_review") errors.push(prefix+": approval_status must be needs_review");
     if (!["verified_primary","corroborated","inference","unknown"].includes(record.evidence_status)) errors.push(prefix+": invalid evidence_status");
     if (!/^20\d\d-\d\d-\d\d$/.test(record.published_at || "")) errors.push(prefix+": invalid published_at");
+    if (record.effective_at && !/^20\\d\\d-\\d\\d-\\d\\d$/.test(record.effective_at)) errors.push(prefix+": invalid effective_at");
     if (!/^20\d\d-\d\d-\d\d$/.test(record.retrieved_at || "")) errors.push(prefix+": invalid retrieved_at");
   }
 }
