@@ -1,5 +1,4 @@
 const MAX_JWT_LENGTH = 16_384;
-const CLOCK_SKEW_SECONDS = 60;
 const JWKS_TTL_MS = 5 * 60 * 1000;
 const jwksCache = new Map();
 
@@ -44,8 +43,10 @@ async function loadJwks(domain, fetcher, now) {
  * Fail closed on all configuration, network, parsing and cryptographic errors.
  */
 export async function verifyCloudflareAccess(request, env, options = {}) {
-  const domain = String(env?.CF_ACCESS_TEAM_DOMAIN || "").trim().toLowerCase();
-  const audience = String(env?.CF_ACCESS_AUD || "").trim();
+  const issuer = String(env?.ACCESS_ISSUER || "").trim().replace(/\/$/, "").toLowerCase();
+  const audience = String(env?.ACCESS_AUD || "").trim();
+  const prefix = "https://";
+  const domain = issuer.startsWith(prefix) ? issuer.slice(prefix.length) : "";
   if (!validDomain(domain) || !audience || audience.length > 512) return { kind: "misconfigured" };
 
   const token = request?.headers?.get("Cf-Access-Jwt-Assertion") || "";
@@ -61,11 +62,10 @@ export async function verifyCloudflareAccess(request, env, options = {}) {
 
     const nowMs = options.now ?? Date.now();
     const now = Math.floor(nowMs / 1000);
-    const issuer = "https://" + domain;
     const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (claims.iss !== issuer || !aud.includes(audience) ||
-        !Number.isFinite(claims.exp) || claims.exp <= now - CLOCK_SKEW_SECONDS ||
-        (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now + CLOCK_SKEW_SECONDS)) ||
+        !Number.isFinite(claims.exp) || claims.exp <= now ||
+        (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now)) ||
         typeof claims.sub !== "string" || !claims.sub.trim() || claims.sub.length > 256) return { kind: "rejected" };
 
     const fetcher = options.fetch ?? fetch;
