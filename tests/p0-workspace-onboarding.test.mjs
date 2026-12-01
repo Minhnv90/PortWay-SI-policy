@@ -33,11 +33,14 @@ const withJwks = async fn => {
   };
   try { return await fn(); } finally { globalThis.fetch = original; }
 };
-const request = (body, assertion, headers = {}) => new Request("https://worker.example/api/workspaces", {
-  method: "POST",
-  headers: { Origin: "https://example.com", "Content-Type": "application/json", ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}), ...headers },
-  body
-});
+const request = (body, assertion, headers = {}) => {
+  const requestHeaders = { Origin: "https://example.com", "Content-Type": "application/json", ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}) };
+  for (const [key, value] of Object.entries(headers)) {
+    if (value === null) delete requestHeaders[key];
+    else requestHeaders[key] = value;
+  }
+  return new Request("https://worker.example/api/workspaces", { method: "POST", headers: requestHeaders, body });
+};
 const getRequest = (assertion, headers = {}) => new Request("https://worker.example/api/workspaces", {
   method: "GET",
   headers: { Origin: "https://example.com", ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}), ...headers }
@@ -95,7 +98,7 @@ test("POST workspace creates workspace and owner membership from verified Access
     assert.match(data.workspace.id, /^[0-9a-f-]{36}$/i);
     assert.equal(db.statements.length, 2);
     const stored = await db.prepare("SELECT owner_subject, identity_provider FROM pw_workspaces WHERE id = ?").bind(data.workspace.id).first();
-    assert.deepEqual(stored, { owner_subject: "verified-owner", identity_provider: "cloudflare_access" });
+    assert.deepEqual({ ...stored }, { owner_subject: "verified-owner", identity_provider: "cloudflare_access" });
   } finally { db.close(); }
 }));
 
@@ -171,9 +174,9 @@ test("accepts application/json with charset and rejects client-supplied identity
     assert.equal(response.status, 201);
     const data = await response.json();
     const stored = await db.prepare("SELECT owner_subject FROM pw_workspaces WHERE id = ?").bind(data.workspace.id).first();
-    assert.deepEqual(stored, { owner_subject: "verified-subject-A" });
+    assert.deepEqual({ ...stored }, { owner_subject: "verified-subject-A" });
     const member = await db.prepare("SELECT member_subject FROM pw_workspace_members WHERE workspace_id = ?").bind(data.workspace.id).first();
-    assert.deepEqual(member, { member_subject: "verified-subject-A" });
+    assert.deepEqual({ ...member }, { member_subject: "verified-subject-A" });
   } finally { db.close(); }
 }));
 
