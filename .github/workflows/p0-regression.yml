@@ -10,10 +10,46 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/p0-*.test.mjs
+      - name: Run P0 regression suite
+        run: node --test tests/p0-*.test.mjs
+      - name: Prove Content-Type regression fails on pre-fix commit
+        shell: bash
+        run: |
+          git fetch --no-tags origin b81b46ef2ba5e97c721dfa6be91e3b6e7f7a577d
+          git worktree add --detach /tmp/old b81b46ef2ba5e97c721dfa6be91e3b6e7f7a577d
+          mkdir -p /tmp/old/tests
+          cp tests/p0-workspace-onboarding.test.mjs /tmp/old/tests/
+          set +e
+          (cd /tmp/old && node --test tests/p0-workspace-onboarding.test.mjs) > /tmp/baseline.log 2>&1
+          status=$?
+          set -e
+          cat /tmp/baseline.log
+          test "$status" -ne 0
+          grep -q "rejects invalid Content-Type variants before any D1 statement" /tmp/baseline.log
+          echo "EXPECTED BASELINE FAILURE CONFIRMED on b81b46ef2ba5e97c721dfa6be91e3b6e7f7a577d"
+      - name: Prove spoofing assertion detects owner-subject mutation
+        shell: bash
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const path = "worker.js";
+            const source = fs.readFileSync(path, "utf8");
+            const needle = ".bind(workspaceId, displayName, identity.principal.subject, identity.principal.provider),";
+            if (!source.includes(needle)) throw new Error("Mutation target not found");
+            fs.writeFileSync(path, source.replace(needle, ".bind(workspaceId, displayName, input.owner_subject || identity.principal.subject, identity.principal.provider),"));
+          '
+          set +e
+          node --test --test-name-pattern="accepts application/json with charset" tests/p0-workspace-onboarding.test.mjs > /tmp/mutation.log 2>&1
+          status=$?
+          set -e
+          git checkout -- worker.js
+          cat /tmp/mutation.log
+          test "$status" -ne 0
+          grep -q "not ok" /tmp/mutation.log
+          echo "EXPECTED MUTATION TEST FAILURE CONFIRMED"
