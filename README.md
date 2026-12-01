@@ -63,10 +63,11 @@ See [`KNOWLEDGE_ENGINE.md`](./KNOWLEDGE_ENGINE.md) for the separate Cloudflare D
 
 
 ## Commercial logistics intelligence
-- Product/service design: `docs/PORTWAY-SI-commercial-logistics-intelligence.md`
-- Commercial readiness audit: `docs/PORTWAY-COMMERCIAL-READINESS-AUDIT-20261201.md`
-- CAMIL pilot brief: `docs/PORTWAY-CAMIL-PILOT-BRIEF-20261201.md`
-- Can Gio–Cai Mep–Thi Vai corridor scope: `docs/PORTWAY-CAN-GIO-CORRIDOR-ADDENDUM-20261201.md`
-- Business authentication decision: `docs/PORTWAY-BUSINESS-AUTH-DECISION-20261201.md`
-- Research packets in `knowledge/drafts/` remain `needs_review` and `rag_enabled=false`; they are not live D1 records or approved customer-facing facts.
-- The commercial workspace schema in `migrations/0002_commercial_workspace.sql` is staging-only. Do not apply until Access JWT validation, tenant isolation and audit-event tests are accepted.
+- Product/service design: docs/PORTWAY-SI-commercial-logistics-intelligence.md
+- Commercial readiness audit: docs/PORTWAY-COMMERCIAL-READINESS-AUDIT-20261201.md
+- CAMIL pilot brief: docs/PORTWAY-CAMIL-PILOT-BRIEF-20261201.md
+- Can Gio–Cai Mep–Thi Vai corridor: docs/PORTWAY-CAN-GIO-CORRIDOR-ADDENDUM-20261201.md
+- Business authentication decision: docs/PORTWAY-BUSINESS-AUTH-DECISION-20261201.md
+- Next implementation backlog: docs/PORTWAY-NEXT-IMPLEMENTATION-BACKLOG-20261201.md
+- Research packets under knowledge/drafts/ remain needs_review and rag_enabled=false; they are not live D1 records or approved customer-facing facts.
+- Migration 0002 is staging-only. Do not apply until Access identity, tenant isolation and audit-event tests are accepted.
