@@ -58,3 +58,10 @@ The Pi login button sends the Pi SDK access token to this app's Worker at `POST 
 ## Knowledge engine
 
 See [`KNOWLEDGE_ENGINE.md`](./KNOWLEDGE_ENGINE.md) for the separate Cloudflare D1 schema, migration, admin ingestion API, approved-record search, and deployment instructions. The D1 binding and `KNOWLEDGE_ADMIN_TOKEN` must be configured before knowledge retrieval or ingestion will work.
+
+
+## Commercial logistics intelligence roadmap
+
+See [`docs/PORTWAY_COMMERCIAL_INTELLIGENCE.md`](./docs/PORTWAY_COMMERCIAL_INTELLIGENCE.md) for the business-development workflow, lead/partner discovery, route and RFQ comparison, supply-chain cost model, privacy/evidence controls, sellable service packages, and acceptance tests.
+
+Initial Cái Mép–Thị Vải research seeds are staged in [`knowledge-seeds/2026-12-01-cai-mep-commercial-research.json`](./knowledge-seeds/2026-12-01-cai-mep-commercial-research.json). All four records are `needs_review`; they are not in D1 and must not be treated as approved RAG knowledge until a human reviewer checks each source and approves through the controlled process.
