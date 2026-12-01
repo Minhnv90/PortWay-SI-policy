@@ -1,4 +1,4 @@
-name = "portway-si-policy"
+name = "portway-si-staging"
 main = "worker.js"
 compatibility_date = "2026-11-21"
 
@@ -6,11 +6,15 @@ compatibility_date = "2026-11-21"
 ALLOWED_ORIGINS = "https://minhnv90.github.io,https://portwaysix5564.pinet.com"
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 
-# Read-only daily review queue. Does not approve or modify knowledge.
+# Read-only review queue; no automatic approval or ingestion.
 [triggers]
 crons = ["0 */6 * * *"]
 
-# After creating a D1 database, configure its binding separately.
-
 [ai]
 binding = "AI"
+
+# Dedicated isolated PortWay SI staging database.
+[[d1_databases]]
+binding = "KNOWLEDGE_DB"
+database_name = "portway-si-staging"
+database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"
