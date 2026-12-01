@@ -57,7 +57,8 @@ test("POST workspace creates workspace and owner membership from verified Access
   assert.match(db.statements[0].sql, /INSERT INTO pw_workspaces/);
   assert.deepEqual(db.statements[0].params.slice(1), ["CAMIL Pilot", "verified-owner", "cloudflare_access"]);
   assert.match(db.statements[1].sql, /INSERT INTO pw_workspace_members/);
-  assert.deepEqual(db.statements[1].params, [data.workspace.id, "verified-owner", "cloudflare_access", "owner", "active"]);
+  assert.deepEqual(db.statements[1].params, [data.workspace.id, "verified-owner", "cloudflare_access"]);
+  assert.match(db.statements[1].sql, /'owner', 'active'/);
 }));
 
 test("rejects missing Access assertion and ignores spoofed identity headers", async () => withJwks(async () => {
