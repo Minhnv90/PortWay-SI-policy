@@ -1,0 +1,35 @@
+{
+  "pack_id": "portway-shipper-prospect-seeds-20261201",
+  "pack_date": "2026-12-01",
+  "status": "DRAFT_NEEDS_REVIEW",
+  "rag_enabled": false,
+  "purpose": "Early BCO/shipper account hypotheses from public company reporting. Not confirmed buyers, service requests or permission for marketing outreach.",
+  "records": [
+    {
+      "id": "pvfcco-phu-my-shipper-prospect-2026",
+      "legal_name": "Tổng Công ty Phân bón và Hóa chất Dầu khí – CTCP (PVFCCo)",
+      "trading_name": "PVFCCo / PHUMY",
+      "enterprise_id": "",
+      "location": "Nhà máy Đạm Phú Mỹ, KCN Phú Mỹ 1, TP.HCM, Việt Nam",
+      "website": "https://www.dpm.vn/",
+      "public_contact_channel": "Use the official corporate website contact/IR channel; no individual contact inferred.",
+      "source_url": "https://dpm.valueplus.com.vn/bao-cao-hoat-dong-nam-2025/bao-cao-ket-qua-hoat-dong-san-xuat-kinh-doanh-2025/?lang=en",
+      "source_checked_at": "2026-12-01",
+      "source_title": "2025 Business Performance Report",
+      "source_organization": "PVFCCo",
+      "published_at": "2026 (2025 performance report; verify exact publication date)",
+      "lead_hypothesis": "Potential interview target for fertilizer/chemical outbound and inbound logistics research, storage/distribution route mapping, and cost-to-serve analysis. This is a hypothesis based on operating scale and product flows, not evidence of an unmet need or intention to buy.",
+      "evidence_summary": "PVFCCo's official 2025 report identifies Phu My Fertilizer Plant operations and reports 2025 production and sales volumes: 889.2 thousand tonnes of Phu My fertilizer output, 203.6 thousand tonnes NPK output, and multiple fertilizer/chemical sales categories. The same report describes integrated Supply Chain Management systems. Use only as context to ask about logistics requirements; do not convert production/sales tonnes into shipment counts or assumed port flows.",
+      "fit_score": null,
+      "fit_status": "research_only_pending_current_entity_and_needs_check",
+      "verification_needed": [
+        "Confirm legal entity, operating address and current public business contact",
+        "Identify which products and flows use road, inland waterway, sea or warehouses",
+        "Ask whether external logistics research, route benchmarking or RFQ coordination is needed",
+        "Confirm whether any data can be shared and under what confidentiality terms",
+        "Do not assume the company is seeking a new logistics provider"
+      ],
+      "caveats": "Annual report figures are corporate production/sales data, not transport volumes or a current procurement signal. The report also states SCM systems are integrated; PORTWAY must not pitch itself as replacing that system. A narrow external market/route research service may be more relevant, subject to interview."
+    }
+  ]
+}
