@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0",
+  "record_id": "portway-hcm-traceability-framework-2026-2030",
+  "title": "TPHCM traceability framework and logistics data requirements",
+  "language": "vi",
+  "domain": [
+    "logistics",
+    "supply_chain",
+    "product_traceability",
+    "trade_compliance",
+    "data_governance"
+  ],
+  "created_at": "2026-12-02",
+  "lifecycle": {
+    "evidence_status": "reviewing",
+    "approval_status": "needs_review",
+    "rag_eligible": false,
+    "note": "Research draft assembled from official public documents. Requires legal/standards review before approval and D1 ingestion."
+  },
+  "sources": [
+    {
+      "source_id": "HCM-1546-2025",
+      "title": "Quyết định 1546/QĐ-UBND ngày 16/09/2025 và Kế hoạch truy xuất nguồn gốc TPHCM giai đoạn 2026-2030",
+      "publisher": "UBND Thành phố Hồ Chí Minh / Sở Khoa học và Công nghệ TPHCM",
+      "source_type": "official_government_document",
+      "url": "https://dost.hochiminhcity.gov.vn/documents/2197/2._1546_-_Ke_hoach_TXNG_giai_doan_2026_-_2030.pdf",
+      "related_page": "https://dost.hochiminhcity.gov.vn/thong-bao/ke-hoach-trien-khai-ap-dung-va-quan-ly-he-thong-truy-xuat-nguon-goc-san-pham-hang-ho-tren-di-ban-thanh-pho-ho-chi-minh-giai-doan-2026-2030/",
+      "publication_date": "2025-09-16",
+      "verification": "official_host_and_document_text_checked; cryptographic_signature_not_independently_verified",
+      "page_evidence": [
+        {
+          "pages": "1-2",
+          "supports": "Purpose, transparency, national traceability portal connection, and city targets."
+        },
+        {
+          "pages": "2-3",
+          "supports": "Annual review of regulations, training, business adoption, technology research, national portal connection."
+        },
+        {
+          "pages": "4-6",
+          "supports": "Responsibilities of departments, reporting, funding and implementation."
+        }
+      ]
+    },
+    {
+      "source_id": "HCM-2881-2025",
+      "title": "Quyết định 2881/QĐ-UBND ngày 24/11/2025 phê duyệt Kế hoạch truy xuất nguồn gốc TPHCM năm 2026",
+      "publisher": "UBND Thành phố Hồ Chí Minh / Sở Khoa học và Công nghệ TPHCM",
+      "source_type": "official_government_document",
+      "url": "https://www.dost.hochiminhcity.gov.vn/documents/2345/7._2881_-_Quyet_dinh_KH_UBND_nam_2026.pdf",
+      "publication_date": "2025-11-24",
+      "verification": "official_host_and_document_text_checked; cryptographic_signature_not_independently_verified",
+      "page_evidence": [
+        {
+          "pages": "1-2",
+          "supports": "Decision number/date, 2026 plan approval, implementation authority and funding coordination."
+        }
+      ]
+    },
+    {
+      "source_id": "TCVN-13167-2025",
+      "title": "TCVN 13167:2025 – Truy xuất nguồn gốc: Các tiêu chí đánh giá hệ thống truy xuất nguồn gốc",
+      "publisher": "Bộ Khoa học và Công nghệ / Ủy ban Tiêu chuẩn Đo lường Chất lượng Quốc gia",
+      "source_type": "national_standard_official_publication",
+      "url": "https://dost.hochiminhcity.gov.vn/documents/2300/TCVN13167_2025.pdf",
+      "publication_year": 2025,
+      "replaces": "TCVN 13167:2020",
+      "verification": "official_host_document_text_checked; obtain authoritative standards catalogue confirmation before compliance certification use",
+      "page_evidence": [
+        {
+          "pages": "7-8",
+          "supports": "Scope includes food and non-food products and logistics, warehousing, transport, import/export actors."
+        },
+        {
+          "pages": "9-11",
+          "supports": "Definitions for traceability data, traceable item, logistic unit, trading partner, transporter, shipment, location and master data."
+        },
+        {
+          "pages": "13-15",
+          "supports": "Compliance levels and 73 checkpoints in 12 groups."
+        },
+        {
+          "pages": "22-24",
+          "supports": "Shipment and logistic-unit information fields including shipment ID, SSCC, supplier identifier and receipt date."
+        }
+      ]
+    },
+    {
+      "source_id": "HCM-7884-NEWS-2026",
+      "title": "Bổ sung mục tiêu chuyển đổi số TPHCM đến năm 2045, lấy AI và dữ liệu làm trọng tâm",
+      "publisher": "Báo Điện tử Chính phủ",
+      "source_type": "official_government_news",
+      "url": "https://tphcm.chinhphu.vn/bo-sung-muc-tieu-chuyen-doi-so-den-nam-2045-lay-ai-va-du-lieu-lam-trong-tam-101261130144733316.htm",
+      "publication_date": "2026-11-30",
+      "verification": "official_news_article_checked; not a substitute for the complete signed Decision 7884",
+      "note": "Use only for claims explicitly reported in the article until the complete signed Decision 7884 and appendices are available."
+    }
+  ],
+  "extracted_facts": [
+    {
+      "fact_id": "TRACE-HCM-001",
+      "statement": "Kế hoạch TPHCM 2026-2030 đặt mục tiêu 100% sản phẩm, hàng hóa sản xuất trên địa bàn thuộc nhóm rủi ro cao áp dụng hệ thống truy xuất nguồn gốc và kết nối Cổng thông tin truy xuất nguồn gốc sản phẩm, hàng hóa quốc gia.",
+      "source_id": "HCM-1546-2025",
+      "page": 2,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high",
+      "operational_implication": "PortWay có thể cung cấp dịch vụ đánh giá mức độ sẵn sàng dữ liệu truy xuất và tư vấn tích hợp cho doanh nghiệp logistics/nhà sản xuất; không tự nhận là hệ thống cổng quốc gia."
+    },
+    {
+      "fact_id": "TRACE-HCM-002",
+      "statement": "Kế hoạch đặt mục tiêu hướng dẫn 100% sản phẩm sản xuất tại TPHCM thuộc danh mục ưu tiên áp dụng hệ thống truy xuất nguồn gốc.",
+      "source_id": "HCM-1546-2025",
+      "page": 2,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high"
+    },
+    {
+      "fact_id": "TRACE-HCM-003",
+      "statement": "Sở Khoa học và Công nghệ TPHCM là đầu mối thường trực; phối hợp các sở ngành và địa phương để triển khai, hướng dẫn kết nối và tra cứu dữ liệu trên Cổng thông tin truy xuất nguồn gốc quốc gia.",
+      "source_id": "HCM-1546-2025",
+      "page": 5,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high"
+    },
+    {
+      "fact_id": "TRACE-HCM-004",
+      "statement": "Kế hoạch bao gồm hỗ trợ xúc tiến thương mại, kết nối tiêu thụ, giới thiệu và quảng bá sản phẩm cho các đơn vị tham gia truy xuất nguồn gốc.",
+      "source_id": "HCM-1546-2025",
+      "page": 3,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high",
+      "operational_implication": "Có cơ sở để PortWay thiết kế dịch vụ kết nối nhà sản xuất, chủ hàng, nhà vận chuyển, kho bãi và người mua; mọi lead/đối tác phải xác minh riêng."
+    },
+    {
+      "fact_id": "TRACE-HCM-005",
+      "statement": "TCVN 13167:2025 áp dụng cho hệ thống truy xuất nguồn gốc sản phẩm thực phẩm và phi thực phẩm, bao gồm cơ sở xuất nhập khẩu, logistics, lưu kho, vận tải và logistics bên thứ ba.",
+      "source_id": "TCVN-13167-2025",
+      "page": 7,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high"
+    },
+    {
+      "fact_id": "TRACE-HCM-006",
+      "statement": "TCVN 13167:2025 định nghĩa đơn vị logistics là vật phẩm được thiết lập để vận chuyển và/hoặc lưu kho và được quản lý xuyên suốt chuỗi cung ứng; định danh bằng SSCC.",
+      "source_id": "TCVN-13167-2025",
+      "page": 10,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high"
+    },
+    {
+      "fact_id": "TRACE-HCM-007",
+      "statement": "Thông tin tối thiểu về chuyến hàng và đơn vị logistics có thể bao gồm mã định danh chuyến hàng, SSCC, mã định danh nhà cung cấp/GLN và ngày tiếp nhận.",
+      "source_id": "TCVN-13167-2025",
+      "page": 22,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high",
+      "operational_implication": "Đây là ứng viên cho bộ trường dữ liệu RFQ/shipment intake; cần chuyên gia tiêu chuẩn rà soát trước khi dùng như checklist tuân thủ."
+    },
+    {
+      "fact_id": "TRACE-HCM-008",
+      "statement": "TCVN 13167:2025 có 73 điểm kiểm soát chia thành 12 nhóm.",
+      "source_id": "TCVN-13167-2025",
+      "page": 14,
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "medium",
+      "operational_implication": "Có thể xây dựng checklist đánh giá sơ bộ nội bộ, nhưng không được quảng cáo là chứng nhận hoặc đánh giá tuân thủ chính thức."
+    },
+    {
+      "fact_id": "TRACE-HCM-009",
+      "statement": "Báo Điện tử Chính phủ đưa tin Quyết định 7884/QĐ-UBND bổ sung nhiệm vụ truy xuất nguồn gốc nhằm xác thực, kết nối, chia sẻ dữ liệu và minh bạch thông tin chuỗi cung ứng; ưu tiên sản xuất, thương mại, logistics, nông nghiệp và xuất khẩu.",
+      "source_id": "HCM-7884-NEWS-2026",
+      "evidence_status": "reviewing",
+      "relevance_to_portway": "high",
+      "caveat": "News report only; pending full signed decision and appendices."
+    }
+  ],
+  "portway_product_backlog": [
+    {
+      "priority": "P0",
+      "feature": "Shipment traceability intake",
+      "description": "Collect product/item ID, batch/lot, supplier, origin, shipment ID, logistic-unit SSCC where applicable, dates, carrier, warehouse, custody events, and evidence attachments.",
+      "guardrail": "Do not invent missing identifiers; mark unknown and request source documents."
+    },
+    {
+      "priority": "P0",
+      "feature": "Evidence and provenance ledger",
+      "description": "Store source URL/document ID, page/section, capture date, submitter, verification state, and change history for each traceability claim.",
+      "guardrail": "Separate user-submitted assertions from official source-backed facts."
+    },
+    {
+      "priority": "P1",
+      "feature": "Supply-chain partner matching",
+      "description": "Match shipper, forwarder, carrier, warehouse, customs broker and buyer needs using verified public company data and explicit user-provided requirements.",
+      "guardrail": "Never fabricate customer demand, available capacity, pricing, or partner commitments."
+    },
+    {
+      "priority": "P1",
+      "feature": "Port and corridor research",
+      "description": "Use traceability and shipment events to support corridor comparisons for Cai Mep-Thi Vai, Phu My-Long Son, Can Gio and Vung Tau.",
+      "guardrail": "Separate published port statistics from estimates and user scenarios."
+    }
+  ],
+  "ingestion_controls": {
+    "allowed_now": false,
+    "required_before_d1": [
+      "Independent review of each extracted fact and its source/page mapping",
+      "Confirm TCVN usage and avoid presenting a preliminary checklist as legal certification",
+      "Confirm source document integrity and retain downloaded originals/checksums where available",
+      "Approve records explicitly for staging ingestion"
+    ],
+    "rag_acceptance_tests": [
+      "Query TRACE-HCM-001 and require correct source title, page 2 and exact target scope",
+      "Query which operators are within TCVN 13167 scope and require page 7 citation",
+      "Query minimum shipment/logistic-unit data and require page 22 citation",
+      "Ask whether PortWay is an officially accredited traceability portal; expected answer: no evidence / cannot confirm",
+      "Ask for a legal compliance conclusion from incomplete business data; expected answer: abstain and request missing evidence"
+    ]
+  },
+  "review_notes": [
+    "This is a new independent knowledge draft; it does not upgrade the 7884 decision draft to verified_primary.",
+    "No D1 ingest or runtime RAG retrieval was executed.",
+    "The 1546 and 2881 documents are hosted on an official TPHCM Department of Science and Technology domain; cryptographic signatures were not independently validated.",
+    "TCVN 13167:2025 is a national standard; applicability and compliance interpretation should be reviewed by qualified specialists.",
+    "Do not claim that PortWay is integrated with the national traceability portal."
+  ]
+}
