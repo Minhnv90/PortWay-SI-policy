@@ -1,0 +1,78 @@
+{
+  "pack_id": "hcm-digital-strategy-7884-2026-12-02-v1",
+  "schema_version": "1.0",
+  "language": "vi",
+  "created_at": "2026-12-02",
+  "rag_enabled": false,
+  "approval_status": "needs_review",
+  "review_required": true,
+  "review_notes": "Chỉ có thể đối chiếu bản tin chính thức của Báo Điện tử Chính phủ và metadata liên kết PDF. Cổng TP.HCM chặn truy cập tự động vào PDF. Không được nâng evidence_status lên verified_primary hoặc phê duyệt RAG cho đến khi người kiểm duyệt đọc toàn văn Quyết định 7884/QĐ-UBND và đối chiếu điều khoản, phụ lục, ngày hiệu lực.",
+  "document": {
+    "id": "hcm-decision-7884-2026-digital-strategy-2045",
+    "title": "Quyết định 7884/QĐ-UBND: sửa đổi, bổ sung Chiến lược chuyển đổi số TP.HCM đến năm 2030, bổ sung tầm nhìn 2045",
+    "instrument": "7884/QĐ-UBND",
+    "issuer": "Ủy ban nhân dân Thành phố Hồ Chí Minh",
+    "reported_effective_date": "2026-11-26",
+    "reported_scope": "Sửa đổi, bổ sung một số nội dung của Chiến lược chuyển đổi số TP.HCM đến năm 2030 được phê duyệt tại Quyết định 3093/QĐ-UBND ngày 09/12/2025.",
+    "primary_document_url": "https://www.hochiminhcity.gov.vn/documents/39403/13253941/QDUB-Capnhat-Chienluoc-CDS_TP-2030_signed.pdf/df19c2aa-ee40-6c51-c34a-e2e445769da5",
+    "primary_document_access": "blocked_by_automated_access_challenge",
+    "official_government_news_url": "https://tphcm.chinhphu.vn/bo-sung-muc-tieu-chuyen-doi-so-den-nam-2045-lay-ai-va-du-lieu-lam-trong-tam-101261130144733316.htm",
+    "official_news_published_at": "2026-11-30T15:00:00+07:00",
+    "source_classification": "official_government_news_reporting_underlying_legal_instrument",
+    "evidence_status": "reviewing",
+    "approval_status": "needs_review",
+    "verified_from_news_report_only": [
+      "Báo Điện tử Chính phủ xác định số hiệu Quyết định 7884/QĐ-UBND và ngày hiệu lực 26/11/2026.",
+      "Bài báo cho biết quyết định sửa đổi, bổ sung Chiến lược chuyển đổi số TP.HCM đến năm 2030 được phê duyệt tại Quyết định 3093/QĐ-UBND ngày 09/12/2025.",
+      "Bài báo tường thuật tầm nhìn đến năm 2045: TP.HCM hướng tới đô thị số phát triển, thịnh vượng, an toàn, nhân văn; quản trị theo thời gian thực dựa trên dữ liệu và AI; DTI thuộc nhóm 3 địa phương dẫn đầu; kinh tế số đạt 50% GRDP.",
+      "Bài báo tường thuật các chỉ tiêu đến 2030 về chính quyền số, kinh tế số, xã hội số, hạ tầng dữ liệu, AI, IOC và truy xuất nguồn gốc.",
+      "Bài báo tường thuật nhiệm vụ truy xuất nguồn gốc ưu tiên sản xuất, thương mại, logistics, nông nghiệp và xuất khẩu."
+    ],
+    "targets_2030_reported_by_government_news": {
+      "digital_government": [
+        {"target": "Mức hài lòng của người dân, doanh nghiệp khi sử dụng dịch vụ công trực tuyến", "value": "99%", "verification": "news_report_only"},
+        {"target": "Cơ sở dữ liệu dùng chung và cơ sở dữ liệu ngành/lĩnh vực được chuẩn hóa, kết nối, phân quyền, sẵn sàng khai thác cho AI", "value": "100%", "verification": "news_report_only"},
+        {"target": "Cán bộ, công chức, viên chức có tài khoản trợ lý AI công vụ và được đào tạo kỹ năng số", "value": "100%", "verification": "news_report_only"},
+        {"target": "Chỉ tiêu thống kê được biên soạn từ nguồn dữ liệu hành chính", "value": "70%", "verification": "news_report_only"},
+        {"target": "Dịch vụ công trực tuyến toàn trình đối với thủ tục đủ điều kiện", "value": "100%", "verification": "news_report_only"}
+      ],
+      "digital_economy": [
+        {"target": "Doanh nghiệp nhỏ và vừa được hỗ trợ chuyển đổi số", "value": "150.000–200.000 doanh nghiệp", "verification": "news_report_only"},
+        {"target": "Doanh thu thương mại điện tử so với tổng mức bán lẻ hàng hóa và doanh thu dịch vụ tiêu dùng", "value": "15–17%", "verification": "news_report_only"},
+        {"target": "SME thương mại tham gia các sàn thương mại điện tử lớn", "value": "45%", "verification": "news_report_only"},
+        {"target": "SME tiếp cận, sử dụng nền tảng AI-as-a-Service, tác nhân AI hoặc giải pháp AI dùng chung", "value": "trên 40%", "verification": "news_report_only"},
+        {"target": "Giá trị thanh toán không dùng tiền mặt", "value": "gấp 30 lần GRDP", "verification": "news_report_only"}
+      ],
+      "digital_society": [
+        {"target": "Dân số từ 15 tuổi trở lên có tài khoản giao dịch tại ngân hàng hoặc tổ chức được phép", "value": "tối thiểu 95%", "verification": "news_report_only"},
+        {"target": "Người dân được lập sổ sức khỏe điện tử", "value": "phấn đấu 100%", "verification": "news_report_only"},
+        {"target": "Lượt người trong độ tuổi lao động được đào tạo kỹ năng số cơ bản", "value": "tối thiểu 10 triệu lượt", "verification": "news_report_only"}
+      ],
+      "vision_2045": [
+        {"target": "Chỉ số chuyển đổi số (DTI)", "value": "nhóm 3 địa phương dẫn đầu cả nước", "verification": "news_report_only"},
+        {"target": "Tỷ trọng kinh tế số trong GRDP", "value": "50%", "verification": "news_report_only"}
+      ]
+    },
+    "reported_tasks_relevant_to_portway": [
+      "Chuẩn hóa, kết nối, phân quyền và chia sẻ dữ liệu theo tiêu chuẩn/cấu trúc thống nhất trên Cổng dữ liệu TP.HCM.",
+      "Phát triển trung tâm dữ liệu, điện toán đám mây và hạ tầng tính toán hiệu năng cao.",
+      "Ứng dụng AI và phân tích dữ liệu lớn trong IOC để phân tích, dự báo, cảnh báo và hỗ trợ điều hành.",
+      "Phát triển nền tảng AI dùng chung và AI chuyên ngành; xây dựng yêu cầu an toàn và quản lý rủi ro AI.",
+      "Tăng cường xác thực, kết nối, chia sẻ dữ liệu và minh bạch thông tin truy xuất nguồn gốc trong chuỗi cung ứng; ưu tiên sản xuất, thương mại, logistics, nông nghiệp và xuất khẩu.",
+      "Tổ chức thực hiện theo nguyên tắc 6 rõ: rõ người, rõ việc, rõ thời gian, rõ trách nhiệm, rõ sản phẩm, rõ thẩm quyền."
+    ],
+    "portway_product_implications_not_policy_facts": [
+      "Có thể phát triển module nghiên cứu chính sách logistics và dữ liệu chuỗi cung ứng cho TP.HCM và vùng Cái Mép–Thị Vải.",
+      "Có thể phát triển dịch vụ chuẩn hóa hồ sơ nguồn, provenance, ngày cập nhật và trạng thái xác minh cho doanh nghiệp.",
+      "Không suy diễn quyết định này thành giấy phép truy cập Cổng dữ liệu TP.HCM, quyền khai thác dữ liệu công, hợp đồng cung cấp dữ liệu, dự án cảng được phê duyệt hoặc cam kết ngân sách.",
+      "Không suy diễn các chỉ tiêu cấp thành phố thành nhu cầu mua hàng, doanh thu, khách hàng hoặc hợp đồng của PORTWAY SI."
+    ],
+    "unknowns_and_required_review": [
+      "Chưa đọc được toàn văn PDF có chữ ký và các phụ lục của Quyết định 7884/QĐ-UBND.",
+      "Cần xác minh chính xác từng câu chữ, điều khoản sửa đổi, phụ lục chỉ tiêu, cơ quan chủ trì, mốc tiến độ và trách nhiệm thực hiện.",
+      "Cần xác minh liệu các chỉ tiêu được bài báo tường thuật có thay đổi cách diễn đạt hoặc điều kiện trong bản ký hay không.",
+      "Cần lưu bản PDF, SHA-256, ngày tải, người kiểm duyệt và căn cứ quyền sử dụng/trích dẫn trước khi xuất bản RAG."
+    ],
+    "tags": ["ho_chi_minh_city", "digital_transformation", "2045", "digital_economy", "digital_government", "digital_society", "AI", "data_governance", "IOC", "logistics", "supply_chain", "traceability", "policy_watch"]
+  }
+}
