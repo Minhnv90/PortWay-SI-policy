@@ -1,0 +1,2538 @@
+{
+  "exported_at": "2026-12-02T10:47:00+07:00",
+  "note": "GitHub REST commits API snapshots for the named PR head branches; author metadata reflects GitHub commit author/committer, not AI authorship.",
+  "branches": {
+    "portway-pr18": {
+      "repository": "Minhnv90/PortWay-SI-policy",
+      "head_sha": "8a51964a9fc19d8e292182a4b1ea8086a384df4b",
+      "api_url": "https://api.github.com/repos/Minhnv90/PortWay-SI-policy/commits?sha=8a51964a9fc19d8e292182a4b1ea8086a384df4b&per_page=100",
+      "commits": [
+        {
+          "sha": "8a51964a9fc19d8e292182a4b1ea8086a384df4b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-02T03:14:53Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-02T03:14:53Z",
+          "message": "test(portway): harden baseline regression detector"
+        },
+        {
+          "sha": "d793d295d810591630d6f053af2e6fdbbb3847ed",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:40:15Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:40:15Z",
+          "message": "test: ensure absent content type is actually omitted"
+        },
+        {
+          "sha": "e5d203426cd6e91dbb74f4dabfeb5a1ad9009619",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:39:47Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:39:47Z",
+          "message": "test: fix SQLite row assertions and missing content type case"
+        },
+        {
+          "sha": "637355e3be9e15a40fe25327c41785434b7f0f6e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:39:05Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:39:05Z",
+          "message": "test: add baseline and identity mutation evidence to P0 CI"
+        },
+        {
+          "sha": "4b610738deb00683454a8905366c7023fba3fada",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:38:39Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:38:39Z",
+          "message": "test: exercise workspace isolation against migrated SQLite"
+        },
+        {
+          "sha": "22efc019d42ecbaaf87a678ac87800b5e2d1abc7",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:31:40Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:31:40Z",
+          "message": "test(portway): cover strict JSON type and spoofed identity"
+        },
+        {
+          "sha": "18e3c9396f3766a5580e5eda9444dbfe3abb90fd",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:31:31Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:31:31Z",
+          "message": "fix(portway): parse workspace content type exactly"
+        },
+        {
+          "sha": "c38d669f9ca86bd64423761cb0791ce72460974a",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T15:40:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T15:40:49Z",
+          "message": "fix(staging): bind isolated PortWay D1 and staging Worker"
+        },
+        {
+          "sha": "f844468739f3abf9fdd431c83bd7cd7d984f5c42",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:56:37Z",
+          "committer": "GitHub",
+          "committer_date": "2026-12-01T07:56:37Z",
+          "message": "feat(portway): Access-authenticated workspace onboarding\n\nCreate an enterprise workspace and owner membership using verified Cloudflare Access identity. Staging only; no migration or deployment."
+        },
+        {
+          "sha": "83e6488e12b710887c6aa44480f203b2bd3096a8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:27:09Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:27:09Z",
+          "message": "test(auth): cover signed Access JWT and expiry"
+        },
+        {
+          "sha": "acbfe6b866b7eee53cf5a19374e87285687fb0e6",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:26:45Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:26:45Z",
+          "message": "fix(auth): use explicit Access issuer and strict expiry"
+        },
+        {
+          "sha": "fb233ff9ac735883a37d15e127eb2a41385c5363",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:22:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:22:55Z",
+          "message": "feat(auth): expose Access-protected workspace membership endpoint"
+        },
+        {
+          "sha": "5aa323f6d26f658678d1b4e8df699318b8dc865f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:22:28Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:22:28Z",
+          "message": "test(auth): cover workspace membership isolation and roles"
+        },
+        {
+          "sha": "d208f8b10fa021b602b5ab4bf91b868b1da22277",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:22:25Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:22:25Z",
+          "message": "feat(auth): add server-side workspace membership resolver"
+        },
+        {
+          "sha": "bc98a483851e1a27a2dce0a4d9b1dcfeb706afef",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:21:52Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:21:52Z",
+          "message": "test(auth): cover Cloudflare Access verifier rejection paths"
+        },
+        {
+          "sha": "530f3638b388d2eacff749c3a09e10613d29d008",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:21:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:21:49Z",
+          "message": "feat(auth): add fail-closed Cloudflare Access JWT verifier"
+        },
+        {
+          "sha": "dde7394fbefe0f56bb3b1e663890b9cf777f0d56",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:14:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:14:44Z",
+          "message": "docs(portway): specify Access JWT and workspace RBAC implementation"
+        },
+        {
+          "sha": "365b104e9a04ee382c74a51e48ab740fc181efb9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:11:30Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:11:30Z",
+          "message": "docs: record enterprise email OTP and Can Gio logistics corridor decisions"
+        },
+        {
+          "sha": "7eb71d379b17a1bc922b6e71aead6e88e4cd8596",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:56Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:56Z",
+          "message": "docs(portway): add Can Gio and email OTP implementation backlog"
+        },
+        {
+          "sha": "0993e7bec04305d15683a64f5e912dbdc106b72e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:41Z",
+          "message": "docs(portway): index corridor, auth decision and implementation backlog"
+        },
+        {
+          "sha": "f96d092cd469769c745087170b28e9cd000a14cf",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:32Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:32Z",
+          "message": "data(portway): normalize Can Gio source tags"
+        },
+        {
+          "sha": "1463cd286892e70e6317e8479e5b136c0f0e2dd9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:01Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:01Z",
+          "message": "docs(portway): index Can Gio corridor and email OTP auth decision"
+        },
+        {
+          "sha": "9533292ec08c2a3d0d3687f04e824d2a2b1b95b6",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:08:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:08:55Z",
+          "message": "data(portway): add Can Gio project and corridor research seeds"
+        },
+        {
+          "sha": "96297abb886127ec0478428f3d6bd3efb12aef6f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:08:53Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:08:53Z",
+          "message": "docs(portway): decide Access Email OTP as default business auth"
+        },
+        {
+          "sha": "772deec8b381f181eaf82f5579d76cdf31bd9a8b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:08:50Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:08:50Z",
+          "message": "docs(portway): add Can Gio corridor to commercial intelligence"
+        },
+        {
+          "sha": "15d6f880cc195b3667357375a9ce2c57b590b4fc",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:07:05Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:07:05Z",
+          "message": "docs(portway): index commercial readiness and CAMIL pilot artifacts"
+        },
+        {
+          "sha": "e5dd2e876aae11318d3c8576a29e7b27526b435e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:07:02Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:07:02Z",
+          "message": "data(portway): avoid assuming report publication date"
+        },
+        {
+          "sha": "88c721f7c9e2202a8ffca24904fe198021bebb49",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:06:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:06:54Z",
+          "message": "data(portway): add PVFCCo shipper prospect hypothesis"
+        },
+        {
+          "sha": "02bd365e7c453e9b16f3b8bc3ecbf2b4f8d74043",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:06:51Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:06:51Z",
+          "message": "docs(portway): prepare CAMIL first-pilot service brief"
+        },
+        {
+          "sha": "1cad98ab382ee48efab6b394b3235be86c4a33e5",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:06:48Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:06:48Z",
+          "message": "docs(portway): record commercial readiness audit and blockers"
+        },
+        {
+          "sha": "749a08b991f58cb1f449c84d8323fb7d3258d7cb",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:41Z",
+          "message": "chore(portway): remove duplicate review-pending seed pack"
+        },
+        {
+          "sha": "e742add539d2b8896e8ac938b28765892eb1e6b4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:39Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:39Z",
+          "message": "chore(portway): remove duplicate commercial intelligence spec"
+        },
+        {
+          "sha": "4aeddedf0ffe0728cf5081bebe25dbc5cd7cff7e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:37Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:37Z",
+          "message": "docs(portway): point to existing commercial intelligence workspace"
+        },
+        {
+          "sha": "8c4a2c449300947af9b821a96fdb4105834dff44",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:12Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:12Z",
+          "message": "docs(portway): link commercial intelligence roadmap and review-pending seeds"
+        },
+        {
+          "sha": "2715a93757f1363b2e8433174daca73491c1eb93",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:06Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:06Z",
+          "message": "data(portway): correct official article publication date"
+        },
+        {
+          "sha": "d62c63b97901bc7b74771971a0ad311448d3f5bd",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:04:57Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:04:57Z",
+          "message": "data(portway): add reviewed-pending Cai Mep logistics research seeds"
+        },
+        {
+          "sha": "46283467d036a0cab7ed7332bc96f164c5e3fa7f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:04:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:04:54Z",
+          "message": "docs(portway): define commercial logistics intelligence product"
+        },
+        {
+          "sha": "c82922b6b86a14c65b5601d0314f005872a2a047",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:04:10Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:04:10Z",
+          "message": "data: add reviewed public-directory logistics lead seed candidates"
+        },
+        {
+          "sha": "c6a9362222357dcee2dec70819550d2f5dde7aef",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:03:52Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:03:52Z",
+          "message": "data: expand PortWay commercial knowledge with HLA VPA and market report sources"
+        },
+        {
+          "sha": "bc490c2bea9ce6343f0934816b4d0a933a1a3472",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:02:08Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:02:08Z",
+          "message": "feat: add tenant-scoped logistics CRM and route study schema"
+        },
+        {
+          "sha": "8782579559762d4c9dc7c9c3e443a89548f6284b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:01:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:01:54Z",
+          "message": "fix: allow optional effective date in logistics source packs"
+        },
+        {
+          "sha": "96b2ab95f5a8a549d01ec5878628baf34aab0a84",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:01:25Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:01:25Z",
+          "message": "data: add VLA lead source, HCMC logistics strategy and waterway corridor records"
+        },
+        {
+          "sha": "64a4224fbd6488f30b765411f974465694d0c43c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:59:13Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:59:13Z",
+          "message": "data: add VPA Cai Mep September throughput review record"
+        },
+        {
+          "sha": "161ac2ab2c0037c0e4ab06a4ff3ab5409a586285",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:59:05Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:59:05Z",
+          "message": "docs: define commercial logistics intelligence workflows and paid services"
+        },
+        {
+          "sha": "a6967125dd5d67d7588f7cc9f80e96872b08b466",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:57:13Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:57:13Z",
+          "message": "test: add strict validator for Cai Mep review-only knowledge packs"
+        },
+        {
+          "sha": "98952b38fd11515c3e4dc379dd258c477fcdad0c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:57:04Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:57:04Z",
+          "message": "fix: classify separate Cai Mep Ha project as secondary-source corroboration"
+        },
+        {
+          "sha": "b4cc3facaffff3eb69b2330b821c80a66e64a3df",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:56:19Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:56:19Z",
+          "message": "research: add Cai Mep FTZ and entity separation evidence pack"
+        },
+        {
+          "sha": "5b7de7f379512252906a0cf8f3876d17613ab1af",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:54:16Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:54:16Z",
+          "message": "research: add review-only CAMIL logistics knowledge pack"
+        },
+        {
+          "sha": "ef599d6be736e44cb31c4c649b5e0bc11ca534e9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:49:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:49:44Z",
+          "message": "research: corroborate joint berth launch with government source and trial data"
+        },
+        {
+          "sha": "022fa5766f14607e7ce35927b62cdfc954a176f3",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:49:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:49:41Z",
+          "message": "refactor: remove unreachable approval validation branch"
+        },
+        {
+          "sha": "f63b7ef0a6625362cfd5b9eff90e82dd343a6f89",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:45Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:45Z",
+          "message": "research: add review-only Cai Mep Thi Vai source dossier"
+        },
+        {
+          "sha": "c18ef6524c46bd33d2f4ea17ee0db7b22d2b21e8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:43Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:43Z",
+          "message": "ci: run all staging guardrail tests on worker changes"
+        },
+        {
+          "sha": "680e40de2bfd3109ab759ac0213cc89b099aa50c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:28Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:28Z",
+          "message": "test: cover knowledge approval and retrieval guardrails"
+        },
+        {
+          "sha": "6d803097944f8f4f3d306fea8e2192c21430852f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:26Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:26Z",
+          "message": "security: block approval through knowledge upsert API"
+        },
+        {
+          "sha": "2f185c2a9b482452b333a925d5c903caf923bce6",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:18:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:18:44Z",
+          "message": "ci: run staging policy pack tests"
+        },
+        {
+          "sha": "16815d5170c03442a80613c6c5dbb7c68ac6e720",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:12:57Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:12:57Z",
+          "message": "test: add PORTWAY SI policy pack validator tests"
+        },
+        {
+          "sha": "dc41557e778e18aeb19c794e8ff69beaece281f9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:01:34Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:01:34Z",
+          "message": "Add curated AI tools knowledge draft for PORTWAY SI"
+        },
+        {
+          "sha": "4e345c19b1d19581e7d73315ef905ac82076dad9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:49:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:49:49Z",
+          "message": "Document safe staging policy pack import and rollback"
+        },
+        {
+          "sha": "27d623f6af6dc76023d9e2463adfc3546717bd03",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:49:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:49:46Z",
+          "message": "Add rollback SQL for policy pack staging import"
+        },
+        {
+          "sha": "6f37dbfc5034e3e606147cfb589e241878c14861",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:49:43Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:49:43Z",
+          "message": "Add policy pack validator and review-only SQL generator"
+        },
+        {
+          "sha": "04250561f667f1e9c391dc69f0ca4541d5ead7ba",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:45:22Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:45:22Z",
+          "message": "Add verified Vietnam policy knowledge pack (review only)"
+        },
+        {
+          "sha": "6b0f3a250504e7d9b95a56afced092f2d3b7da0d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:42:38Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:42:38Z",
+          "message": "knowledge: add structured VN digital regulations draft"
+        },
+        {
+          "sha": "0b52c89cc94efec6007db13bab27c5a57739c074",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:40:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:40:55Z",
+          "message": "docs(knowledge): add verified data policy update for staging"
+        },
+        {
+          "sha": "8e6bc0acf0757375f6213bd7d45872679ecb25b8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:28:14Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:28:14Z",
+          "message": "test(portway): model D1 approved HTTPS source filtering in RAG fixture"
+        },
+        {
+          "sha": "07ebd9621ec75ca058d60a203b41fa283df510e4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:54Z",
+          "message": "test(portway): align MCP and RAG relevance ordering assertions"
+        },
+        {
+          "sha": "0d2845d717f483a126803e8b005efdabb9f28ee9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:35Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:35Z",
+          "message": "test(portway): use literal source URL SQL assertion"
+        },
+        {
+          "sha": "7e41f9a538868c5e9a41880757572abc1bbecbf9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:26Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:26Z",
+          "message": "test(portway): correct SQL filter assertions"
+        },
+        {
+          "sha": "28797039067c39ae13a5bf140d15183f602d07c1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:11Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:11Z",
+          "message": "test(portway): update security mocks for D1 bounded RAG scan"
+        },
+        {
+          "sha": "ccd41b940d4ed912207df1891adfa888b9609185",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:26:59Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:26:59Z",
+          "message": "test(portway): align RAG regression with bounded D1 scan"
+        },
+        {
+          "sha": "c3a1323481233f0a2e25230767c33eac2ddc693a",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:26:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:26:46Z",
+          "message": "fix(portway): include source URL in normalized RAG matching"
+        },
+        {
+          "sha": "bbc59d0943da0c8d31a640f7f70dedad148e212a",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T22:48:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T22:48:44Z",
+          "message": "fix(portway): correct Unicode normalization regex in knowledge search"
+        },
+        {
+          "sha": "bf1d7109e44ca124d5d9ea1724a8f1bef82464f0",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T22:48:27Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T22:48:27Z",
+          "message": "fix(portway): normalize Vietnamese D1 search and expose record IDs"
+        },
+        {
+          "sha": "fdeba8f83b4d317ef013561e29ff6a3149b1b84b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T22:20:58Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T22:20:58Z",
+          "message": "fix(portway): pass knowledge record IDs and prioritize retrieved D1 records"
+        },
+        {
+          "sha": "a33cccfba86f352b6500845b4372c2d32ce74ea9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:32:18Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:32:18Z",
+          "message": "Assert PortWay RAG passes evidence classification and provenance to AI"
+        },
+        {
+          "sha": "6b55dca911c90a567319425b68551368338beab4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:30:50Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:30:50Z",
+          "message": "Label PortWay RAG evidence conservatively and retain source provenance"
+        },
+        {
+          "sha": "8b78f0abb34d9f91fe3b3a468c96ebcbb22c519d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:29:42Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:29:42Z",
+          "message": "Test PortWay MCP evidence classification and source metadata"
+        },
+        {
+          "sha": "a4e54d998fdaa746b30cb2bfc8d28b6db89d0a18",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:29:26Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:29:26Z",
+          "message": "Expose conservative evidence classification and source metadata in PortWay MCP"
+        },
+        {
+          "sha": "6b1dbff0e3197e89d7dfd8acb89e74c52cd48484",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:57:01Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:57:01Z",
+          "message": "Align PortWay security tests with approved-body filter and Cron IDs"
+        },
+        {
+          "sha": "c4dc3f97084e3b1bdd0e6c80c03b6153647781d1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:55:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:55:46Z",
+          "message": "Run P0 and security checks on staging pushes"
+        },
+        {
+          "sha": "a42737528371975eea0da1332c6ac89186d29cee",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:55:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:55:44Z",
+          "message": "Run P0 and security checks on staging pushes"
+        },
+        {
+          "sha": "5ffa1d13ab81980c1ba3713c90ae064e4b4eee4c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:12:42Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:12:42Z",
+          "message": "Run PORTWAY P0 RAG, MCP and Cron regression tests on pull requests"
+        },
+        {
+          "sha": "c812067ac6f9c46c01725d9169deec8a0c37374d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:07:32Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:07:32Z",
+          "message": "Add PORTWAY RAG input, source-filter and parameterization tests"
+        },
+        {
+          "sha": "e4b06d2b936860d416d867275979f18f81c249bf",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:07:25Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:07:25Z",
+          "message": "Set staging knowledge review monitor to six-hour schedule"
+        },
+        {
+          "sha": "df77ebcd7c48820a5f3686659df3c48df426c44c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:06:28Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:06:28Z",
+          "message": "Clarify unverified country regulatory draft and remove secondary source"
+        },
+        {
+          "sha": "b9c99944b0719eadc0d2e460237fb10672b7c19f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:06:07Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:06:07Z",
+          "message": "Add read-only PORTWAY knowledge review monitor tests"
+        },
+        {
+          "sha": "7cd6b335b1e1b354daf10efbe0015e27ca38a24f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:56:22Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:56:22Z",
+          "message": "Add PORTWAY SI MCP evidence safety tests"
+        },
+        {
+          "sha": "9cff89affa85eb65b5969dface9213a7f427c178",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:56Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:56Z",
+          "message": "Staging: log due review record IDs and queue failures"
+        },
+        {
+          "sha": "9abefa4d51890ab373d27e2aa80cd9d5f8d45874",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:35Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:35Z",
+          "message": "Staging: enable read-only review schedule and harden MCP"
+        },
+        {
+          "sha": "6d709788ccdc294f61a298df556c281b119e9f18",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:33Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:33Z",
+          "message": "Staging: enable read-only review schedule and harden MCP"
+        },
+        {
+          "sha": "71de8eeb0da55a864a6a99be7a0b3dbd6e52fdf1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:29Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:29Z",
+          "message": "Staging: enable read-only review schedule and harden MCP"
+        },
+        {
+          "sha": "9b1fc937a028ae4efc06377a46e1d9f0a109d56c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T15:10:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T15:10:46Z",
+          "message": "Fix PortWay staging WTO retrieval and Pi verification"
+        },
+        {
+          "sha": "4a3cfdbfe3a993a65e4c86413e50aa4a25ac239f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T03:29:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T03:29:41Z",
+          "message": "Allow PortWay Pi App Studio origin in staging CORS"
+        },
+        {
+          "sha": "47a1be06870262dfab39dab1e1db7e3436aec691",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T23:33:53Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T23:33:53Z",
+          "message": "Archive evidence review of Asia and US digital asset policy claims"
+        },
+        {
+          "sha": "3d1b823d256fa24a1f541a016e8129a406b8bc47",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:54:44Z",
+          "committer": "GitHub",
+          "committer_date": "2026-11-27T07:54:44Z",
+          "message": "Merge pull request #15 from Minhnv90/review/release-diagnostics-20261127\n\nRelease marker and Pi authentication diagnostics"
+        },
+        {
+          "sha": "1211a235c372e0a9ca38d4dac462b0a120626e9e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:53:03Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:53:03Z",
+          "message": "Add release marker and safe Pi authentication diagnostics"
+        },
+        {
+          "sha": "8c5f83e525082c663a00f806b085d8969601ba9e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:46:27Z",
+          "committer": "GitHub",
+          "committer_date": "2026-11-27T07:46:27Z",
+          "message": "Merge pull request #14 from Minhnv90/review/cron-integrated-20261127\n\nIntegrate tested Cron with merged MCP"
+        },
+        {
+          "sha": "97f1f87dda011438615341bc92ffe400d0ce0adc",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:31Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:31Z",
+          "message": "Integrate Cron without removing MCP: wrangler.staging.toml"
+        },
+        {
+          "sha": "d9a751b4a0bdd6d17f3f35f5730477b71de6f054",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:27Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:27Z",
+          "message": "Integrate Cron without removing MCP: tests/si-security-review.test.mjs"
+        },
+        {
+          "sha": "1564ac0386d4bf7413c815cff2f7049353928fbd",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:22Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:22Z",
+          "message": "Integrate Cron without removing MCP: worker.js"
+        },
+        {
+          "sha": "419b901368460db5123d67a814b1caea12de3ac2",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:17Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:17Z",
+          "message": "Carry tested Cron module onto MCP staging base"
+        }
+      ]
+    },
+    "portway-pr19": {
+      "repository": "Minhnv90/PortWay-SI-policy",
+      "head_sha": "fd232b4a931077d7da519ab35b775761fe842a0d",
+      "api_url": "https://api.github.com/repos/Minhnv90/PortWay-SI-policy/commits?sha=fd232b4a931077d7da519ab35b775761fe842a0d&per_page=100",
+      "commits": [
+        {
+          "sha": "fd232b4a931077d7da519ab35b775761fe842a0d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-02T00:35:39Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-02T00:35:39Z",
+          "message": "test(portway): cover Cloudflare Access JWT rejection cases"
+        },
+        {
+          "sha": "d793d295d810591630d6f053af2e6fdbbb3847ed",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:40:15Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:40:15Z",
+          "message": "test: ensure absent content type is actually omitted"
+        },
+        {
+          "sha": "e5d203426cd6e91dbb74f4dabfeb5a1ad9009619",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:39:47Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:39:47Z",
+          "message": "test: fix SQLite row assertions and missing content type case"
+        },
+        {
+          "sha": "637355e3be9e15a40fe25327c41785434b7f0f6e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:39:05Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:39:05Z",
+          "message": "test: add baseline and identity mutation evidence to P0 CI"
+        },
+        {
+          "sha": "4b610738deb00683454a8905366c7023fba3fada",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:38:39Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:38:39Z",
+          "message": "test: exercise workspace isolation against migrated SQLite"
+        },
+        {
+          "sha": "22efc019d42ecbaaf87a678ac87800b5e2d1abc7",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:31:40Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:31:40Z",
+          "message": "test(portway): cover strict JSON type and spoofed identity"
+        },
+        {
+          "sha": "18e3c9396f3766a5580e5eda9444dbfe3abb90fd",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T23:31:31Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T23:31:31Z",
+          "message": "fix(portway): parse workspace content type exactly"
+        },
+        {
+          "sha": "c38d669f9ca86bd64423761cb0791ce72460974a",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T15:40:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T15:40:49Z",
+          "message": "fix(staging): bind isolated PortWay D1 and staging Worker"
+        },
+        {
+          "sha": "f844468739f3abf9fdd431c83bd7cd7d984f5c42",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:56:37Z",
+          "committer": "GitHub",
+          "committer_date": "2026-12-01T07:56:37Z",
+          "message": "feat(portway): Access-authenticated workspace onboarding\n\nCreate an enterprise workspace and owner membership using verified Cloudflare Access identity. Staging only; no migration or deployment."
+        },
+        {
+          "sha": "83e6488e12b710887c6aa44480f203b2bd3096a8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:27:09Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:27:09Z",
+          "message": "test(auth): cover signed Access JWT and expiry"
+        },
+        {
+          "sha": "acbfe6b866b7eee53cf5a19374e87285687fb0e6",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:26:45Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:26:45Z",
+          "message": "fix(auth): use explicit Access issuer and strict expiry"
+        },
+        {
+          "sha": "fb233ff9ac735883a37d15e127eb2a41385c5363",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:22:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:22:55Z",
+          "message": "feat(auth): expose Access-protected workspace membership endpoint"
+        },
+        {
+          "sha": "5aa323f6d26f658678d1b4e8df699318b8dc865f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:22:28Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:22:28Z",
+          "message": "test(auth): cover workspace membership isolation and roles"
+        },
+        {
+          "sha": "d208f8b10fa021b602b5ab4bf91b868b1da22277",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:22:25Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:22:25Z",
+          "message": "feat(auth): add server-side workspace membership resolver"
+        },
+        {
+          "sha": "bc98a483851e1a27a2dce0a4d9b1dcfeb706afef",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:21:52Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:21:52Z",
+          "message": "test(auth): cover Cloudflare Access verifier rejection paths"
+        },
+        {
+          "sha": "530f3638b388d2eacff749c3a09e10613d29d008",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:21:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:21:49Z",
+          "message": "feat(auth): add fail-closed Cloudflare Access JWT verifier"
+        },
+        {
+          "sha": "dde7394fbefe0f56bb3b1e663890b9cf777f0d56",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:14:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:14:44Z",
+          "message": "docs(portway): specify Access JWT and workspace RBAC implementation"
+        },
+        {
+          "sha": "365b104e9a04ee382c74a51e48ab740fc181efb9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:11:30Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:11:30Z",
+          "message": "docs: record enterprise email OTP and Can Gio logistics corridor decisions"
+        },
+        {
+          "sha": "7eb71d379b17a1bc922b6e71aead6e88e4cd8596",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:56Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:56Z",
+          "message": "docs(portway): add Can Gio and email OTP implementation backlog"
+        },
+        {
+          "sha": "0993e7bec04305d15683a64f5e912dbdc106b72e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:41Z",
+          "message": "docs(portway): index corridor, auth decision and implementation backlog"
+        },
+        {
+          "sha": "f96d092cd469769c745087170b28e9cd000a14cf",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:32Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:32Z",
+          "message": "data(portway): normalize Can Gio source tags"
+        },
+        {
+          "sha": "1463cd286892e70e6317e8479e5b136c0f0e2dd9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:09:01Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:09:01Z",
+          "message": "docs(portway): index Can Gio corridor and email OTP auth decision"
+        },
+        {
+          "sha": "9533292ec08c2a3d0d3687f04e824d2a2b1b95b6",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:08:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:08:55Z",
+          "message": "data(portway): add Can Gio project and corridor research seeds"
+        },
+        {
+          "sha": "96297abb886127ec0478428f3d6bd3efb12aef6f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:08:53Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:08:53Z",
+          "message": "docs(portway): decide Access Email OTP as default business auth"
+        },
+        {
+          "sha": "772deec8b381f181eaf82f5579d76cdf31bd9a8b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:08:50Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:08:50Z",
+          "message": "docs(portway): add Can Gio corridor to commercial intelligence"
+        },
+        {
+          "sha": "15d6f880cc195b3667357375a9ce2c57b590b4fc",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:07:05Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:07:05Z",
+          "message": "docs(portway): index commercial readiness and CAMIL pilot artifacts"
+        },
+        {
+          "sha": "e5dd2e876aae11318d3c8576a29e7b27526b435e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:07:02Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:07:02Z",
+          "message": "data(portway): avoid assuming report publication date"
+        },
+        {
+          "sha": "88c721f7c9e2202a8ffca24904fe198021bebb49",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:06:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:06:54Z",
+          "message": "data(portway): add PVFCCo shipper prospect hypothesis"
+        },
+        {
+          "sha": "02bd365e7c453e9b16f3b8bc3ecbf2b4f8d74043",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:06:51Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:06:51Z",
+          "message": "docs(portway): prepare CAMIL first-pilot service brief"
+        },
+        {
+          "sha": "1cad98ab382ee48efab6b394b3235be86c4a33e5",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:06:48Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:06:48Z",
+          "message": "docs(portway): record commercial readiness audit and blockers"
+        },
+        {
+          "sha": "749a08b991f58cb1f449c84d8323fb7d3258d7cb",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:41Z",
+          "message": "chore(portway): remove duplicate review-pending seed pack"
+        },
+        {
+          "sha": "e742add539d2b8896e8ac938b28765892eb1e6b4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:39Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:39Z",
+          "message": "chore(portway): remove duplicate commercial intelligence spec"
+        },
+        {
+          "sha": "4aeddedf0ffe0728cf5081bebe25dbc5cd7cff7e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:37Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:37Z",
+          "message": "docs(portway): point to existing commercial intelligence workspace"
+        },
+        {
+          "sha": "8c4a2c449300947af9b821a96fdb4105834dff44",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:12Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:12Z",
+          "message": "docs(portway): link commercial intelligence roadmap and review-pending seeds"
+        },
+        {
+          "sha": "2715a93757f1363b2e8433174daca73491c1eb93",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:05:06Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:05:06Z",
+          "message": "data(portway): correct official article publication date"
+        },
+        {
+          "sha": "d62c63b97901bc7b74771971a0ad311448d3f5bd",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:04:57Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:04:57Z",
+          "message": "data(portway): add reviewed-pending Cai Mep logistics research seeds"
+        },
+        {
+          "sha": "46283467d036a0cab7ed7332bc96f164c5e3fa7f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:04:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:04:54Z",
+          "message": "docs(portway): define commercial logistics intelligence product"
+        },
+        {
+          "sha": "c82922b6b86a14c65b5601d0314f005872a2a047",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:04:10Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:04:10Z",
+          "message": "data: add reviewed public-directory logistics lead seed candidates"
+        },
+        {
+          "sha": "c6a9362222357dcee2dec70819550d2f5dde7aef",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:03:52Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:03:52Z",
+          "message": "data: expand PortWay commercial knowledge with HLA VPA and market report sources"
+        },
+        {
+          "sha": "bc490c2bea9ce6343f0934816b4d0a933a1a3472",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:02:08Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:02:08Z",
+          "message": "feat: add tenant-scoped logistics CRM and route study schema"
+        },
+        {
+          "sha": "8782579559762d4c9dc7c9c3e443a89548f6284b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:01:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:01:54Z",
+          "message": "fix: allow optional effective date in logistics source packs"
+        },
+        {
+          "sha": "96b2ab95f5a8a549d01ec5878628baf34aab0a84",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:01:25Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T07:01:25Z",
+          "message": "data: add VLA lead source, HCMC logistics strategy and waterway corridor records"
+        },
+        {
+          "sha": "64a4224fbd6488f30b765411f974465694d0c43c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:59:13Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:59:13Z",
+          "message": "data: add VPA Cai Mep September throughput review record"
+        },
+        {
+          "sha": "161ac2ab2c0037c0e4ab06a4ff3ab5409a586285",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:59:05Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:59:05Z",
+          "message": "docs: define commercial logistics intelligence workflows and paid services"
+        },
+        {
+          "sha": "a6967125dd5d67d7588f7cc9f80e96872b08b466",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:57:13Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:57:13Z",
+          "message": "test: add strict validator for Cai Mep review-only knowledge packs"
+        },
+        {
+          "sha": "98952b38fd11515c3e4dc379dd258c477fcdad0c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:57:04Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:57:04Z",
+          "message": "fix: classify separate Cai Mep Ha project as secondary-source corroboration"
+        },
+        {
+          "sha": "b4cc3facaffff3eb69b2330b821c80a66e64a3df",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:56:19Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:56:19Z",
+          "message": "research: add Cai Mep FTZ and entity separation evidence pack"
+        },
+        {
+          "sha": "5b7de7f379512252906a0cf8f3876d17613ab1af",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:54:16Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:54:16Z",
+          "message": "research: add review-only CAMIL logistics knowledge pack"
+        },
+        {
+          "sha": "ef599d6be736e44cb31c4c649b5e0bc11ca534e9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:49:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:49:44Z",
+          "message": "research: corroborate joint berth launch with government source and trial data"
+        },
+        {
+          "sha": "022fa5766f14607e7ce35927b62cdfc954a176f3",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:49:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:49:41Z",
+          "message": "refactor: remove unreachable approval validation branch"
+        },
+        {
+          "sha": "f63b7ef0a6625362cfd5b9eff90e82dd343a6f89",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:45Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:45Z",
+          "message": "research: add review-only Cai Mep Thi Vai source dossier"
+        },
+        {
+          "sha": "c18ef6524c46bd33d2f4ea17ee0db7b22d2b21e8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:43Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:43Z",
+          "message": "ci: run all staging guardrail tests on worker changes"
+        },
+        {
+          "sha": "680e40de2bfd3109ab759ac0213cc89b099aa50c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:28Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:28Z",
+          "message": "test: cover knowledge approval and retrieval guardrails"
+        },
+        {
+          "sha": "6d803097944f8f4f3d306fea8e2192c21430852f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T06:47:26Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T06:47:26Z",
+          "message": "security: block approval through knowledge upsert API"
+        },
+        {
+          "sha": "2f185c2a9b482452b333a925d5c903caf923bce6",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:18:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:18:44Z",
+          "message": "ci: run staging policy pack tests"
+        },
+        {
+          "sha": "16815d5170c03442a80613c6c5dbb7c68ac6e720",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:12:57Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:12:57Z",
+          "message": "test: add PORTWAY SI policy pack validator tests"
+        },
+        {
+          "sha": "dc41557e778e18aeb19c794e8ff69beaece281f9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:01:34Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:01:34Z",
+          "message": "Add curated AI tools knowledge draft for PORTWAY SI"
+        },
+        {
+          "sha": "4e345c19b1d19581e7d73315ef905ac82076dad9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:49:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:49:49Z",
+          "message": "Document safe staging policy pack import and rollback"
+        },
+        {
+          "sha": "27d623f6af6dc76023d9e2463adfc3546717bd03",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:49:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:49:46Z",
+          "message": "Add rollback SQL for policy pack staging import"
+        },
+        {
+          "sha": "6f37dbfc5034e3e606147cfb589e241878c14861",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:49:43Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:49:43Z",
+          "message": "Add policy pack validator and review-only SQL generator"
+        },
+        {
+          "sha": "04250561f667f1e9c391dc69f0ca4541d5ead7ba",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:45:22Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:45:22Z",
+          "message": "Add verified Vietnam policy knowledge pack (review only)"
+        },
+        {
+          "sha": "6b0f3a250504e7d9b95a56afced092f2d3b7da0d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:42:38Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:42:38Z",
+          "message": "knowledge: add structured VN digital regulations draft"
+        },
+        {
+          "sha": "0b52c89cc94efec6007db13bab27c5a57739c074",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:40:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:40:55Z",
+          "message": "docs(knowledge): add verified data policy update for staging"
+        },
+        {
+          "sha": "8e6bc0acf0757375f6213bd7d45872679ecb25b8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:28:14Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:28:14Z",
+          "message": "test(portway): model D1 approved HTTPS source filtering in RAG fixture"
+        },
+        {
+          "sha": "07ebd9621ec75ca058d60a203b41fa283df510e4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:54Z",
+          "message": "test(portway): align MCP and RAG relevance ordering assertions"
+        },
+        {
+          "sha": "0d2845d717f483a126803e8b005efdabb9f28ee9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:35Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:35Z",
+          "message": "test(portway): use literal source URL SQL assertion"
+        },
+        {
+          "sha": "7e41f9a538868c5e9a41880757572abc1bbecbf9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:26Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:26Z",
+          "message": "test(portway): correct SQL filter assertions"
+        },
+        {
+          "sha": "28797039067c39ae13a5bf140d15183f602d07c1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:27:11Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:27:11Z",
+          "message": "test(portway): update security mocks for D1 bounded RAG scan"
+        },
+        {
+          "sha": "ccd41b940d4ed912207df1891adfa888b9609185",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:26:59Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:26:59Z",
+          "message": "test(portway): align RAG regression with bounded D1 scan"
+        },
+        {
+          "sha": "c3a1323481233f0a2e25230767c33eac2ddc693a",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T23:26:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T23:26:46Z",
+          "message": "fix(portway): include source URL in normalized RAG matching"
+        },
+        {
+          "sha": "bbc59d0943da0c8d31a640f7f70dedad148e212a",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T22:48:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T22:48:44Z",
+          "message": "fix(portway): correct Unicode normalization regex in knowledge search"
+        },
+        {
+          "sha": "bf1d7109e44ca124d5d9ea1724a8f1bef82464f0",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T22:48:27Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T22:48:27Z",
+          "message": "fix(portway): normalize Vietnamese D1 search and expose record IDs"
+        },
+        {
+          "sha": "fdeba8f83b4d317ef013561e29ff6a3149b1b84b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-30T22:20:58Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-30T22:20:58Z",
+          "message": "fix(portway): pass knowledge record IDs and prioritize retrieved D1 records"
+        },
+        {
+          "sha": "a33cccfba86f352b6500845b4372c2d32ce74ea9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:32:18Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:32:18Z",
+          "message": "Assert PortWay RAG passes evidence classification and provenance to AI"
+        },
+        {
+          "sha": "6b55dca911c90a567319425b68551368338beab4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:30:50Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:30:50Z",
+          "message": "Label PortWay RAG evidence conservatively and retain source provenance"
+        },
+        {
+          "sha": "8b78f0abb34d9f91fe3b3a468c96ebcbb22c519d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:29:42Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:29:42Z",
+          "message": "Test PortWay MCP evidence classification and source metadata"
+        },
+        {
+          "sha": "a4e54d998fdaa746b30cb2bfc8d28b6db89d0a18",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T02:29:26Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T02:29:26Z",
+          "message": "Expose conservative evidence classification and source metadata in PortWay MCP"
+        },
+        {
+          "sha": "6b1dbff0e3197e89d7dfd8acb89e74c52cd48484",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:57:01Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:57:01Z",
+          "message": "Align PortWay security tests with approved-body filter and Cron IDs"
+        },
+        {
+          "sha": "c4dc3f97084e3b1bdd0e6c80c03b6153647781d1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:55:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:55:46Z",
+          "message": "Run P0 and security checks on staging pushes"
+        },
+        {
+          "sha": "a42737528371975eea0da1332c6ac89186d29cee",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:55:44Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:55:44Z",
+          "message": "Run P0 and security checks on staging pushes"
+        },
+        {
+          "sha": "5ffa1d13ab81980c1ba3713c90ae064e4b4eee4c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:12:42Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:12:42Z",
+          "message": "Run PORTWAY P0 RAG, MCP and Cron regression tests on pull requests"
+        },
+        {
+          "sha": "c812067ac6f9c46c01725d9169deec8a0c37374d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:07:32Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:07:32Z",
+          "message": "Add PORTWAY RAG input, source-filter and parameterization tests"
+        },
+        {
+          "sha": "e4b06d2b936860d416d867275979f18f81c249bf",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:07:25Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:07:25Z",
+          "message": "Set staging knowledge review monitor to six-hour schedule"
+        },
+        {
+          "sha": "df77ebcd7c48820a5f3686659df3c48df426c44c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:06:28Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:06:28Z",
+          "message": "Clarify unverified country regulatory draft and remove secondary source"
+        },
+        {
+          "sha": "b9c99944b0719eadc0d2e460237fb10672b7c19f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-29T00:06:07Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-29T00:06:07Z",
+          "message": "Add read-only PORTWAY knowledge review monitor tests"
+        },
+        {
+          "sha": "7cd6b335b1e1b354daf10efbe0015e27ca38a24f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:56:22Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:56:22Z",
+          "message": "Add PORTWAY SI MCP evidence safety tests"
+        },
+        {
+          "sha": "9cff89affa85eb65b5969dface9213a7f427c178",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:56Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:56Z",
+          "message": "Staging: log due review record IDs and queue failures"
+        },
+        {
+          "sha": "9abefa4d51890ab373d27e2aa80cd9d5f8d45874",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:35Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:35Z",
+          "message": "Staging: enable read-only review schedule and harden MCP"
+        },
+        {
+          "sha": "6d709788ccdc294f61a298df556c281b119e9f18",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:33Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:33Z",
+          "message": "Staging: enable read-only review schedule and harden MCP"
+        },
+        {
+          "sha": "71de8eeb0da55a864a6a99be7a0b3dbd6e52fdf1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T23:05:29Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T23:05:29Z",
+          "message": "Staging: enable read-only review schedule and harden MCP"
+        },
+        {
+          "sha": "9b1fc937a028ae4efc06377a46e1d9f0a109d56c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T15:10:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T15:10:46Z",
+          "message": "Fix PortWay staging WTO retrieval and Pi verification"
+        },
+        {
+          "sha": "4a3cfdbfe3a993a65e4c86413e50aa4a25ac239f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-28T03:29:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-28T03:29:41Z",
+          "message": "Allow PortWay Pi App Studio origin in staging CORS"
+        },
+        {
+          "sha": "47a1be06870262dfab39dab1e1db7e3436aec691",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T23:33:53Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T23:33:53Z",
+          "message": "Archive evidence review of Asia and US digital asset policy claims"
+        },
+        {
+          "sha": "3d1b823d256fa24a1f541a016e8129a406b8bc47",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:54:44Z",
+          "committer": "GitHub",
+          "committer_date": "2026-11-27T07:54:44Z",
+          "message": "Merge pull request #15 from Minhnv90/review/release-diagnostics-20261127\n\nRelease marker and Pi authentication diagnostics"
+        },
+        {
+          "sha": "1211a235c372e0a9ca38d4dac462b0a120626e9e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:53:03Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:53:03Z",
+          "message": "Add release marker and safe Pi authentication diagnostics"
+        },
+        {
+          "sha": "8c5f83e525082c663a00f806b085d8969601ba9e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:46:27Z",
+          "committer": "GitHub",
+          "committer_date": "2026-11-27T07:46:27Z",
+          "message": "Merge pull request #14 from Minhnv90/review/cron-integrated-20261127\n\nIntegrate tested Cron with merged MCP"
+        },
+        {
+          "sha": "97f1f87dda011438615341bc92ffe400d0ce0adc",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:31Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:31Z",
+          "message": "Integrate Cron without removing MCP: wrangler.staging.toml"
+        },
+        {
+          "sha": "d9a751b4a0bdd6d17f3f35f5730477b71de6f054",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:27Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:27Z",
+          "message": "Integrate Cron without removing MCP: tests/si-security-review.test.mjs"
+        },
+        {
+          "sha": "1564ac0386d4bf7413c815cff2f7049353928fbd",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:22Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:22Z",
+          "message": "Integrate Cron without removing MCP: worker.js"
+        },
+        {
+          "sha": "419b901368460db5123d67a814b1caea12de3ac2",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-27T07:44:17Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-27T07:44:17Z",
+          "message": "Carry tested Cron module onto MCP staging base"
+        }
+      ]
+    },
+    "health-pr19": {
+      "repository": "Minhnv90/-pi-health-ai",
+      "head_sha": "1e68fcfbeaddfd0a74e86c381001035de760cda4",
+      "api_url": "https://api.github.com/repos/Minhnv90/-pi-health-ai/commits?sha=1e68fcfbeaddfd0a74e86c381001035de760cda4&per_page=100",
+      "commits": [
+        {
+          "sha": "1e68fcfbeaddfd0a74e86c381001035de760cda4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-02T03:07:40Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-02T03:07:40Z",
+          "message": "ci(health): run reference regression on safe matching branch"
+        },
+        {
+          "sha": "c97e7880ae02d94f4f808e8acbf8deaee45ddea1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-02T02:49:17Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-02T02:49:17Z",
+          "message": "Add regression for unsafe unaccented Vietnamese matching"
+        },
+        {
+          "sha": "d04ec342202e6bd1441fa440ceae33300e106099",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-02T02:49:14Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-02T02:49:14Z",
+          "message": "Make Vietnamese accent fallback one-way and conservative"
+        },
+        {
+          "sha": "8e86083f6b37d77733fd7a6b999a39f60b544ddf",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-02T00:33:20Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-02T00:33:20Z",
+          "message": "test(health): cover ambiguous Vietnamese tone collisions"
+        },
+        {
+          "sha": "7f6b4575e3e108f2584d3b7ecbf6aa9f1b6db5c9",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-02T00:33:18Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-02T00:33:18Z",
+          "message": "fix(health): avoid Vietnamese diacritic false positives"
+        },
+        {
+          "sha": "6f0810c227fd05b15e08a6e9c6b5b8cffacf39f8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T15:42:02Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T15:42:02Z",
+          "message": "fix(staging): remove unverified Health D1 database ID"
+        },
+        {
+          "sha": "237a029bff67ecf0b8d0b5a03f4f05b263996f47",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T15:40:52Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T15:40:52Z",
+          "message": "fix(staging): bind isolated Health D1 and staging Worker"
+        },
+        {
+          "sha": "f2e0e60dd3652e3c5d8129eb5402170167f09623",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:53:36Z",
+          "committer": "GitHub",
+          "committer_date": "2026-12-01T07:53:36Z",
+          "message": "fix(health): match Vietnamese references symmetrically\n\nFold query and source tokens symmetrically; add mixed-accent regression cases. Staging only."
+        },
+        {
+          "sha": "e6b1b2f341fe401e3f3171165b97b6360d430e4d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T07:51:06Z",
+          "committer": "GitHub",
+          "committer_date": "2026-12-01T07:51:06Z",
+          "message": "test(health): verify accent-insensitive references\n\nAdd direct regression tests for HEALTH SI source-card matching. Keep staging-only; no deployment or database changes."
+        },
+        {
+          "sha": "8f3298388c331b95629bc5f2b445aea9aa8b86df",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:18:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:18:41Z",
+          "message": "ci: run staging policy pack tests"
+        },
+        {
+          "sha": "16c28c41f99d6ba8eb6a0000b7e8469694aa281a",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:12:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:12:54Z",
+          "message": "test: add HEALTH SI policy pack validator tests"
+        },
+        {
+          "sha": "b2e588e99cff18e6f6ab1df6eb064169435bf110",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T03:01:32Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T03:01:32Z",
+          "message": "Add curated AI tools knowledge draft for HEALTH SI"
+        },
+        {
+          "sha": "dd49648ca3c54addf2e39ac1a5f4eed279c62a80",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:52:23Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:52:23Z",
+          "message": "Document HEALTH SI policy import and D1 staging blocker"
+        },
+        {
+          "sha": "7608f267095dbad657e87ec69e423fce159cb011",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:52:20Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:52:20Z",
+          "message": "Add HEALTH SI policy pack rollback SQL"
+        },
+        {
+          "sha": "a611792329bec38ef4589dcfd033e1faf35d91b0",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:52:18Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:52:18Z",
+          "message": "Add HEALTH SI policy validator and review-only SQL generator"
+        },
+        {
+          "sha": "a92e46cef323cf2bb9605154ef3b52679d37d4a5",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:52:15Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:52:15Z",
+          "message": "Add HEALTH-specific policy pack matching health D1 schema"
+        },
+        {
+          "sha": "7089999f5c801ba14bd875a80389e1b31848d0b5",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:45:25Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:45:25Z",
+          "message": "Add Vietnam education and data policy pack (review only)"
+        },
+        {
+          "sha": "f7260efcd3d35fded67707c66469e242e5c6a4ae",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:42:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:42:41Z",
+          "message": "knowledge: add structured education-data policy draft"
+        },
+        {
+          "sha": "f5004ea939a7eb8bfaf26af824feac30a8cad300",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-12-01T02:40:57Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-12-01T02:40:57Z",
+          "message": "docs(knowledge): add education and data policy update for staging"
+        },
+        {
+          "sha": "2a604fdbcc31e2dbe9038be99284cf612c0fe4a7",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-24T02:03:04Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-24T02:03:04Z",
+          "message": "Add grade-aware Vietnamese AI Teacher prompt module"
+        },
+        {
+          "sha": "2166a72b0e78706be7e3026dafd11670c7b34a7e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-24T02:02:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-24T02:02:55Z",
+          "message": "Add isolated staging configuration without secrets"
+        },
+        {
+          "sha": "fbb7c538a592907ea677bed1d44c0386d238a833",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T02:20:24Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T02:20:24Z",
+          "message": "Handle everyday Vietnamese and practical follow-up more directly"
+        },
+        {
+          "sha": "78e89187360df6e71e7c6a23fb5c753cc3df57fe",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T02:19:58Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T02:19:58Z",
+          "message": "Make the Health SI home screen compact and mobile-first"
+        },
+        {
+          "sha": "44b43affd8320b705b580ec5a5e65aa5a33a88e4",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T02:09:51Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T02:09:51Z",
+          "message": "Add a fictional, copy-only visit checklist to Health SI"
+        },
+        {
+          "sha": "9731a23a8426eb095f7fe5e804f03746812f0004",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T02:05:48Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T02:05:48Z",
+          "message": "Expose checked Health SI follow-up and literacy source details"
+        },
+        {
+          "sha": "eda6043b4e0ec8aade6652a6eb768bb163bdfb77",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T02:05:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T02:05:46Z",
+          "message": "Add practical official health follow-up and literacy references"
+        },
+        {
+          "sha": "202728848ce7c3d1307f2b2ef12e2690bde78c34",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T01:59:56Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T01:59:56Z",
+          "message": "Make Health SI source details inspectable and copyable"
+        },
+        {
+          "sha": "fd7007837a3354a4895ab7afc161c3a06d749fd8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T01:51:31Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T01:51:31Z",
+          "message": "Allow reviewed lab and teach-back links in Health SI"
+        },
+        {
+          "sha": "4c96a3820bc62b183a731220a4281a7f83fab94e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T01:51:30Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T01:51:30Z",
+          "message": "Add reviewed health literacy source cards"
+        },
+        {
+          "sha": "042e5a45be0954c3facee9c4080ed709526ff82b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T01:49:08Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T01:49:08Z",
+          "message": "Match Health SI source cards for Vietnamese with or without accents"
+        },
+        {
+          "sha": "5bebd37d7214bd59b3a184b9d8fcd2bcab67553d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T01:48:15Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T01:48:15Z",
+          "message": "Keep blood-pressure technique guidance within the checked CDC card"
+        },
+        {
+          "sha": "8b741b797fb16e2b6a16484da7192a75b72fe904",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T01:46:27Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T01:46:27Z",
+          "message": "Show fixed Health SI source links separately from AI replies"
+        },
+        {
+          "sha": "571f63feb4561dfa39658455061467e3919af78e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T01:46:26Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T01:46:26Z",
+          "message": "Ground Health SI education in two reviewed official sources"
+        },
+        {
+          "sha": "7e3e5906e248385614450856bc345e2a590edc5e",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T00:45:58Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T00:45:58Z",
+          "message": "Prioritize emergency calls and redirect out-of-scope Health SI requests"
+        },
+        {
+          "sha": "3b72db77c9a33749ac9d93349ea9d46da8245026",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T00:34:08Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T00:34:08Z",
+          "message": "Keep Health SI replies short and put safety guidance first"
+        },
+        {
+          "sha": "22b33921f8f304d6f63d6d6982259687641d9136",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T00:33:58Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T00:33:58Z",
+          "message": "Add compact, accessible Health SI quick-start actions"
+        },
+        {
+          "sha": "5714b4bb0275dad1c39123c090143d9b185ab88c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T00:33:04Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T00:33:04Z",
+          "message": "Clarify Health SI care guidance, consent, and local summaries"
+        },
+        {
+          "sha": "c05db63dceb087acb8c4a3443926d2b473a034f8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-22T00:33:03Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-22T00:33:03Z",
+          "message": "Teach Health SI practical health education and safety examples"
+        },
+        {
+          "sha": "5e7db29b9b8317e64e2da55cdebd12a152b9814d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:56:41Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:56:41Z",
+          "message": "Make Pi Browser AI testing work without manual API setup"
+        },
+        {
+          "sha": "845dbf619325a3835d192a867c4f0b7705577625",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:55:00Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:55:00Z",
+          "message": "Keep Health SI responses within the visible answer budget"
+        },
+        {
+          "sha": "a1e60c31efa98ff57ed3f9e307a2012e83955b88",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:52:30Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:52:30Z",
+          "message": "Use native Cloudflare Workers AI with an active model"
+        },
+        {
+          "sha": "98e3661956758c6ce3a30645c75664c6bf16c7d5",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:35:36Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:35:36Z",
+          "message": "Add safe public API status endpoint for no-code AI configuration checks"
+        },
+        {
+          "sha": "56bf0ac77184332cdb13ccfeaf71f452f01895cc",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:32:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:32:46Z",
+          "message": "Prefill Health SI public Cloudflare Worker URL"
+        },
+        {
+          "sha": "734744e7bbe25b44738f97ce7f2b1bfeb22e713f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:28:54Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:28:54Z",
+          "message": "Fix JavaScript URL validation syntax in API endpoint persistence"
+        },
+        {
+          "sha": "f565851ad2f43890b99be48b28a70527b58ffd92",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:25:21Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:25:21Z",
+          "message": "Remember Health SI API address and clarify setup"
+        },
+        {
+          "sha": "f5656024ea854db72e7133b0ed2012d226f9454c",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:14:07Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:14:07Z",
+          "message": "Show missing AI configuration names for easier deployment troubleshooting"
+        },
+        {
+          "sha": "e2f823db66c31c15896b7a440061e953473503f1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T18:08:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T18:08:55Z",
+          "message": "Align Health AI deployment with existing pi-health-ai Cloudflare Worker"
+        },
+        {
+          "sha": "4758f05560cc4142ff5043209d5f702c2495b905",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T17:49:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T17:49:49Z",
+          "message": "Configure independent Health SI Workers AI endpoint and allowed origins"
+        },
+        {
+          "sha": "c1d2c25f1e9db1fc3ebca9bafe9717d3081f9d2b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:26:46Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:26:46Z",
+          "message": "Fix knowledge admin search result rendering"
+        },
+        {
+          "sha": "421266fb10fa0951c6612291c72127aff09c860b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:26:21Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:26:21Z",
+          "message": "Add admin page and AI provider secret setup"
+        },
+        {
+          "sha": "a917ea8aacc589e54b56be0095275e4ffa9801e1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:26:04Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:26:04Z",
+          "message": "Require source review metadata before knowledge approval"
+        },
+        {
+          "sha": "babd3fb66bcf393117d7fe273e94c9eece756a5d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:25:43Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:25:43Z",
+          "message": "Add private-session knowledge admin page"
+        },
+        {
+          "sha": "69f8568c782e228a445f72e300804f7935964fb1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:22:42Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:22:42Z",
+          "message": "Add commented D1 binding template"
+        },
+        {
+          "sha": "030ae54a7f372ccec890843f1f23a32eb803110b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:22:33Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:22:33Z",
+          "message": "Document D1 knowledge engine in project README"
+        },
+        {
+          "sha": "d58180b517860f1d7fa92540a0842a1c41486a02",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:22:19Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:22:19Z",
+          "message": "Document isolated D1 knowledge engine setup and API"
+        },
+        {
+          "sha": "1a484f7b35960661b4b40ca6faabed73d6cfaa77",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:21:42Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:21:42Z",
+          "message": "Improve Unicode and domain-aware knowledge search"
+        },
+        {
+          "sha": "a194272f5ec0a50d3de2f79f55e3723ce14f4b5d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:21:23Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:21:23Z",
+          "message": "Fix knowledge retrieval prompt assembly"
+        },
+        {
+          "sha": "67af8d153b8e9148a3cee7cf7c45c32f0f517bd6",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:20:49Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:20:49Z",
+          "message": "Add isolated knowledge search and admin ingestion endpoints"
+        },
+        {
+          "sha": "6c54a753a0b145ca4bf0df8b697ede5e2c146b45",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:20:13Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:20:13Z",
+          "message": "Add isolated knowledge database schema"
+        },
+        {
+          "sha": "bb0e47e673b98bd7de00d8ba152f88e74093c237",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:18:45Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:18:45Z",
+          "message": "Strengthen domain-specific AI system instructions"
+        },
+        {
+          "sha": "917f002efbbe8f342532df41d0647ee5d7c442df",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:18:21Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:18:21Z",
+          "message": "Define Health SI AI behavior, evidence policy and knowledge schema"
+        },
+        {
+          "sha": "574a1187825138f715718253031ab06ec313d489",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:10:33Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:10:33Z",
+          "message": "Add daily learning hub, searchable library, quiz and community contribution UI"
+        },
+        {
+          "sha": "433bf0a256891f7eec1b6a2de71d7d749024eba7",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:08:06Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:08:06Z",
+          "message": "Define independent Health SI knowledge engine and engagement strategy"
+        },
+        {
+          "sha": "87d1bf2c5a54726c6bc5cb46a117fa38b08ec18d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:05:23Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:05:23Z",
+          "message": "Clarify app-scoped Pi UID and shared account linking requirement"
+        },
+        {
+          "sha": "f3f769956a04070626f38abcd4b5f136e5522a1f",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:05:11Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:05:11Z",
+          "message": "Document verified Pi identity and shared account roadmap"
+        },
+        {
+          "sha": "c4d80b16c4ebed01ce6f769963ea23132785dcf8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:04:55Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:04:55Z",
+          "message": "Verify Pi login with server-side identity check"
+        },
+        {
+          "sha": "aa8950692b57cffcc64dcc72b99ba2010a05e5e0",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T15:04:39Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T15:04:39Z",
+          "message": "Add server-side Pi identity verification endpoint"
+        },
+        {
+          "sha": "2e00b219d2a5ba139338f23d5ba1b4b75fbc0458",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:59:04Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:59:04Z",
+          "message": "Set GitHub Pages origin for AI API CORS"
+        },
+        {
+          "sha": "38362f7a9543b23ccd73b75ea7d1b9554297ce6d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:58:43Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:58:43Z",
+          "message": "Wire Health SI AI assistant submit action"
+        },
+        {
+          "sha": "e6240a9206ef151e10cc65cec84ea9785c2df283",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:58:12Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:58:12Z",
+          "message": "Connect Health SI frontend to consent-gated AI API"
+        },
+        {
+          "sha": "250ed3b23f1463fedf68a476ec41d6871b891dbb",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:57:34Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:57:34Z",
+          "message": "Document Health SI AI worker deployment"
+        },
+        {
+          "sha": "2a72a2ab89655f1533ecf8706bcf32bcf0eb46e8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:57:17Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:57:17Z",
+          "message": "Add isolated AI API worker"
+        },
+        {
+          "sha": "35453b19ab1e0bf9a95e5425a14a0853815b787d",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:57:13Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:57:13Z",
+          "message": "Add isolated AI API worker"
+        },
+        {
+          "sha": "758bff809a971a4316da01f122b57f2003d90cb8",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:54:39Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:54:39Z",
+          "message": "Add Health SI setup and deployment guide"
+        },
+        {
+          "sha": "1dc2ba1e7e334d0f98545237f453256c37ef0048",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-11-21T14:54:37Z",
+          "committer": "Minhnv90",
+          "committer_date": "2026-11-21T14:54:37Z",
+          "message": "Build Health SI Pi Browser prototype"
+        },
+        {
+          "sha": "61080a41e9b97ff32e55f78f9edd5e8ab12038e2",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-10-24T10:45:59Z",
+          "committer": "GitHub",
+          "committer_date": "2026-10-24T10:45:59Z",
+          "message": "Delete README.md"
+        },
+        {
+          "sha": "5c2c17db406cee08b1a291f92b28ea170f9725c2",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-10-24T10:28:06Z",
+          "committer": "GitHub",
+          "committer_date": "2026-10-24T10:28:06Z",
+          "message": "Update styles and improve AI consultation flow"
+        },
+        {
+          "sha": "0dc396edbec35c0fa5d2ff5a48c2fb058ee7476b",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-10-24T06:18:40Z",
+          "committer": "GitHub",
+          "committer_date": "2026-10-24T06:18:40Z",
+          "message": "Create index.html"
+        },
+        {
+          "sha": "da05e8f9e91edcfe5bfa517f529bf549c9bc21f1",
+          "author": "Minhnv90",
+          "author_email": "110599368+Minhnv90@users.noreply.github.com",
+          "author_date": "2026-10-24T06:14:52Z",
+          "committer": "GitHub",
+          "committer_date": "2026-10-24T06:14:52Z",
+          "message": "Initial commit"
+        }
+      ]
+    }
+  }
+}
