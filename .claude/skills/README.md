@@ -3,18 +3,17 @@
 This library belongs only to PORTWAY SI. It is self-contained; never import HEALTH SI data, configuration, credentials, paths or runtime assumptions.
 
 ## Skills
-- `security-and-privacy-audit`
-- `d1-kv-memory-validation`
-- `rag-knowledge-verification`
-- `release-acceptance`
-- `staging-deployment`
-- `portway-evidence-verification`
-- `cloudflare-worker-mcp-audit`
-- `portway-evidence-verification`
-- `cloudflare-worker-mcp-audit`
+- regression-testing
+- code-review
+- cloudflare-worker-audit
+- security-and-privacy-audit
+- d1-kv-memory-validation
+- rag-knowledge-verification
+- release-acceptance
+- staging-deployment
 
 ## PROTECTED
-- Work only in this repository and authorized staging branch.
+- Work only in this repository and explicitly authorized staging branch.
 - Owner alone authorizes merges to main and production deployment.
 - Never expose secrets or use real customer data in fixtures.
 - No cross-product access or data sharing with HEALTH SI.
