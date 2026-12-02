@@ -31,8 +31,27 @@ jobs:
           set -e
           cat /tmp/baseline.log
           test "$status" -ne 0
-          grep -q "rejects invalid Content-Type variants before any D1 statement" /tmp/baseline.log
-          echo "EXPECTED BASELINE FAILURE CONFIRMED on b81b46ef2ba5e97c721dfa6be91e3b6e7f7a577d"
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const log = fs.readFileSync("/tmp/baseline.log", "utf8");
+          const isExpectedBaselineFailure = value =>
+            value.includes("not ok 6 - rejects invalid Content-Type variants before any D1 statement") &&
+            value.includes("code: 'ERR_ASSERTION'") &&
+            /actual:\s*201\b/.test(value) &&
+            !/\bENOENT\b/.test(value);
+          if (!isExpectedBaselineFailure(log)) {
+            throw new Error("Baseline did not show the expected Content-Type regression (ERR_ASSERTION, actual 201, no ENOENT).");
+          }
+          const positiveControl = [
+            "not ok 6 - rejects invalid Content-Type variants before any D1 statement",
+            "code: 'ERR_ASSERTION'",
+            "actual: 201"
+          ].join("\\n");
+          if (!isExpectedBaselineFailure(positiveControl)) {
+            throw new Error("Baseline detector positive control failed.");
+          }
+          console.log("EXPECTED BASELINE FAILURE AND POSITIVE CONTROL CONFIRMED");
+          NODE
       - name: Prove spoofing assertion detects owner-subject mutation
         shell: bash
         run: |
