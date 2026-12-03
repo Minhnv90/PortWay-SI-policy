@@ -94,7 +94,7 @@ export function TradeEvidenceWorkflow() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Không tạo được workspace.");
-      const created = data.workspace as Workspace;
+      const created = data.workspace as { id: string; display_name: string; role: Workspace["role"] };
       const next = [...workspaces, { id: created.id, name: created.display_name, role: created.role }];
       setWorkspaces(next);
       setWorkspaceId(created.id);
