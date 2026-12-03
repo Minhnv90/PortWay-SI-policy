@@ -25,7 +25,7 @@ export function TradeEvidenceWorkflow() {
   const [notes, setNotes] = useState("");
   const items = CASES[caseType].items;
   const counts = useMemo(() => ({
-    checked: items.filter((item) => ["counterparty", "independent"].includes(statuses[item])).length,
+    checked: items.filter((item) => statuses[item] === "counterparty" || statuses[item] === "independent").length,
     provided: items.filter((item) => statuses[item] === "provided").length,
     gaps: items.filter((item) => statuses[item] === "missing" || !statuses[item] || statuses[item] === "unknown").length,
   }), [items, statuses]);
