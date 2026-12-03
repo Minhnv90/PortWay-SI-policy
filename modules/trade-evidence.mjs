@@ -21,7 +21,7 @@ async function readJson(request) {
   } catch { return { error: "Invalid JSON.", status: 400 }; }
 }
 
-function caseInput(input) {
+export function caseInput(input) {
   const caseType = clean(input.case_type, 30);
   const caseReference = clean(input.case_reference, 80);
   const location = clean(input.location, 160);
@@ -31,7 +31,7 @@ function caseInput(input) {
   return { value: { caseType, caseReference, location, notes } };
 }
 
-function evidenceInput(input, role) {
+export function evidenceInput(input, role) {
   const evidenceType = clean(input.evidence_type, 80);
   const issuer = clean(input.issuer, 160);
   const sourceReference = clean(input.source_reference, 160);
@@ -70,12 +70,12 @@ async function audit(env, workspaceId, actor, action, objectType, objectId, meta
   ).bind(crypto.randomUUID(), workspaceId, actor, action, objectType, objectId, JSON.stringify(metadata)).run();
 }
 
-export async function handleTradeEvidence(request, env, headers) {
+export async function handleTradeEvidence(request, env, headers, dependencies = {}) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/trade/")) return null;
   const h = { ...headers, "Cache-Control": "no-store" };
   if (!["GET", "POST", "PATCH"].includes(request.method)) return json({ error: "Method not allowed." }, 405, h);
-  const identity = await verifyCloudflareAccess(request, env);
+  const identity = await (dependencies.verifyAccess || verifyCloudflareAccess)(request, env);
   if (identity.kind === "missing" || identity.kind === "rejected") return json({ error: "Cloudflare Access authentication required." }, 401, h);
   if (identity.kind !== "verified") return json({ error: "Enterprise identity verification unavailable." }, 503, h);
   if (!env.KNOWLEDGE_DB) return json({ error: "Trade evidence database unavailable." }, 503, h);
@@ -90,7 +90,7 @@ export async function handleTradeEvidence(request, env, headers) {
   const requestedWorkspace = workspaceId || clean(input?.workspace_id, 128);
   if (!requestedWorkspace) return json({ error: "workspace_id is required." }, 400, h);
   let membership;
-  try { membership = await resolveWorkspaceMembership(env, identity.principal, requestedWorkspace); }
+  try { membership = await (dependencies.resolveMembership || resolveWorkspaceMembership)(env, identity.principal, requestedWorkspace); }
   catch { return json({ error: "Workspace authorization service unavailable." }, 503, h); }
   if (!membership) return json({ error: "Workspace not found or access denied." }, 404, h);
 
