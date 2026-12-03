@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - name: Run P0 regression suite
-        run: node --test tests/p0-*.test.mjs
+        run: node --test tests/p0-*.test.mjs tests/cloudflare-access.test.mjs
       - name: Prove Content-Type regression fails on pre-fix commit
         shell: bash
         run: |
@@ -35,7 +35,7 @@ jobs:
           import fs from "node:fs";
           const log = fs.readFileSync("/tmp/baseline.log", "utf8");
           const isExpectedBaselineFailure = value =>
-            value.includes("not ok 6 - rejects invalid Content-Type variants before any D1 statement") &&
+            /^not ok \\d+ - rejects invalid Content-Type variants before any D1 statement$/m.test(value) &&
             value.includes("code: 'ERR_ASSERTION'") &&
             /actual:\s*201\b/.test(value) &&
             !/\bENOENT\b/.test(value);
@@ -71,4 +71,21 @@ jobs:
           cat /tmp/mutation.log
           test "$status" -ne 0
           grep -q "not ok" /tmp/mutation.log
-          echo "EXPECTED MUTATION TEST FAILURE CONFIRMED"
+          echo "EXPECTED OWNER-SUBJECT MUTATION FAILURE CONFIRMED"
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const path = "worker.js";
+            const source = fs.readFileSync(path, "utf8");
+            const needle = "const workspaceId = crypto.randomUUID();";
+            if (!source.includes(needle)) throw new Error("Workspace ID mutation target not found");
+            fs.writeFileSync(path, source.replace(needle, "const workspaceId = input.workspace_id || crypto.randomUUID();"));
+          '
+          set +e
+          node --test --test-name-pattern="accepts application/json with charset" tests/p0-workspace-onboarding.test.mjs > /tmp/workspace-id-mutation.log 2>&1
+          status=$?
+          set -e
+          git checkout -- worker.js
+          cat /tmp/workspace-id-mutation.log
+          test "$status" -ne 0
+          grep -q "not ok" /tmp/workspace-id-mutation.log
+          echo "EXPECTED WORKSPACE-ID MUTATION FAILURE CONFIRMED"
