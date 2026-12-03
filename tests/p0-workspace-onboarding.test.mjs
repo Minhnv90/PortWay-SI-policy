@@ -223,3 +223,18 @@ test("verified user A creates workspace and user B cannot read it despite spoofe
     assert.equal(aData.workspaces[0].id, workspace.id);
   } finally { db.close(); }
 }));
+
+
+test("rejects oversized workspace bodies even when Content-Length is absent or understated", async () => withJwks(async () => {
+  const db = sqliteDb();
+  try {
+    const assertion = await token("oversized-body-owner");
+    const body = JSON.stringify({ display_name: "Oversized workspace", padding: "x".repeat(4200) });
+    for (const extraHeaders of [{}, { "Content-Length": "1" }]) {
+      const req = request(body, assertion, extraHeaders);
+      const response = await worker.fetch(req, { ...env, KNOWLEDGE_DB: db }, {});
+      assert.equal(response.status, 413);
+      assert.equal(db.statements.length, 0);
+    }
+  } finally { db.close(); }
+}));
