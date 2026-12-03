@@ -1,0 +1,100 @@
+{
+  "id": "vn-aml-decree-427-2026-20261203",
+  "reviewed_at": "2026-12-03",
+  "approval_status": "needs_review",
+  "rag_enabled": false,
+  "language": "vi",
+  "jurisdiction": "VN",
+  "title": "Nghị định 427/2026/NĐ-CP — sửa đổi quy định chi tiết Luật Phòng, chống rửa tiền",
+  "published_at": "2026-11-30",
+  "effective_at": "2026-12-01",
+  "sources": [
+    "https://vanban.chinhphu.vn/?docid=220440&pageid=27160",
+    "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/427_2026_ndcp_30112026-signed.signed.pdf"
+  ],
+  "records": [
+    {
+      "id": "vn-decree-427-2026-primary",
+      "title": "Nghị định 427/2026/NĐ-CP",
+      "source": "Cổng Thông tin điện tử Chính phủ — văn bản/PDF ký",
+      "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/427_2026_ndcp_30112026-signed.signed.pdf",
+      "published_at": "2026-11-30",
+      "effective_at": "2026-12-01",
+      "status": "verified_primary_document",
+      "claim": "Nghị định sửa đổi, bổ sung một số điều của Nghị định 19/2023/NĐ-CP quy định chi tiết một số điều của Luật Phòng, chống rửa tiền. Ngày ban hành 30/11/2026; hiệu lực 01/12/2026.",
+      "evidence_location": "Điều 1 và Điều 4",
+      "confidence_rationale": "Đối chiếu trực tiếp bản PDF có chữ ký được đăng trên Cổng Thông tin điện tử Chính phủ.",
+      "unknowns": "Cần rà soát cùng Luật Phòng, chống rửa tiền đã sửa đổi và văn bản hướng dẫn chuyên ngành khi áp dụng vào tình huống cụ thể."
+    },
+    {
+      "id": "vn-decree-427-bank-400m-threshold",
+      "title": "Điều kiện nhận biết khách hàng đối với một số giao dịch ngân hàng từ 400 triệu đồng/ngày",
+      "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/427_2026_ndcp_30112026-signed.signed.pdf",
+      "status": "verified_primary_document",
+      "evidence_location": "Điều 1 khoản 1 sửa đổi điểm b khoản 1 Điều 6 Nghị định 19/2023/NĐ-CP",
+      "claim": "Điều kiện áp dụng khi khách hàng không có tài khoản hoặc có tài khoản nhưng không giao dịch trong 6 tháng liên tục trước đó thực hiện một hoặc nhiều giao dịch nộp, rút, trả tiền hoặc chuyển tiền có tổng giá trị từ 400.000.000 đồng hoặc ngoại tệ tương đương trở lên trong một ngày.",
+      "exceptions": [
+        "Các giao dịch quy định tại điểm đ khoản 1 Điều 6",
+        "Tất toán hoặc rút lãi tiết kiệm",
+        "Trả nợ thẻ tín dụng",
+        "Trả nợ khoản cấp tín dụng cho tổ chức tài chính",
+        "Thực hiện nghĩa vụ với cơ quan nhà nước",
+        "Khoản thanh toán định kỳ hoặc theo kỳ hạn/thời điểm đã đăng ký với tổ chức tài chính",
+        "Rút lãi từ hoạt động đầu tư chứng khoán, đầu tư trái phiếu"
+      ],
+      "interpretation_guardrail": "Không diễn giải thành yêu cầu KYC lại tự động đối với mọi khách hàng hoặc mọi giao dịch từ 400 triệu đồng. Phải xét đúng điều kiện tài khoản, thời gian không giao dịch, loại giao dịch và ngoại lệ."
+    },
+    {
+      "id": "vn-decree-427-crypto-1000usd-threshold",
+      "title": "Điều kiện nhận biết khách hàng đối với giao dịch tài sản mã hóa từ 1.000 USD/ngày",
+      "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/427_2026_ndcp_30112026-signed.signed.pdf",
+      "status": "verified_primary_document",
+      "evidence_location": "Điều 1 khoản 2 bổ sung điểm d khoản 1 Điều 6 Nghị định 19/2023/NĐ-CP",
+      "claim": "Điều kiện áp dụng khi khách hàng không có tài khoản/ví tài sản mã hóa hoặc có tài khoản/ví nhưng không giao dịch trong 6 tháng liên tục trước đó thực hiện một hoặc nhiều giao dịch tài sản mã hóa tại tổ chức cung cấp dịch vụ tài sản mã hóa có tổng giá trị quy đổi tương đương từ 1.000 USD trở lên trong một ngày.",
+      "interpretation_guardrail": "Không diễn giải thành ngưỡng KYC lại phổ quát cho mọi người dùng blockchain, mọi ví tự quản hoặc mọi giao dịch on-chain. Điều khoản nêu giao dịch tại tổ chức cung cấp dịch vụ tài sản mã hóa và điều kiện tài khoản/ví cùng thời gian không giao dịch."
+    },
+    {
+      "id": "vn-decree-427-incomplete-transactions",
+      "title": "Nhận biết khách hàng khi giao dịch chưa hoàn thành",
+      "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/427_2026_ndcp_30112026-signed.signed.pdf",
+      "status": "verified_primary_document",
+      "evidence_location": "Điều 1 khoản 1 sửa đổi điểm c khoản 1 Điều 6",
+      "claim": "Giao dịch chưa hoàn thành có thể bao gồm trường hợp khách hàng đã đề nghị, yêu cầu, khởi tạo hoặc thực hiện một hay một số bước nhưng chưa hoàn tất, kể cả tự ý bỏ dở hoặc không tiếp tục trong quá trình nhận biết khách hàng hoặc truy vấn mục đích giao dịch. Ngoại lệ gồm giao dịch không hoàn thành do sự cố kỹ thuật hoặc gián đoạn hệ thống của đối tượng báo cáo. Trong trường hợp thuộc quy định, đối tượng báo cáo thực hiện nhận biết khách hàng và lưu trữ thông tin, tài liệu trong phạm vi đã tiếp nhận/thu thập."
+    },
+    {
+      "id": "vn-decree-427-refusal-and-low-risk",
+      "title": "Từ chối/chấm dứt quan hệ và xác minh sau đối với khách hàng rủi ro thấp",
+      "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/427_2026_ndcp_30112026-signed.signed.pdf",
+      "status": "verified_primary_document",
+      "evidence_location": "Điều 1 khoản 3 bổ sung khoản 8 Điều 6",
+      "claim": "Đối tượng báo cáo có thể từ chối mở tài khoản, thiết lập quan hệ kinh doanh, thực hiện giao dịch hoặc chấm dứt quan hệ khi không thể thực hiện nhận biết khách hàng, bao gồm trường hợp khách hàng từ chối/cung cấp thiếu thông tin hoặc có nghi ngờ về tính chính xác; phải xem xét nghĩa vụ báo cáo giao dịch đáng ngờ. Với khách hàng rủi ro thấp, có thể hoàn tất xác minh sau khi cung cấp sản phẩm/dịch vụ, sớm nhất có thể và không quá 15 ngày làm việc kể từ ngày cung cấp.",
+      "guardrails": [
+        "Việc xác minh sau không áp dụng khi có nghi ngờ liên quan rửa tiền, tài trợ khủng bố hoặc tài trợ phổ biến vũ khí hủy diệt hàng loạt.",
+        "Phải có chính sách, quy trình quản lý rủi ro cho phép sử dụng sản phẩm/dịch vụ trước xác minh.",
+        "Đây không phải quyền trì hoãn KYC áp dụng đại trà cho mọi khách hàng."
+      ]
+    },
+    {
+      "id": "vn-decree-427-beneficial-owner",
+      "title": "Tiêu chí xác định chủ sở hữu hưởng lợi",
+      "source_url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/12/427_2026_ndcp_30112026-signed.signed.pdf",
+      "status": "verified_primary_document",
+      "evidence_location": "Điều 2 sửa đổi Điều 7",
+      "claim": "Đối với khách hàng là tổ chức, một tiêu chí xác định chủ sở hữu hưởng lợi là cá nhân trực tiếp hoặc gián tiếp sở hữu từ 25% vốn điều lệ hoặc 25% tổng số cổ phần có quyền biểu quyết trở lên; cần rà soát từng tầng sở hữu gián tiếp. Văn bản cũng quy định phương thức xác định cá nhân kiểm soát trên thực tế và trường hợp xác định người quản lý cấp cao khi không xác định được cá nhân theo tiêu chí trước.",
+      "implication_for_portway": "Có giá trị tham khảo cho quy trình thẩm tra đối tác doanh nghiệp, người đại diện và cấu trúc sở hữu. PORTWAY chỉ nên hỗ trợ thu thập, đối chiếu và ghi nhận bằng chứng; không tự nhận là đơn vị báo cáo AML hoặc thay thế thẩm định pháp lý.",
+      "interpretation_guardrail": "Phạm vi nghĩa vụ AML áp dụng theo luật đối với đúng đối tượng báo cáo; không mặc định mọi doanh nghiệp logistics hoặc PORTWAY SI đều trực tiếp chịu mọi nghĩa vụ của tổ chức báo cáo."
+    }
+  ],
+  "product_implications": {
+    "portway_si": [
+      "Bổ sung checklist KYB đối tác: pháp nhân, người đại diện, cấu trúc sở hữu, chủ sở hữu hưởng lợi khi phù hợp, nguồn hồ sơ, ngày kiểm tra và bằng chứng.",
+      "Lưu tách biệt dữ liệu xác minh nhạy cảm; chỉ thu thập tối thiểu theo mục đích và cơ sở pháp lý phù hợp.",
+      "Không biến các ngưỡng 400 triệu đồng/1.000 USD thành quy tắc tự động khóa tài khoản hoặc yêu cầu KYC lại trong PORTWAY.",
+      "Không cung cấp kết luận pháp lý/AML; hiển thị nguồn và cảnh báo cần chuyên gia có thẩm quyền đánh giá."
+    ],
+    "five_research_projects": "Pi KYC, InterLink Proof of Personhood, SidraChain, Uplink và Open Standard là đối tượng nghiên cứu riêng. Không xem KYC nội bộ, proof-of-personhood hoặc xác thực kỹ thuật là thay thế nghĩa vụ AML/KYC theo pháp luật Việt Nam tại tổ chức thuộc diện điều chỉnh.",
+    "health_si_boundary": "Không nhập dữ liệu khách hàng, hồ sơ KYC tài chính hoặc hồ sơ doanh nghiệp của PORTWAY vào HEALTH SI."
+  },
+  "review_due_at": "2026-12-10",
+  "notes": "Draft evidence packet only. approval_status=needs_review and rag_enabled=false intentionally. Do not ingest/promote to approved D1/RAG until independent legal review and owner approval. This record is research information, not legal advice."
+}
