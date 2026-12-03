@@ -39,7 +39,7 @@ const request = (body, assertion, headers = {}) => {
     if (value === null) delete requestHeaders[key];
     else requestHeaders[key] = value;
   }
-  return new Request("https://worker.example/api/workspaces", { method: "POST", headers: requestHeaders, body });
+  return new Request("https://worker.example/api/workspaces", { method: "POST", headers: requestHeaders, body, ...(body instanceof ReadableStream ? { duplex: "half" } : {}) });
 };
 const getRequest = (assertion, headers = {}) => new Request("https://worker.example/api/workspaces", {
   method: "GET",
@@ -238,5 +238,101 @@ test("rejects oversized workspace bodies even when Content-Length is absent or u
       assert.equal(response.status, 413);
       assert.equal(db.statements.length, 0);
     }
+  } finally { db.close(); }
+}));
+
+
+async function createAccessTokenVariant({ claims = {}, header = {}, signatureMode = "valid" } = {}) {
+  const now = Math.floor(Date.now() / 1000);
+  const tokenHeader = { alg: "RS256", typ: "JWT", kid: jwk.kid, ...header };
+  const tokenClaims = {
+    iss: env.ACCESS_ISSUER, aud: env.ACCESS_AUD, sub: "negative-test-subject",
+    exp: now + 300, nbf: now - 5,
+    ...claims
+  };
+  const encodedHeader = b64(tokenHeader);
+  const encodedClaims = b64(tokenClaims);
+  const signingInput = encodedHeader + "." + encodedClaims;
+  if (signatureMode === "none") return encodedHeader + "." + encodedClaims + ".";
+  const signature = await webcrypto.subtle.sign(
+    "RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(signingInput)
+  );
+  let encodedSignature = Buffer.from(signature).toString("base64url");
+  if (signatureMode === "tampered") encodedSignature = (encodedSignature[0] === "A" ? "B" : "A") + encodedSignature.slice(1);
+  return signingInput + "." + encodedSignature;
+}
+
+async function assertAccessJWTRejectedBeforeD1(jwt) {
+  const db = sqliteDb();
+  try {
+    const response = await worker.fetch(
+      request(JSON.stringify({ display_name: "Must not create" }), jwt),
+      { ...env, KNOWLEDGE_DB: db },
+      {}
+    );
+    assert.equal(response.status, 401);
+    assert.equal(db.statements.length, 0);
+  } finally {
+    db.close();
+  }
+}
+
+const jwtNegativeCases = [
+  ["wrong signature", () => createAccessTokenVariant({ signatureMode: "tampered" })],
+  ["wrong audience", () => createAccessTokenVariant({ claims: { aud: "not-the-configured-audience" } })],
+  ["wrong issuer", () => createAccessTokenVariant({ claims: { iss: "https://attacker.cloudflareaccess.com" } })],
+  ["expired exp", () => createAccessTokenVariant({ claims: { exp: Math.floor(Date.now() / 1000) - 1 } })],
+  ["future nbf", () => createAccessTokenVariant({ claims: { nbf: Math.floor(Date.now() / 1000) + 300 } })],
+  ["alg none", () => createAccessTokenVariant({ header: { alg: "none" }, signatureMode: "none" })],
+  ["HS256", () => createAccessTokenVariant({ header: { alg: "HS256" } })],
+  ["unknown kid", () => createAccessTokenVariant({ header: { kid: "not-in-access-jwks" } })]
+];
+for (const [name, makeToken] of jwtNegativeCases) {
+  test("workspace endpoint returns 401 and executes zero D1 statements for JWT: " + name, async () => withJwks(async () => {
+    await assertAccessJWTRejectedBeforeD1(await makeToken());
+  }));
+}
+
+test("streams a 10 MB workspace body and cancels early when Content-Length is absent", async () => withJwks(async () => {
+  const db = sqliteDb();
+  let emittedChunks = 0;
+  let cancelled = false;
+  const totalChunks = 10 * 1024;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (emittedChunks >= totalChunks) return controller.close();
+      emittedChunks += 1;
+      controller.enqueue(new Uint8Array(1024).fill(65));
+    },
+    cancel() { cancelled = true; }
+  });
+  try {
+    const response = await worker.fetch(request(stream, await token(), { "Content-Length": null }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 413);
+    assert.equal(db.statements.length, 0);
+    assert.ok(emittedChunks < totalChunks, "reader should stop before consuming the full 10 MB body");
+    assert.equal(cancelled, true);
+  } finally { db.close(); }
+}));
+
+test("streams a 10 MB workspace body and cancels early when Content-Length understates size", async () => withJwks(async () => {
+  const db = sqliteDb();
+  let emittedChunks = 0;
+  let cancelled = false;
+  const totalChunks = 10 * 1024;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (emittedChunks >= totalChunks) return controller.close();
+      emittedChunks += 1;
+      controller.enqueue(new Uint8Array(1024).fill(65));
+    },
+    cancel() { cancelled = true; }
+  });
+  try {
+    const response = await worker.fetch(request(stream, await token(), { "Content-Length": "1" }), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 413);
+    assert.equal(db.statements.length, 0);
+    assert.ok(emittedChunks < totalChunks, "reader should stop before consuming the full 10 MB body");
+    assert.equal(cancelled, true);
   } finally { db.close(); }
 }));
