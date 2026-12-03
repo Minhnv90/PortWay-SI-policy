@@ -71,7 +71,8 @@ export function TradeEvidenceWorkflow() {
     const nextCases = Array.isArray(data.cases) ? data.cases as SavedCase[] : [];
     setCases(nextCases);
     setSelectedCaseId((current) => nextCases.some((item) => item.id === current) ? current : "");
-    if (!nextCases.some((item) => item.id === selectedCaseId)) { setSelectedCase(null); setSelectedEvidence([]); }
+    setSelectedCase((current) => current && nextCases.some((item) => item.id === current.id) ? current : null);
+    setSelectedEvidence((current) => nextCases.some((item) => item.id === selectedCaseId) ? current : []);
   }, []);
 
   useEffect(() => {
