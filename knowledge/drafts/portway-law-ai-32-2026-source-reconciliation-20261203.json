@@ -1,0 +1,54 @@
+{
+  "id": "portway-law-ai-32-2026-source-reconciliation-20261203",
+  "reviewed_at": "2026-12-03",
+  "approval_status": "needs_review",
+  "rag_enabled": false,
+  "language": "vi",
+  "jurisdiction": "VN",
+  "title": "PORTWAY SI — Kiểm tra nguồn: thông tin Luật về ứng dụng AI trong xây dựng văn bản quy phạm pháp luật",
+  "purpose": "Ghi nhận thông tin người dùng cung cấp và đối chiếu nguồn; không phải kết luận pháp lý hay hướng dẫn tuân thủ.",
+  "sources": [
+    "https://luatvietnam.vn/tin-van-ban-moi/tu-01-3-2027-co-quan-nha-nuoc-co-the-ung-dung-tri-tue-nhan-tao-trong-xay-dung-van-ban-quy-pham-phap-luat-186-116607-article.html",
+    "https://static3.luatvietnam.vn/uploaded/others/2026/12/03/luat-32-2026-qh16_0312134615.pdf",
+    "https://congbao.chinhphu.vn/van-ban/nghi-quyet-so-32-2026-qh16-470275.htm",
+    "https://vanban.chinhphu.vn/?classid=1&docid=21"
+  ],
+  "records": [
+    {
+      "id": "user-shared-law-32-2026-claim",
+      "title": "Thông tin về Luật số 32/2026/QH16 và AI trong xây dựng VBQPPL",
+      "source": "Bài LuatVietnam do người dùng cung cấp; PDF cùng website",
+      "source_url": "https://luatvietnam.vn/tin-van-ban-moi/tu-01-3-2027-co-quan-nha-nuoc-co-the-ung-dung-tri-tue-nhan-tao-trong-xay-dung-van-ban-quy-pham-phap-luat-186-116607-article.html",
+      "evidence_status": "secondary_source_claim_primary_source_not_yet_located",
+      "user_claim_summary": "Bài viết nêu Quốc hội thông qua Luật số 32/2026/QH16 ngày 20/11/2026; Điều 80 khoản 7 cho phép ứng dụng công nghệ số, chuyển đổi số và AI trong xây dựng, ban hành, tổ chức thi hành VBQPPL; hiệu lực từ 01/03/2027; AI không thay thế thẩm quyền và trách nhiệm của cơ quan/người có thẩm quyền.",
+      "source_reconciliation": "Tra cứu sơ bộ Cổng Công báo Chính phủ cho thấy ký hiệu 32/2026/QH16 cũng xuất hiện ở một Nghị quyết ban hành 03/08/2026 về nhân sự Bộ Nội vụ. Điều này chưa đủ để bác bỏ một Luật cùng số/ký hiệu thuộc loại văn bản khác, nhưng cần tìm bản công bố chính thức của Luật và đối chiếu toàn văn, ngày ban hành, điều khoản hiệu lực trước khi xác nhận.",
+      "official_check_urls": [
+        "https://congbao.chinhphu.vn/van-ban/nghi-quyet-so-32-2026-qh16-470275.htm",
+        "https://vanban.chinhphu.vn/?classid=1&docid=21"
+      ],
+      "approval_gate": "Chưa đưa vào RAG đã duyệt cho đến khi tìm được bản Luật chính thức trên Công báo/Cổng thông tin Quốc hội hoặc Cổng văn bản Chính phủ và đối chiếu Điều 80, Điều 81."
+    },
+    {
+      "id": "portway-legal-intelligence-product-requirement",
+      "title": "Yêu cầu sản phẩm: Legal Intelligence có truy nguyên nguồn",
+      "source": "PORTWAY SI product requirement — derived from this intake",
+      "evidence_status": "product_design_inference",
+      "claim": "PORTWAY có thể hỗ trợ tìm văn bản, lưu phiên bản, ngày ban hành/ngày hiệu lực, lịch sử sửa đổi, trích điều/khoản và cảnh báo cần rà soát. Mọi nội dung pháp luật phải gắn nguồn, ngày kiểm tra và trạng thái xác minh.",
+      "guardrails": "Chỉ hỗ trợ nghiên cứu và quản lý chứng cứ; không đưa ra ý kiến pháp lý, kết luận tuân thủ hay thay luật sư/cơ quan có thẩm quyền."
+    },
+    {
+      "id": "portway-user-shared-wise-6g-events",
+      "title": "WISE HCMC+ 2026 và nội dung diễn đàn 6G — nguồn đầu vào người dùng",
+      "source": "Các bài đăng/tóm tắt do người dùng chia sẻ trong hội thoại ngày 02–03/12/2026",
+      "evidence_status": "user_provided_lead_not_independently_verified",
+      "claim": "Người dùng cung cấp nội dung về WISE HCMC+ 2026 (02/12) và một diễn đàn/chuyên đề 6G. Đây là đầu mối nghiên cứu về đổi mới sáng tạo, công nghệ tiên phong và kết nối doanh nghiệp; chưa phải dữ kiện độc lập được xác minh.",
+      "PORTWAY_relevance": "Có thể tạo lead nghiên cứu về kết nối doanh nghiệp, công nghệ số và logistics; cần xác minh đơn vị tổ chức, diễn giả, chương trình, tuyên bố và URL nguồn trước khi đưa vào hồ sơ đối tác."
+    }
+  ],
+  "ingestion_rules": [
+    "Giữ approval_status=needs_review và rag_enabled=false.",
+    "Không diễn giải nguồn thứ cấp thành văn bản pháp luật chính thức.",
+    "Ghi rõ mâu thuẫn, khoảng trống và tài liệu cần truy xuất; không tự suy luận số hiệu/ngày hiệu lực.",
+    "Không chuyển thành tư vấn pháp lý, tài chính, đầu tư hoặc bảo đảm quyền sở hữu."
+  ]
+}
