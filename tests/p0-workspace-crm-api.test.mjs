@@ -158,7 +158,7 @@ test("CRM rejects non-JSON request bodies before database writes", async () => w
   });
   const response = await handleWorkspaceCrm(request, { ...env, KNOWLEDGE_DB: db }, url, {});
   assert.equal(response.status, 415);
-  assert.equal(db.calls.length, 1); // membership lookup only; no insert/batch
+  assert.equal(db.calls.length, 0); // rejected before any database access
 }));
 
 test("CRM rejects oversized JSON payloads before database writes", async () => withJwks(async () => {
@@ -172,7 +172,7 @@ test("CRM rejects oversized JSON payloads before database writes", async () => w
   });
   const response = await handleWorkspaceCrm(request, { ...env, KNOWLEDGE_DB: db }, url, {});
   assert.equal(response.status, 413);
-  assert.equal(db.calls.length, 1); // membership lookup only; no insert/batch
+  assert.equal(db.calls.length, 0); // rejected before any database access
 }));
 
 test("CRM rejects unsupported methods without touching the database", async () => withJwks(async () => {
