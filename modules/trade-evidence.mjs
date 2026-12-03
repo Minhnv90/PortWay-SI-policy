@@ -64,12 +64,6 @@ export function evidenceInput(input, role) {
   return { value: { evidenceType, issuer, sourceReference, sourceUrl, issueDate, receivedAt, fileName, fileSha256, mediaType, verificationStatus, verificationMethod, verifierLabel, verificationNote, verifiedAt, sensitivity, expiryDate, notes } };
 }
 
-async function audit(env, workspaceId, actor, action, objectType, objectId, metadata = {}) {
-  await env.KNOWLEDGE_DB.prepare(
-    "INSERT INTO pw_trade_audit_events (id, workspace_id, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).bind(crypto.randomUUID(), workspaceId, actor, action, objectType, objectId, JSON.stringify(metadata)).run();
-}
-
 export async function handleTradeEvidence(request, env, headers, dependencies = {}) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/trade/")) return null;
@@ -113,6 +107,7 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
       if (!roleAllows(membership.role, "sales")) return json({ error: "Insufficient workspace role." }, 403, h);
       const parsed = caseInput(input);
       if (parsed.error) return json({ error: parsed.error }, 400, h);
+      if (input.evidence_items !== undefined && !Array.isArray(input.evidence_items)) return json({ error: "evidence_items must be an array." }, 400, h);
       const evidenceItems = Array.isArray(input.evidence_items) ? input.evidence_items : [];
       if (evidenceItems.length > 25) return json({ error: "A case may contain at most 25 evidence checklist items." }, 400, h);
       const validatedEvidence = [];
@@ -138,7 +133,12 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
             .bind(crypto.randomUUID(), membership.id, identity.principal.subject, evidenceId, JSON.stringify({ case_id: id, verification_status: item.verificationStatus }))
         );
       }
-      await env.KNOWLEDGE_DB.batch(statements);
+      try {
+        await env.KNOWLEDGE_DB.batch(statements);
+      } catch (error) {
+        if (/UNIQUE constraint failed/i.test(String(error?.message || ""))) return json({ error: "A case with this reference already exists in the workspace." }, 409, h);
+        throw error;
+      }
       return json({ case: { id, ...v, status: "draft" }, evidence_count: validatedEvidence.length }, 201, h);
     }
 
