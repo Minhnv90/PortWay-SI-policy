@@ -35,6 +35,7 @@ export function TradeEvidenceWorkflow() {
   const [verifiedAt, setVerifiedAt] = useState("");
   const [verificationNote, setVerificationNote] = useState("");
   const [loading, setLoading] = useState(true);
+  const [workspaceLoadOk, setWorkspaceLoadOk] = useState(false);
   const [saving, setSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState("Đang kiểm tra kết nối workspace…");
   const items = CASES[caseType].items;
@@ -62,7 +63,7 @@ export function TradeEvidenceWorkflow() {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || (response.status === 401 ? "Cần đăng nhập doanh nghiệp qua Cloudflare Access." : "Workspace chưa sẵn sàng."));
         const list = Array.isArray(data.workspaces) ? data.workspaces as Workspace[] : [];
-        setWorkspaces(list);
+        setWorkspaceLoadOk(true);\n        setWorkspaces(list);
         if (list.length) setWorkspaceId((current) => list.some((item) => item.id === current) ? current : list[0].id);
         setStatusMessage(list.length ? "Đã kết nối workspace doanh nghiệp." : "Đăng nhập hợp lệ nhưng chưa có workspace. Tạo workspace để bắt đầu.");
       } catch (error) {
@@ -165,7 +166,7 @@ export function TradeEvidenceWorkflow() {
       <div lang="vi" dir="ltr" className="space-y-3 pb-4 text-sm">
         <p className="text-xs text-muted-foreground">Hồ sơ được lưu theo workspace sau khi xác thực Cloudflare Access. Không tải tệp ở phiên bản này; không nhập dữ liệu cá nhân, hợp đồng mật, thông tin ngân hàng hoặc bí mật.</p>
         <p role="status" aria-live="polite" className="rounded-lg border bg-muted p-2 text-xs">{loading ? "Đang kết nối…" : statusMessage}</p>
-        {workspaces.length === 0 && !loading && (
+        {workspaces.length === 0 && !loading && workspaceLoadOk && (
           <div className="grid gap-2 rounded-lg border p-3">
             <label className="grid gap-1 font-medium">Tên workspace doanh nghiệp
               <input value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value.slice(0, 120))} maxLength={120} className="min-h-11 rounded-md border bg-background px-3" placeholder="Ví dụ: PortWay Logistics Demo" />
@@ -174,7 +175,7 @@ export function TradeEvidenceWorkflow() {
             <p className="text-xs text-muted-foreground">{API_NOTICE}</p>
           </div>
         )}
-        {workspaces.length > 0 && (
+        {workspaces.length === 0 && !loading && !workspaceLoadOk && <button type="button" onClick={() => window.location.reload()} className="min-h-10 rounded-md border px-3 text-xs">Thử kết nối lại</button>}\n        {workspaces.length > 0 && (
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="grid gap-1 font-medium">Workspace
               <select value={workspaceId} onChange={(event) => setWorkspaceId(event.target.value)} className="min-h-11 rounded-md border bg-background px-3">
