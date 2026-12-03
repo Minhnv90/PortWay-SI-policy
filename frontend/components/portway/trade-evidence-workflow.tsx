@@ -70,9 +70,9 @@ export function TradeEvidenceWorkflow() {
     if (!response.ok) throw new Error(data.error || "Không tải được hồ sơ.");
     const nextCases = Array.isArray(data.cases) ? data.cases as SavedCase[] : [];
     setCases(nextCases);
-    setSelectedCaseId((current) => nextCases.some((item) => item.id === current) ? current : "");
-    setSelectedCase((current) => current && nextCases.some((item) => item.id === current.id) ? current : null);
-    setSelectedEvidence((current) => nextCases.some((item) => item.id === selectedCaseId) ? current : []);
+    setSelectedCaseId("");
+    setSelectedCase(null);
+    setSelectedEvidence([]);
   }, []);
 
   useEffect(() => {
