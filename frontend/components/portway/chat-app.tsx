@@ -17,6 +17,7 @@ import { LANGUAGES, STRINGS } from "@/lib/portway/i18n";
 import { makeId, type Answer, type ChatMessage, type LangCode } from "@/lib/portway/types";
 import { AnswerCard } from "./answer-card";
 import { B2BWorkflow } from "./b2b-workflow";
+import { PqcReadinessPanel } from "./pqc-readiness-panel";
 import { BusinessReferences } from "./business-references";
 import { HistorySheet } from "./history-sheet";
 import { IdentityOnboarding } from "./identity-onboarding";
@@ -316,6 +317,7 @@ export function ChatApp() {
               <div className="space-y-2 pb-3">
                 <IdentityOnboarding />
                 <B2BWorkflow />
+                <PqcReadinessPanel />
                 <BusinessReferences />
                 <PortOperationsHandbook lang={lang} />
                 <ShipmentEvidencePanel lang={lang} />
