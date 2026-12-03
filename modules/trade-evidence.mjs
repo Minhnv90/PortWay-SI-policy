@@ -87,7 +87,9 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
     if (parsed.error) return json({ error: parsed.error }, parsed.status, h);
     input = parsed.value;
   }
-  const requestedWorkspace = workspaceId || clean(input?.workspace_id, 128);
+  const bodyWorkspace = clean(input?.workspace_id, 128);
+  if (workspaceId && bodyWorkspace && workspaceId !== bodyWorkspace) return json({ error: "Conflicting workspace_id values." }, 400, h);
+  const requestedWorkspace = workspaceId || bodyWorkspace;
   if (!requestedWorkspace) return json({ error: "workspace_id is required." }, 400, h);
   let membership;
   try { membership = await (dependencies.resolveMembership || resolveWorkspaceMembership)(env, identity.principal, requestedWorkspace); }
@@ -135,11 +137,14 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
       const status = clean(input.status, 40);
       const notes = clean(input.notes, 1200);
       if (!CASE_STATUSES.has(status)) return json({ error: "Invalid case status." }, 400, h);
-      const result = await env.KNOWLEDGE_DB.prepare(
-        "UPDATE pw_trade_cases SET status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE workspace_id = ? AND id = ?"
-      ).bind(status, notes, membership.id, caseMatch[1]).run();
-      if (!result.meta?.changes) return json({ error: "Case not found." }, 404, h);
-      await audit(env, membership.id, identity.principal.subject, "case.updated", "trade_case", caseMatch[1], { status });
+      const exists = await env.KNOWLEDGE_DB.prepare("SELECT id FROM pw_trade_cases WHERE workspace_id = ? AND id = ? LIMIT 1").bind(membership.id, caseMatch[1]).first();
+      if (!exists) return json({ error: "Case not found." }, 404, h);
+      await env.KNOWLEDGE_DB.batch([
+        env.KNOWLEDGE_DB.prepare("UPDATE pw_trade_cases SET status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE workspace_id = ? AND id = ?")
+          .bind(status, notes, membership.id, caseMatch[1]),
+        env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, 'case.updated', 'trade_case', ?, ?)")
+          .bind(crypto.randomUUID(), membership.id, identity.principal.subject, caseMatch[1], JSON.stringify({ status }))
+      ]);
       return json({ updated: true, id: caseMatch[1], status }, 200, h);
     }
 
