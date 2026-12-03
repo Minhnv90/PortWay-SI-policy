@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS pw_trade_evidence (
   file_sha256 TEXT NOT NULL DEFAULT '',
   media_type TEXT NOT NULL DEFAULT '',
   verification_status TEXT NOT NULL DEFAULT 'source_declared'
-    CHECK (verification_status IN ('not_checked','source_declared','counterparty_confirmed','independent_check_recorded','rejected','expired')),
+    CHECK (verification_status IN ('not_checked','source_declared','counterparty_confirmed','independent_check_recorded','missing','rejected','expired')),
   verification_method TEXT NOT NULL DEFAULT '',
   verifier_label TEXT NOT NULL DEFAULT '',
   verification_note TEXT NOT NULL DEFAULT '',
