@@ -1,34 +1,30 @@
-# PORTWAY SI staging acceptance gap audit — 2026-12-03
+# PORTWAY SI staging acceptance gap audit — 2026-12-03 (updated)
 
 ## Scope
-Read-only review of `staging/si-handover`, plus isolated unit-test additions. No production deployment, main-branch merge, D1 mutation, Cloudflare namespace creation, or secret access.
+Read-only review of `staging/si-handover` and the latest supplied staging configuration. No production deployment, main-branch merge, D1 mutation, or secret access.
 
-## Verified implementation
+## Verified implementation and CI
 - Staging Worker is named `portway-si-staging`.
-- Dedicated D1 binding is `KNOWLEDGE_DB` → `portway-si-staging`.
+- Dedicated D1 binding is `KNOWLEDGE_DB` → `portway-si-staging`, database ID `63a484b4-ab0f-4f9f-a299-78fca28f6755`.
+- Dedicated KV binding is now present in `wrangler.toml`: `MEMORY_KV` → `6b09f0ac73b5454b8940b0b11ec5603f`. This is configuration evidence only; it does not prove that the deployed Worker revision has the binding or that KV operations succeed.
+- Workers AI binding is `AI`; configured model is `@cf/google/gemma-4-26b-a4b-it`.
 - Cron trigger is configured as `0 */6 * * *` (every six hours, UTC).
-- `scheduled()` invokes `reviewDueKnowledge()`; the query is read-only, bounded to 20, approved HTTPS records with non-empty bodies, and selects due records only.
-- The scheduled handler logs the review queue IDs. It does not crawl sources, change record status, rewrite evidence, or send notifications.
+- The scheduled handler invokes `reviewDueKnowledge()`; the query is read-only and bounded. It logs review queue IDs; it does not crawl sources, change record status, rewrite evidence, or send notifications.
 - RAG filters approved records and returns source provenance, evidence status, counter-evidence, unknowns, reviewer, and last-check metadata.
-- MCP exposes only `search_knowledge` with a read-only annotation and requires `MCP_READ_TOKEN`.
+- MCP exposes `search_knowledge` as read-only and requires `MCP_READ_TOKEN`.
 - Preference Memory module supports read/save/delete, explicit consent for read/save, verified UID scoping, allowlisted presentation preferences, and 30-day TTL.
 - The `/api/memory` route requires successful Pi identity verification and fails closed when KV is unavailable.
+- CI for commit `4a7f01dfa3aa43f3765e8194cadf5a36a80a712a`: security regression, P0 regression, live staging smoke, frontend build, and OpenNext staging build all completed successfully (5/5).
 
-## Confirmed blocker
-The current `wrangler.toml` has no `[[kv_namespaces]]` binding for `MEMORY_KV`. Therefore, the Memory API is implemented but cannot operate on the configured staging Worker until a dedicated staging KV namespace is created and its ID is bound. Do not reuse a production or HEALTH SI namespace.
-
-## Changes in this audit
-- Added `tests/p0-memory.test.mjs` covering missing consent, missing UID, allowlist validation, per-user isolation, 30-day expiry, deletion, and fail-closed behavior without KV.
-- Existing P0 regression workflow automatically includes `tests/p0-memory.test.mjs` through `tests/p0-*.test.mjs`.
-- GitHub Actions P0 regression for commit `5f2f90f6983b93d4dd9e7d3528756cf07090d962` completed successfully. Policy-pack checks also completed successfully.
+## Corrected blocker status
+The earlier statement that `wrangler.toml` lacked `MEMORY_KV` is stale. The current file on `staging/si-handover` contains the dedicated KV binding. Do not continue reporting “KV binding absent” as an open blocker.
 
 ## Remaining acceptance gaps
-1. Create a dedicated staging KV namespace in Cloudflare and bind it as `MEMORY_KV` in the staging Worker only.
-2. After binding, run authenticated diagnostics and test Memory read/save/read/delete with a test Pi identity; verify deletion and user isolation.
-3. Confirm staging Worker hostname and `GET /api/status` from Cloudflare; public web fetch in this audit could not retrieve either staging status endpoint.
-4. Confirm D1 migration for workspace tables before enabling enterprise workspace onboarding; current route deliberately returns 503 when migration/tables are unavailable.
-5. Cron is a six-hour read-only review-queue logger, not a complete freshness service. A durable review queue, owner notification, source re-fetch, or automated content refresh is not implemented and must not be implied.
-6. Run authenticated staging smoke tests for RAG, MCP read-only, Cloudflare Access workspace identity, trade evidence tenant isolation, and AI inference.
+1. Confirm the deployed staging Worker hostname and deployed revision correspond to the reviewed staging commit/configuration; verify `GET /api/status`.
+2. Run authenticated Memory save/read/read-after-save/delete using a test Pi identity, and verify per-UID isolation. Do not share tokens or secrets in chat.
+3. Confirm D1 migrations/workspace tables before enabling enterprise workspace onboarding; the route deliberately returns 503 when migration/tables are unavailable.
+4. Run authenticated staging smoke tests for RAG, MCP read-only, Cloudflare Access workspace identity, trade evidence tenant isolation, and AI inference.
+5. Cron is a six-hour read-only review-queue logger, not a complete freshness service. Durable review queue, owner notification, source re-fetch, and automated content refresh are not implemented and must not be implied.
 
 ## Safety boundary
-Do not merge to `main`, deploy production, bind an unverified KV namespace, create or mutate D1 records, or enable cross-app storage sharing as part of this audit.
+Do not merge to `main`, deploy production, mutate D1 records, change secrets, or enable cross-app storage sharing as part of this audit.
