@@ -543,7 +543,7 @@ export default {
       }
       if (!env.KNOWLEDGE_DB) return Response.json({ error: "Workspace directory unavailable. Apply the reviewed staging migration before onboarding." }, { status: 503, headers: h });
       const declaredLength = request.headers.get("Content-Length");
-      if (declaredLength !== null && /^\\d+$/.test(declaredLength) && Number(declaredLength) > 4096) {
+      if (declaredLength !== null && /^\d+$/.test(declaredLength) && Number(declaredLength) > 4096) {
         return Response.json({ error: "Workspace request too large." }, { status: 413, headers: h });
       }
       const contentType = (request.headers.get("Content-Type") || "").split(";", 1)[0].trim().toLowerCase();
