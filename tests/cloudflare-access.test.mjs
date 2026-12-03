@@ -8,7 +8,7 @@ const env = {
   ACCESS_AUD: "expected-audience"
 };
 const b64 = value => Buffer.from(typeof value === "string" ? value : JSON.stringify(value)).toString("base64url");
-async function signedToken(claimOverrides = {}, kid = "test-key") {
+async function signedToken(claimOverrides = {}, kid = "test-key", headerOverrides = {}) {
   const pair = await webcrypto.subtle.generateKey(
     { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: "SHA-256" },
     true, ["sign", "verify"]
@@ -16,7 +16,7 @@ async function signedToken(claimOverrides = {}, kid = "test-key") {
   const jwk = await webcrypto.subtle.exportKey("jwk", pair.publicKey);
   Object.assign(jwk, { kid, alg: "RS256", use: "sig" });
   const now = 1_800_000_000;
-  const header = b64({ alg: "RS256", typ: "JWT", kid });
+  const header = b64({ alg: "RS256", typ: "JWT", kid, ...headerOverrides });
   const claims = b64({
     iss: env.ACCESS_ISSUER, aud: env.ACCESS_AUD, sub: "user-123",
     email: "owner@example.com", email_verified: true,
@@ -88,4 +88,44 @@ test("does not accept browser-supplied identity headers as proof", async () => {
   });
   const result = await verifyCloudflareAccess(request, env);
   assert.equal(result.kind, "missing");
+});
+
+
+test("rejects wrong issuer and future nbf claims", async () => {
+  const wrongIssuer = await signedToken({ iss: "https://attacker.cloudflareaccess.com" }, "wrong-issuer-key");
+  const issuerResult = await verifyCloudflareAccess(requestFor(wrongIssuer.token), env, {
+    now: wrongIssuer.now * 1000, fetch: jwksFetch(wrongIssuer.jwk)
+  });
+  assert.equal(issuerResult.kind, "rejected");
+
+  const futureNbf = await signedToken({ nbf: 1_800_000_100 }, "future-nbf-key");
+  const nbfResult = await verifyCloudflareAccess(requestFor(futureNbf.token), env, {
+    now: futureNbf.now * 1000, fetch: jwksFetch(futureNbf.jwk)
+  });
+  assert.equal(nbfResult.kind, "rejected");
+});
+
+test("rejects unsupported JWT algorithms and unknown signing key IDs", async () => {
+  const unsupportedAlg = await signedToken({}, "unsupported-alg-key", { alg: "HS256" });
+  const algResult = await verifyCloudflareAccess(requestFor(unsupportedAlg.token), env, {
+    now: unsupportedAlg.now * 1000,
+    fetch: async () => { throw new Error("unsupported algorithm must not fetch"); }
+  });
+  assert.equal(algResult.kind, "rejected");
+
+  const unknownKid = await signedToken({}, "known-jwk-key", { kid: "unknown-header-key" });
+  const kidResult = await verifyCloudflareAccess(requestFor(unknownKid.token), env, {
+    now: unknownKid.now * 1000, fetch: jwksFetch(unknownKid.jwk)
+  });
+  assert.equal(kidResult.kind, "rejected");
+});
+
+test("rejects a JWT with a tampered signature", async () => {
+  const signed = await signedToken({}, "tampered-signature-key");
+  const parts = signed.token.split(".");
+  parts[2] = (parts[2][0] === "A" ? "B" : "A") + parts[2].slice(1);
+  const result = await verifyCloudflareAccess(requestFor(parts.join(".")), env, {
+    now: signed.now * 1000, fetch: jwksFetch(signed.jwk)
+  });
+  assert.equal(result.kind, "rejected");
 });
