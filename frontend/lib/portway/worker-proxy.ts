@@ -16,7 +16,7 @@ export async function proxyPortwayWorker(request: Request): Promise<Response> {
   if (!origin) return Response.json({ error: "PORTWAY_API_ORIGIN is not configured as an HTTPS origin." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   const incoming = new URL(request.url);
   const target = new URL(incoming.pathname + incoming.search, origin);
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers({ Accept: "application/json", Origin: incoming.origin });
   const contentType = request.headers.get("Content-Type");
   if (contentType) headers.set("Content-Type", contentType);
   const accessAssertion = request.headers.get("Cf-Access-Jwt-Assertion");
