@@ -16,4 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/p0-*.test.mjs
+      - run: node --test tests/p0-*.test.mjs tests/trade-evidence.test.mjs
+      - name: Validate trade evidence D1 schema and tenant constraints
+        run: python3 scripts/validate-trade-evidence-migration.py
