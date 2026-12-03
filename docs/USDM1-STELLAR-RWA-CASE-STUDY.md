@@ -1,6 +1,6 @@
 # PORTWAY SI — USDM1 / Stellar RWA Case Study
 
-**Evidence status:** Official issuer, Ministry of Finance and Stellar announcements reviewed on 3 December 2026. This is a public-source case study, not investment, legal, credit, custody or technical-security advice.
+**Evidence status:** Updated 3 December 2026 using the SEC Schedule B prospectus (CIK 931488; accession 0001104659-26-130527), RMI / M1X Global's 2 December Business Wire announcement, RMI Ministry of Finance and Stellar materials. This is a public-source case study, not investment, legal, credit, custody or technical-security advice.
 
 ## Executive finding
 
@@ -19,7 +19,12 @@ Official issuer description: https://mof.gov.mh/usdm1/
 | First institutional repo on Stellar using USDM1 collateral completed | **VERIFIED AS ANNOUNCED BY STELLAR / COUNTERPARTIES** | Ascend and M1X Global announcement |
 | 72 automated hourly rolls from 16–19 October; SOFR + 10 bps; 3.98% annualized; 2% haircut; max 98% LTV; repayment and collateral return completed | **VERIFIED AS TRANSACTION TERMS REPORTED BY ANNOUNCERS** | Not independently audited transaction data in this case-study file |
 | Low-cost cross-border remittances are a proven large-scale USDM1 use case | **NOT ESTABLISHED BY THE SOURCES REVIEWED** | Treat as a potential capability or stated objective until volumes, corridors, costs and settlement evidence are published |
-| SEC endorsement, guarantee or approval of investment quality | **FALSE / NOT IMPLIED** | Securities registration/effectiveness is not SEC endorsement or a guarantee; verify exact filing status and offering jurisdiction before making any current legal claim |
+| SEC registration statement declared effective on 2 Dec 2026 | **ISSUER ANNOUNCED; FILING IDENTIFIED** | RMI / M1X Global Business Wire release identifies Schedule B registration and SEC EDGAR accession 0001104659-26-130527. Effectiveness is not SEC endorsement, approval of investment quality or a guarantee |
+| Up to US$30m additional bonds under this prospectus | **VERIFIED IN SEC PROSPECTUS** | Additional Bonds are a further issue fungible with Outstanding Bonds under the 18 Nov 2026 amended and restated indenture; do not describe US$30m as total programme size |
+| Interest is paid out monthly in cash | **NOT SUPPORTED / INCORRECT** | Prospectus says accrued interest is capitalized monthly into principal; no ordinary cash interest payment is due except in redemption or specified default circumstances |
+| Token ownership alone automatically confers enforceable Holder rights | **INCORRECT** | SEC prospectus requires wallet registration and Transfer Agent book-entry registration; until completed, token holder cannot exercise or receive rights under the Bonds |
+| Bonds are exchange-listed | **FALSE UNDER THE PROSPECTUS** | Prospectus states Bonds will not be listed on an exchange; transfer of beneficial interests occurs through token transfers on applicable blockchain, subject to registration |
+| SEC endorsement, guarantee or approval of investment quality | **FALSE / NOT IMPLIED** | Prospectus expressly says SEC and state commissions have not approved/disapproved securities or determined prospectus truth/completeness |
 
 Primary sources:
 - RMI Ministry of Finance — USDM1: https://mof.gov.mh/usdm1/
@@ -109,5 +114,75 @@ This is a product discovery specification, not a claim that PORTWAY has already 
 - **PARTIALLY VERIFIED:** announcement exists but independent operational, reserve, volume or audit data is missing.
 - **UNCONFIRMED:** not supported by adequate primary evidence.
 - **ANALYSIS:** PORTWAY interpretation or proposed product direction, not a source fact.
+
+Last reviewed: 3 December 2026.
+
+
+## 2 December 2026 — SEC Schedule B registration update (material addendum)
+
+RMI / M1X Global announced on 2 December 2026 that the USDM1 Schedule B registration statement was declared effective by the SEC. The announcement links directly to the SEC prospectus:
+https://www.sec.gov/Archives/edgar/data/931488/000110465926130527/tm2611404d12_sb.htm
+SEC accession: **0001104659-26-130527** (CIK 931488).
+
+### What the prospectus actually registers
+
+- The cover describes **up to US$30,000,000 of additional tokenized perpetual adjustable-rate secured bonds**. These are offered as a further issue, fungible with outstanding bonds under the amended and restated indenture dated 18 November 2026. Do not confuse the US$30m registered additional offering with the total outstanding programme or total sovereign debt.
+- The bonds are direct, general, unconditional and unsubordinated public debt of RMI, ranking pari passu with its other unsubordinated debt.
+- The prospectus says the interest rate is floating: Treasury Rate less a spread initially set at 2.0%, subject to an interest-rate floor. Accrued interest is **capitalized monthly into principal**. It does not describe an ordinary monthly cash coupon; cash payment is generally due on redemption or specified events of default.
+- The prospectus says the bonds are not listed on any exchange. Beneficial interests are transferred through token transfers on the applicable blockchain network. This is not the same as exchange listing or guaranteed secondary-market liquidity.
+- The tokens represent beneficial ownership of the bonds, but an onchain wallet balance alone does **not** automatically make its holder a registered Holder under the indenture. The holder must complete wallet-registration procedures and be entered in the Transfer Agent's book-entry register. Until then, the holder cannot exercise or receive bond rights, including redemption or voting rights. This is a crucial identity / legal-registry dependency for any tokenized securities workflow.
+- The prospectus describes book-entry, dematerialized and uncertificated bonds whose registered holdings are based on related blockchain tokens. It also warns that a transfer onchain does not by itself register the transferee as a Holder.
+
+### Collateral and recourse — read the detailed terms, not just the headline
+
+The issuer's 2 December release describes a bankruptcy-remote US structure, short-dated US Treasuries and cash, and a perfected first-priority security interest for bondholders. Its footnote says collateralization is measured quarterly and RMI must post additional collateral if there is a shortfall in short-duration Treasuries, shares of government money-market funds or cash. The prospectus defines Aggregate Collateral Value by reference to eligible Government Securities with maturity under 183 days plus cash in a Collateral Account. These are issuer-disclosed contractual arrangements; investors still need current collateral statements, custody confirmations, independent assurance and the actual indenture/collateral documents to assess coverage and enforcement in practice.
+
+### Institutional rails — announcement vs independent confirmation
+
+The 2 December issuer / M1X Global announcement says USDM1:
+- is supported by custody infrastructure including Anchorage Digital, BitGo Bank & Trust, N.A. and tZERO;
+- has been used in the ISDA US tokenized-collateral sandbox;
+- has been used in fully onchain repo transactions involving Virtu Financial and Tradeweb; and
+- has been used in the first repo transaction on Stellar.
+
+Classify these as **issuer / programme-announced institutional integrations and use cases** unless matched to counterparty confirmations, transaction documents, platform records or independent reporting. Custody support does not establish that every holder has direct access to those services, nor does it establish market depth, liquidity or universal collateral eligibility.
+
+### Important legal and operational risk flags from the prospectus
+
+1. **Registration is not endorsement.** The prospectus expressly states that the SEC and state securities commissions have not approved or disapproved the securities or determined whether the prospectus is truthful or complete.
+2. **No exchange listing.** An effective registration statement is not an exchange listing, market-making commitment or liquidity guarantee.
+3. **Holder registration is substantive.** Wallet registration and Transfer Agent book-entry registration are prerequisites to exercising bondholder rights.
+4. **Blockchain transfer risk remains.** The prospectus describes network congestion, technical failure, regulatory restrictions, blocklist/permission-list procedures and private-key loss as risks that may impair transferability.
+5. **Interest accrual is not necessarily cash yield.** Monthly capitalization increases principal; cash payment mechanics and redemption conditions must be read from the indenture and prospectus.
+6. **Collateral coverage is monitored, not magically risk-free.** Quarterly measurement and top-up obligations do not eliminate issuer, custody, valuation, enforcement, operational or sovereign risks.
+7. **Jurisdiction matters.** The prospectus and release state that offers and transfers in or into the United States remain subject to applicable securities laws and registration requirements or exemptions. Never infer global retail eligibility from SEC effectiveness.
+
+### PORTWAY SI — revised institutional asset model
+
+The case study should now model two linked but distinct records:
+
+**A. Legal asset / claim record**
+- issuer and instrument identifier;
+- governing indenture and amendments;
+- legal holder / beneficial owner status;
+- Transfer Agent and book-entry register status;
+- wallet registration status and eligibility evidence;
+- transfer restrictions and applicable jurisdiction;
+- redemption, interest-capitalization and default terms.
+
+**B. Token / operational record**
+- blockchain and token contract / variation;
+- wallet address and transfer history;
+- transaction finality and network status;
+- token-to-register reconciliation;
+- custody / control arrangement;
+- freeze, blocklist, recovery and key-loss procedures.
+
+A token transfer must never automatically set the legal-holder status to “verified.” The workflow must distinguish **onchain control**, **beneficial entitlement asserted**, and **registered legal Holder confirmed**. The same design principle applies to trade assets: a digital document or token record is evidence, not automatic proof of legal title, perfection, priority or enforceability.
+
+### Sources added
+- SEC EDGAR — RMI Schedule B prospectus, accession 0001104659-26-130527: https://www.sec.gov/Archives/edgar/data/931488/000110465926130527/tm2611404d12_sb.htm
+- RMI / M1X Global via Business Wire, 2 December 2026: https://www.businesswire.com/news/home/20261202457577/en/
+- TMCnet syndication of the 2 December Business Wire announcement: https://www.tmcnet.com/usubmit/-usdm1-becomes-worlds-first-interest-bearing-blockchain-native-/2026/12/02/10490222.htm
 
 Last reviewed: 3 December 2026.
