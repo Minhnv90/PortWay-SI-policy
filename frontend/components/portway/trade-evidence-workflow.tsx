@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type CaseType = "shipment" | "warehouse" | "receivable";
 type EvidenceStatus = "unknown" | "provided" | "counterparty" | "independent" | "missing";
@@ -47,12 +47,12 @@ export function TradeEvidenceWorkflow() {
     gaps: items.filter((item) => statuses[item] === "missing" || !statuses[item] || statuses[item] === "unknown").length,
   }), [items, statuses]);
 
-  async function loadCases(id: string, signal?: AbortSignal) {
+  const loadCases = useCallback(async (id: string, signal?: AbortSignal) => {
     const response = await fetch("/api/trade/cases?workspace_id=" + encodeURIComponent(id), { cache: "no-store", signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Không tải được hồ sơ.");
     setCases(Array.isArray(data.cases) ? data.cases : []);
-  }
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -82,7 +82,7 @@ export function TradeEvidenceWorkflow() {
     const controller = new AbortController();
     loadCases(workspaceId, controller.signal).catch((error) => { if (!controller.signal.aborted) setStatusMessage(error instanceof Error ? error.message : "Không tải được hồ sơ."); });
     return () => controller.abort();
-  }, [workspaceId]);
+  }, [workspaceId, loadCases]);
 
   async function createWorkspace() {
     if (!workspaceName.trim() || saving) return;
