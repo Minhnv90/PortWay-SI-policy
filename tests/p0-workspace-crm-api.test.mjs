@@ -28,7 +28,7 @@ const headers = token => ({
   Origin: "https://example.test",
   ...(token ? { "Cf-Access-Jwt-Assertion": token } : {})
 });
-function fakeDb({ member = true, organization = true } = {}) {
+function fakeDb({ member = true, organization = true, role = "owner" } = {}) {
   const calls = [];
   const db = {
     calls,
@@ -39,7 +39,7 @@ function fakeDb({ member = true, organization = true } = {}) {
           return {
             async first() {
               if (sql.includes("FROM pw_workspace_members")) return member && params[0] === "workspace-a"
-                ? { workspace_id: "workspace-a", display_name: "A", role: "owner" } : null;
+                ? { workspace_id: "workspace-a", display_name: "A", role } : null;
               if (sql.includes("FROM pw_organizations")) return organization && params[0] === "workspace-a" && params[1] === "org-a" ? { id: "org-a" } : null;
               return null;
             },
@@ -119,3 +119,69 @@ test("unknown paths are not consumed by CRM handler", async () => {
   const url = new URL("https://worker.example/api/unknown");
   assert.equal(await handleWorkspaceCrm(new Request(url), {}, url, {}), null);
 });
+
+
+test("viewer can read but cannot create CRM records", async () => withJwks(async () => {
+  const db = fakeDb({ role: "viewer" });
+  const token = await signedToken();
+  const getUrl = new URL("https://worker.example/api/organizations?workspace_id=workspace-a");
+  const read = await handleWorkspaceCrm(req(getUrl.pathname + getUrl.search, "GET", token), { ...env, KNOWLEDGE_DB: db }, getUrl, {});
+  assert.equal(read.status, 200);
+
+  const postUrl = new URL("https://worker.example/api/organizations");
+  const write = await handleWorkspaceCrm(req(postUrl.pathname, "POST", token, {
+    workspace_id: "workspace-a", legal_name: "Must Not Be Created"
+  }), { ...env, KNOWLEDGE_DB: db }, postUrl, {});
+  assert.equal(write.status, 403);
+  assert.equal(db.calls.some(call => call.batch), false);
+}));
+
+test("sales role can create a lead but not bypass organization workspace checks", async () => withJwks(async () => {
+  const db = fakeDb({ role: "sales" });
+  const token = await signedToken();
+  const url = new URL("https://worker.example/api/leads");
+  const response = await handleWorkspaceCrm(req(url.pathname, "POST", token, {
+    workspace_id: "workspace-a", organization_id: "org-a", target_service: "sea freight"
+  }), { ...env, KNOWLEDGE_DB: db }, url, {});
+  assert.equal(response.status, 201);
+  assert.equal(db.calls.at(-1).batch, 2);
+}));
+
+test("CRM rejects non-JSON request bodies before database writes", async () => withJwks(async () => {
+  const db = fakeDb();
+  const token = await signedToken();
+  const url = new URL("https://worker.example/api/organizations");
+  const request = new Request(url, {
+    method: "POST",
+    headers: { ...headers(token), "Content-Type": "text/plain" },
+    body: "workspace_id=workspace-a"
+  });
+  const response = await handleWorkspaceCrm(request, { ...env, KNOWLEDGE_DB: db }, url, {});
+  assert.equal(response.status, 415);
+  assert.equal(db.calls.length, 1); // membership lookup only; no insert/batch
+}));
+
+test("CRM rejects oversized JSON payloads before database writes", async () => withJwks(async () => {
+  const db = fakeDb();
+  const token = await signedToken();
+  const url = new URL("https://worker.example/api/organizations");
+  const request = new Request(url, {
+    method: "POST",
+    headers: { ...headers(token), "Content-Type": "application/json" },
+    body: JSON.stringify({ workspace_id: "workspace-a", legal_name: "X".repeat(9000) })
+  });
+  const response = await handleWorkspaceCrm(request, { ...env, KNOWLEDGE_DB: db }, url, {});
+  assert.equal(response.status, 413);
+  assert.equal(db.calls.length, 1); // membership lookup only; no insert/batch
+}));
+
+test("CRM rejects unsupported methods without touching the database", async () => withJwks(async () => {
+  const db = fakeDb();
+  const token = await signedToken();
+  const url = new URL("https://worker.example/api/organizations");
+  const response = await handleWorkspaceCrm(new Request(url, {
+    method: "DELETE", headers: headers(token)
+  }), { ...env, KNOWLEDGE_DB: db }, url, {});
+  assert.equal(response.status, 405);
+  assert.equal(db.calls.length, 0);
+}));
