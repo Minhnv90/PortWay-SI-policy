@@ -3,7 +3,7 @@ import { resolveWorkspaceMembership, roleAllows } from "./workspace-auth.mjs";
 
 const CASE_TYPES = new Set(["shipment", "warehouse", "receivable"]);
 const CASE_STATUSES = new Set(["draft", "evidence_pending", "under_review", "ready_to_share", "closed", "disputed"]);
-const EVIDENCE_STATUSES = new Set(["not_checked", "source_declared", "counterparty_confirmed", "independent_check_recorded", "rejected", "expired"]);
+const EVIDENCE_STATUSES = new Set(["not_checked", "source_declared", "counterparty_confirmed", "independent_check_recorded", "missing", "rejected", "expired"]);
 const SENSITIVITY = new Set(["internal", "confidential", "restricted"]);
 const MAX_BODY_BYTES = 8192;
 const json = (body, status, headers) => Response.json(body, { status, headers: { ...headers, "Cache-Control": "no-store" } });
@@ -113,15 +113,33 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
       if (!roleAllows(membership.role, "sales")) return json({ error: "Insufficient workspace role." }, 403, h);
       const parsed = caseInput(input);
       if (parsed.error) return json({ error: parsed.error }, 400, h);
+      const evidenceItems = Array.isArray(input.evidence_items) ? input.evidence_items : [];
+      if (evidenceItems.length > 25) return json({ error: "A case may contain at most 25 evidence checklist items." }, 400, h);
+      const validatedEvidence = [];
+      for (const item of evidenceItems) {
+        const checked = evidenceInput(item, membership.role);
+        if (checked.error) return json({ error: checked.error }, 400, h);
+        validatedEvidence.push(checked.value);
+      }
       const id = crypto.randomUUID();
       const v = parsed.value;
-      await env.KNOWLEDGE_DB.batch([
+      const statements = [
         env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_cases (id, workspace_id, case_type, case_reference, location, status, notes, created_by) VALUES (?, ?, ?, ?, ?, 'draft', ?, ?)")
           .bind(id, membership.id, v.caseType, v.caseReference, v.location, v.notes, identity.principal.subject),
         env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, 'case.created', 'trade_case', ?, ?)")
-          .bind(crypto.randomUUID(), membership.id, identity.principal.subject, id, JSON.stringify({ case_type: v.caseType }))
-      ]);
-      return json({ case: { id, ...v, status: "draft" } }, 201, h);
+          .bind(crypto.randomUUID(), membership.id, identity.principal.subject, id, JSON.stringify({ case_type: v.caseType, evidence_count: validatedEvidence.length }))
+      ];
+      for (const item of validatedEvidence) {
+        const evidenceId = crypto.randomUUID();
+        statements.push(
+          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_evidence (id, workspace_id, case_id, evidence_type, issuer, source_reference, source_url, issue_date, received_at, file_name, file_sha256, media_type, verification_status, verification_method, verifier_label, verification_note, verified_at, sensitivity, expiry_date, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+            .bind(evidenceId, membership.id, id, item.evidenceType, item.issuer, item.sourceReference, item.sourceUrl, item.issueDate, item.receivedAt, item.fileName, item.fileSha256, item.mediaType, item.verificationStatus, item.verificationMethod, item.verifierLabel, item.verificationNote, item.verifiedAt, item.sensitivity, item.expiryDate, item.notes, identity.principal.subject),
+          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, 'evidence.created', 'trade_evidence', ?, ?)")
+            .bind(crypto.randomUUID(), membership.id, identity.principal.subject, evidenceId, JSON.stringify({ case_id: id, verification_status: item.verificationStatus }))
+        );
+      }
+      await env.KNOWLEDGE_DB.batch(statements);
+      return json({ case: { id, ...v, status: "draft" }, evidence_count: validatedEvidence.length }, 201, h);
     }
 
     if (caseMatch && request.method === "GET") {
