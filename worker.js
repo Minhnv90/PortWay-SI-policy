@@ -5,6 +5,7 @@ import { preferenceMemory, memoryContext } from "./modules/memory.mjs";
 import { verifyPiIdentity } from "./modules/pi-auth.mjs";
 import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
 import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
+import { handleTradeEvidence } from "./modules/trade-evidence.mjs";
 const localPortWayKnowledge = [
   {
     "id": "cmit-overview",
@@ -582,6 +583,8 @@ export default {
       for (const [key,value] of Object.entries(headers)) h.set(key,value);
       return new Response(response.body,{status:response.status,headers:h});
     }
+    const tradeEvidenceResponse = await handleTradeEvidence(request, env, headers);
+    if (tradeEvidenceResponse) return tradeEvidenceResponse;
     const knowledgeResponse = await handleKnowledge(request, env, headers, url);
     if (knowledgeResponse) return knowledgeResponse;
     if (url.pathname === "/api/pi/verify" && request.method === "POST") {
