@@ -32,6 +32,7 @@ export function caseInput(input) {
 }
 
 export function evidenceInput(input, role) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return { error: "Evidence item must be an object." };
   const evidenceType = clean(input.evidence_type, 80);
   const issuer = clean(input.issuer, 160);
   const sourceReference = clean(input.source_reference, 160);
