@@ -487,6 +487,31 @@ async function handleKnowledge(request, env, headers, url) {
   return null;
 }
 
+async function readBoundedRequestText(request, maxBytes) {
+  const reader = request.body?.getReader();
+  if (!reader) return { ok: true, text: "" };
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let totalBytes = 0;
+  let text = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { ok: false, tooLarge: true };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+    return { ok: true, text };
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return { ok: false, tooLarge: false };
+  }
+}
+
 export default {
   async scheduled(controller, env, ctx) {
     ctx.waitUntil(reviewDueKnowledge(env).then(result => console.log('PortWay knowledge review queue:', JSON.stringify({ due: result.due, record_ids: result.record_ids }))).catch(error => console.error('PortWay knowledge review queue unavailable:', error?.message || 'unknown error')));
@@ -517,15 +542,22 @@ export default {
         }
       }
       if (!env.KNOWLEDGE_DB) return Response.json({ error: "Workspace directory unavailable. Apply the reviewed staging migration before onboarding." }, { status: 503, headers: h });
-      const declaredLength = Number(request.headers.get("Content-Length") || 0);
-      if (declaredLength > 4096) return Response.json({ error: "Workspace request too large." }, { status: 413, headers: h });
+      const declaredLength = request.headers.get("Content-Length");
+      if (declaredLength !== null && /^\\d+$/.test(declaredLength) && Number(declaredLength) > 4096) {
+        return Response.json({ error: "Workspace request too large." }, { status: 413, headers: h });
+      }
       const contentType = (request.headers.get("Content-Type") || "").split(";", 1)[0].trim().toLowerCase();
       if (contentType !== "application/json") return Response.json({ error: "JSON request required." }, { status: 415, headers: h });
+      const boundedBody = await readBoundedRequestText(request, 4096);
+      if (!boundedBody.ok) {
+        return Response.json(
+          { error: boundedBody.tooLarge ? "Workspace request too large." : "Invalid JSON request." },
+          { status: boundedBody.tooLarge ? 413 : 400, headers: h }
+        );
+      }
       let input;
       try {
-        const raw = await request.text();
-        if (new TextEncoder().encode(raw).byteLength > 4096) return Response.json({ error: "Workspace request too large." }, { status: 413, headers: h });
-        input = JSON.parse(raw);
+        input = JSON.parse(boundedBody.text);
       } catch {
         return Response.json({ error: "Invalid JSON request." }, { status: 400, headers: h });
       }
