@@ -137,16 +137,20 @@ export function TradeEvidenceWorkflow() {
     }
     setSaving(true);
     try {
-      const evidence_items = items.map((item) => ({
-        evidence_type: item,
-        verification_status: ({ unknown: "not_checked", provided: "source_declared", counterparty: "counterparty_confirmed", independent: "independent_check_recorded", missing: "missing" } as const)[statuses[item] ?? "unknown"],
-        verification_method: verificationMethod.trim(),
-        verifier_label: verifierLabel.trim(),
-        verified_at: verifiedAt,
-        verification_note: verificationNote.trim(),
-        notes: statuses[item] === "missing" ? "Được đánh dấu còn thiếu/có vấn đề bởi người tạo hồ sơ." : "",
-        sensitivity: "confidential",
-      }));
+      const evidence_items = items.map((item) => {
+        const status = statuses[item] ?? "unknown";
+        const needsVerification = status === "counterparty" || status === "independent";
+        return {
+          evidence_type: item,
+          verification_status: ({ unknown: "not_checked", provided: "source_declared", counterparty: "counterparty_confirmed", independent: "independent_check_recorded", missing: "missing" } as const)[status],
+          verification_method: needsVerification ? verificationMethod.trim() : "",
+          verifier_label: status === "independent" ? verifierLabel.trim() : "",
+          verified_at: needsVerification ? verifiedAt : "",
+          verification_note: needsVerification ? verificationNote.trim() : "",
+          notes: status === "missing" ? "Được đánh dấu còn thiếu/có vấn đề bởi người tạo hồ sơ." : "",
+          sensitivity: "confidential",
+        };
+      });
       const response = await fetch("/api/trade/cases", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ workspace_id: workspaceId, case_type: caseType, case_reference: caseRef.trim(), location, notes, evidence_items }),
