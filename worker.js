@@ -5,6 +5,7 @@ import { preferenceMemory, memoryContext } from "./modules/memory.mjs";
 import { verifyPiIdentity } from "./modules/pi-auth.mjs";
 import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
 import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
+import { handleWorkspaceCrm } from "./modules/workspace-crm.mjs";
 const localPortWayKnowledge = [
   {
     "id": "cmit-overview",
@@ -546,6 +547,8 @@ export default {
         return Response.json({ error: "Workspace creation unavailable. Verify the reviewed staging migration and database." }, { status: 503, headers: h });
       }
     }
+    const workspaceCrmResponse = await handleWorkspaceCrm(request, env, url, headers);
+    if (workspaceCrmResponse) return workspaceCrmResponse;
     if (request.method === "GET" && url.pathname === "/api/port-weather") return handlePortWeather(url, headers, ctx);
     if (request.method === "GET" && url.pathname === "/api/diagnostics/storage") {
       if (!env.MCP_READ_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.MCP_READ_TOKEN) return Response.json({error:"Authentication required"},{status:401,headers:{...headers,"Cache-Control":"no-store"}});
