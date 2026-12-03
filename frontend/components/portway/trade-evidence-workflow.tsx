@@ -47,8 +47,8 @@ export function TradeEvidenceWorkflow() {
     gaps: items.filter((item) => statuses[item] === "missing" || !statuses[item] || statuses[item] === "unknown").length,
   }), [items, statuses]);
 
-  async function loadCases(id: string) {
-    const response = await fetch("/api/trade/cases?workspace_id=" + encodeURIComponent(id), { cache: "no-store" });
+  async function loadCases(id: string, signal?: AbortSignal) {
+    const response = await fetch("/api/trade/cases?workspace_id=" + encodeURIComponent(id), { cache: "no-store", signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Không tải được hồ sơ.");
     setCases(Array.isArray(data.cases) ? data.cases : []);
@@ -63,7 +63,8 @@ export function TradeEvidenceWorkflow() {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || (response.status === 401 ? "Cần đăng nhập doanh nghiệp qua Cloudflare Access." : "Workspace chưa sẵn sàng."));
         const list = Array.isArray(data.workspaces) ? data.workspaces as Workspace[] : [];
-        setWorkspaceLoadOk(true);\n        setWorkspaces(list);
+        setWorkspaceLoadOk(true);
+        setWorkspaces(list);
         if (list.length) setWorkspaceId((current) => list.some((item) => item.id === current) ? current : list[0].id);
         setStatusMessage(list.length ? "Đã kết nối workspace doanh nghiệp." : "Đăng nhập hợp lệ nhưng chưa có workspace. Tạo workspace để bắt đầu.");
       } catch (error) {
@@ -78,9 +79,9 @@ export function TradeEvidenceWorkflow() {
 
   useEffect(() => {
     if (!workspaceId) { setCases([]); return; }
-    let cancelled = false;
-    loadCases(workspaceId).catch((error) => { if (!cancelled) setStatusMessage(error instanceof Error ? error.message : "Không tải được hồ sơ."); });
-    return () => { cancelled = true; };
+    const controller = new AbortController();
+    loadCases(workspaceId, controller.signal).catch((error) => { if (!controller.signal.aborted) setStatusMessage(error instanceof Error ? error.message : "Không tải được hồ sơ."); });
+    return () => controller.abort();
   }, [workspaceId]);
 
   async function createWorkspace() {
