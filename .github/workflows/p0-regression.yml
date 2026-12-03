@@ -35,7 +35,7 @@ jobs:
           import fs from "node:fs";
           const log = fs.readFileSync("/tmp/baseline.log", "utf8");
           const isExpectedBaselineFailure = value =>
-            /^not ok \\d+ - rejects invalid Content-Type variants before any D1 statement$/m.test(value) &&
+            /^not ok \d+ - rejects invalid Content-Type variants before any D1 statement$/m.test(value) &&
             value.includes("code: 'ERR_ASSERTION'") &&
             /actual:\s*201\b/.test(value) &&
             !/\bENOENT\b/.test(value);
@@ -46,7 +46,7 @@ jobs:
             "not ok 6 - rejects invalid Content-Type variants before any D1 statement",
             "code: 'ERR_ASSERTION'",
             "actual: 201"
-          ].join("\\n");
+          ].join("\n");
           if (!isExpectedBaselineFailure(positiveControl)) {
             throw new Error("Baseline detector positive control failed.");
           }
