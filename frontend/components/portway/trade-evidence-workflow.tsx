@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 type CaseType = "shipment" | "warehouse" | "receivable";
 type EvidenceStatus = "unknown" | "provided" | "counterparty" | "independent" | "missing";
+type Workspace = { id: string; name: string; role: "owner" | "admin" | "analyst" | "sales" | "viewer" };
+type SavedCase = { id: string; case_type: CaseType; case_reference: string; location: string; status: string; created_at: string; updated_at: string };
 const CASES: Record<CaseType, { label: string; items: string[] }> = {
   shipment: { label: "Hồ sơ lô hàng", items: ["Booking / xác nhận chỗ", "Hợp đồng vận chuyển", "Commercial invoice", "Packing list", "Vận đơn / chứng từ vận tải", "Tờ khai hải quan (nếu áp dụng)", "Biên bản giao nhận / POD", "Kiểm định hàng hóa", "Bảo hiểm hàng hóa"] },
   warehouse: { label: "Hồ sơ hàng trong kho", items: ["Phiếu nhập kho / xác nhận lưu kho", "Bảng kê tồn kho theo mã lô", "Số lượng và đơn vị tính", "Biên bản kiểm kê độc lập", "Vị trí và đơn vị lưu giữ", "Chứng từ bảo hiểm", "Tra cứu cầm cố / thế chấp / quyền của bên thứ ba", "Điều kiện xuất kho / giải phóng hàng"] },
@@ -13,27 +15,98 @@ const STATUS: { value: EvidenceStatus; label: string }[] = [
   { value: "unknown", label: "Chưa kiểm tra" },
   { value: "provided", label: "Đã nhận – chưa xác minh" },
   { value: "counterparty", label: "Đối tác xác nhận" },
-  { value: "independent", label: "Bên độc lập kiểm tra" },
+  { value: "independent", label: "Đã ghi nhận kiểm tra độc lập" },
   { value: "missing", label: "Còn thiếu / có vấn đề" },
 ];
+const API_NOTICE = "Dữ liệu chỉ lưu khi đăng nhập doanh nghiệp qua Cloudflare Access và API staging đã được cấu hình.";
 
 export function TradeEvidenceWorkflow() {
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
+  const [workspaceId, setWorkspaceId] = useState("");
+  const [workspaceName, setWorkspaceName] = useState("");
+  const [cases, setCases] = useState<SavedCase[]>([]);
   const [caseType, setCaseType] = useState<CaseType>("shipment");
   const [caseRef, setCaseRef] = useState("");
   const [location, setLocation] = useState("Cái Mép – Thị Vải");
   const [statuses, setStatuses] = useState<Record<string, EvidenceStatus>>({});
   const [notes, setNotes] = useState("");
+  const [verificationMethod, setVerificationMethod] = useState("");
+  const [verifierLabel, setVerifierLabel] = useState("");
+  const [verifiedAt, setVerifiedAt] = useState("");
+  const [verificationNote, setVerificationNote] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [workspaceLoadOk, setWorkspaceLoadOk] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("Đang kiểm tra kết nối workspace…");
   const items = CASES[caseType].items;
+  const activeWorkspace = workspaces.find((workspace) => workspace.id === workspaceId);
+  const canWrite = !!activeWorkspace && activeWorkspace.role !== "viewer";
   const counts = useMemo(() => ({
     checked: items.filter((item) => statuses[item] === "counterparty" || statuses[item] === "independent").length,
     provided: items.filter((item) => statuses[item] === "provided").length,
     gaps: items.filter((item) => statuses[item] === "missing" || !statuses[item] || statuses[item] === "unknown").length,
   }), [items, statuses]);
 
+  const loadCases = useCallback(async (id: string, signal?: AbortSignal) => {
+    const response = await fetch("/api/trade/cases?workspace_id=" + encodeURIComponent(id), { cache: "no-store", signal });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Không tải được hồ sơ.");
+    setCases(Array.isArray(data.cases) ? data.cases : []);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      setLoading(true);
+      try {
+        const response = await fetch("/api/workspaces", { cache: "no-store", signal: controller.signal });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || (response.status === 401 ? "Cần đăng nhập doanh nghiệp qua Cloudflare Access." : "Workspace chưa sẵn sàng."));
+        const list = Array.isArray(data.workspaces) ? data.workspaces as Workspace[] : [];
+        setWorkspaceLoadOk(true);
+        setWorkspaces(list);
+        if (list.length) setWorkspaceId((current) => list.some((item) => item.id === current) ? current : list[0].id);
+        setStatusMessage(list.length ? "Đã kết nối workspace doanh nghiệp." : "Đăng nhập hợp lệ nhưng chưa có workspace. Tạo workspace để bắt đầu.");
+      } catch (error) {
+        if (!controller.signal.aborted) setStatusMessage(error instanceof Error ? error.message : "Không kết nối được PORTWAY API.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!workspaceId) { setCases([]); return; }
+    const controller = new AbortController();
+    loadCases(workspaceId, controller.signal).catch((error) => { if (!controller.signal.aborted) setStatusMessage(error instanceof Error ? error.message : "Không tải được hồ sơ."); });
+    return () => controller.abort();
+  }, [workspaceId, loadCases]);
+
+  async function createWorkspace() {
+    if (!workspaceName.trim() || saving) return;
+    setSaving(true);
+    try {
+      const response = await fetch("/api/workspaces", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ display_name: workspaceName.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Không tạo được workspace.");
+      const created = data.workspace as { id: string; display_name: string; role: Workspace["role"] };
+      const next = [...workspaces, { id: created.id, name: created.display_name, role: created.role }];
+      setWorkspaces(next);
+      setWorkspaceId(created.id);
+      setWorkspaceName("");
+      setStatusMessage("Đã tạo workspace doanh nghiệp.");
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : "Không tạo được workspace.");
+    } finally { setSaving(false); }
+  }
+
   function changeType(value: CaseType) {
-    setCaseType(value);
-    setStatuses({});
-    setNotes("");
+    setCaseType(value); setStatuses({}); setNotes("");
   }
 
   function exportChecklist() {
@@ -47,53 +120,139 @@ export function TradeEvidenceWorkflow() {
     const csv = rows.map((row) => row.map((value) => '"' + String(value).replaceAll('"', '""') + '"').join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "portway-trade-evidence-checklist.csv";
-    anchor.click();
+    anchor.href = url; anchor.download = "portway-trade-evidence-checklist.csv"; anchor.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function saveCase() {
+    if (!activeWorkspace || !canWrite || !caseRef.trim() || saving) return;
+    const requiresConfirmation = items.some((item) => statuses[item] === "counterparty" || statuses[item] === "independent");
+    if (requiresConfirmation && (!verificationMethod.trim() || !verifiedAt || !verificationNote.trim())) {
+      setStatusMessage("Bổ sung phương pháp, ngày và ghi chú xác nhận trước khi lưu trạng thái xác nhận.");
+      return;
+    }
+    if (items.some((item) => statuses[item] === "independent") && (!verifierLabel.trim() || !["owner", "admin", "analyst"].includes(activeWorkspace.role))) {
+      setStatusMessage("Ghi nhận kiểm tra độc lập cần vai trò analyst/admin/owner và tên đơn vị/người kiểm tra.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const evidence_items = items.map((item) => {
+        const status = statuses[item] ?? "unknown";
+        const needsVerification = status === "counterparty" || status === "independent";
+        return {
+          evidence_type: item,
+          verification_status: ({ unknown: "not_checked", provided: "source_declared", counterparty: "counterparty_confirmed", independent: "independent_check_recorded", missing: "missing" } as const)[status],
+          verification_method: needsVerification ? verificationMethod.trim() : "",
+          verifier_label: status === "independent" ? verifierLabel.trim() : "",
+          verified_at: needsVerification ? verifiedAt : "",
+          verification_note: needsVerification ? verificationNote.trim() : "",
+          notes: status === "missing" ? "Được đánh dấu còn thiếu/có vấn đề bởi người tạo hồ sơ." : "",
+          sensitivity: "confidential",
+        };
+      });
+      const response = await fetch("/api/trade/cases", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workspace_id: workspaceId, case_type: caseType, case_reference: caseRef.trim(), location, notes, evidence_items }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Không lưu được hồ sơ.");
+      setStatusMessage("Đã lưu hồ sơ và " + String(data.evidence_count ?? 0) + " dòng checklist vào workspace.");
+      setCaseRef(""); setStatuses({}); setNotes("");
+      await loadCases(workspaceId);
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : "Không lưu được hồ sơ.");
+    } finally { setSaving(false); }
   }
 
   return (
     <details className="rounded-xl border bg-card px-4">
-      <summary className="cursor-pointer py-3 text-sm font-semibold">Trade Asset Evidence · Hồ sơ sẵn sàng gửi đối tác</summary>
+      <summary className="cursor-pointer py-3 text-sm font-semibold">Trade Asset Evidence · Hồ sơ thương mại doanh nghiệp</summary>
       <div lang="vi" dir="ltr" className="space-y-3 pb-4 text-sm">
-        <p className="text-xs text-muted-foreground">Checklist hỗ trợ chuẩn bị hồ sơ cho doanh nghiệp logistics, kho bãi và bên có khoản phải thu. Chưa tải tệp, chưa xác minh pháp lý và chưa kết nối ngân hàng/đơn vị tài trợ.</p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="grid gap-1 font-medium">Loại hồ sơ
-            <select value={caseType} onChange={(event) => changeType(event.target.value as CaseType)} className="min-h-11 rounded-md border bg-background px-3">
-              {Object.entries(CASES).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
-            </select>
-          </label>
-          <label className="grid gap-1 font-medium">Mã tham chiếu nội bộ (không nhập tên khách hàng)
-            <input value={caseRef} onChange={(event) => setCaseRef(event.target.value.slice(0, 80))} maxLength={80} className="min-h-11 rounded-md border bg-background px-3" placeholder="Ví dụ: DEMO-CM-001" />
-          </label>
-          <label className="grid gap-1 font-medium sm:col-span-2">Khu vực / cảng / kho
-            <input value={location} onChange={(event) => setLocation(event.target.value.slice(0, 120))} maxLength={120} className="min-h-11 rounded-md border bg-background px-3" />
-          </label>
-        </div>
-        <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted p-3 text-center">
-          <div><strong className="block text-lg tabular-nums">{counts.checked}</strong><span className="text-xs text-muted-foreground">Đã xác nhận</span></div>
-          <div><strong className="block text-lg tabular-nums">{counts.provided}</strong><span className="text-xs text-muted-foreground">Đã nhận</span></div>
-          <div><strong className="block text-lg tabular-nums">{counts.gaps}</strong><span className="text-xs text-muted-foreground">Chưa rõ / thiếu</span></div>
-        </div>
-        <div className="space-y-2">
-          {items.map((item) => (
-            <label key={item} className="grid gap-1 rounded-lg border p-3">
-              <span className="font-medium">{item}</span>
-              <select value={statuses[item] ?? "unknown"} onChange={(event) => setStatuses((current) => ({ ...current, [item]: event.target.value as EvidenceStatus }))} className="min-h-10 rounded-md border bg-background px-2">
-                {STATUS.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
+        <p className="text-xs text-muted-foreground">Hồ sơ được lưu theo workspace sau khi xác thực Cloudflare Access. Không tải tệp ở phiên bản này; không nhập dữ liệu cá nhân, hợp đồng mật, thông tin ngân hàng hoặc bí mật.</p>
+        <p role="status" aria-live="polite" className="rounded-lg border bg-muted p-2 text-xs">{loading ? "Đang kết nối…" : statusMessage}</p>
+        {workspaces.length === 0 && !loading && workspaceLoadOk && (
+          <div className="grid gap-2 rounded-lg border p-3">
+            <label className="grid gap-1 font-medium">Tên workspace doanh nghiệp
+              <input value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value.slice(0, 120))} maxLength={120} className="min-h-11 rounded-md border bg-background px-3" placeholder="Ví dụ: PortWay Logistics Demo" />
+            </label>
+            <button type="button" disabled={saving || !workspaceName.trim()} onClick={createWorkspace} className="min-h-11 rounded-md bg-primary px-3 font-semibold text-primary-foreground disabled:opacity-50">{saving ? "Đang tạo…" : "Tạo workspace"}</button>
+            <p className="text-xs text-muted-foreground">{API_NOTICE}</p>
+          </div>
+        )}
+        {workspaces.length === 0 && !loading && !workspaceLoadOk && <button type="button" onClick={() => window.location.reload()} className="min-h-10 rounded-md border px-3 text-xs">Thử kết nối lại</button>}\n        {workspaces.length > 0 && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="grid gap-1 font-medium">Workspace
+              <select value={workspaceId} onChange={(event) => setWorkspaceId(event.target.value)} className="min-h-11 rounded-md border bg-background px-3">
+                {workspaces.map((workspace) => <option key={workspace.id} value={workspace.id}>{workspace.name} · {workspace.role}</option>)}
               </select>
             </label>
-          ))}
-        </div>
-        <label className="grid gap-1 font-medium">Ghi chú cần xử lý
-          <textarea value={notes} onChange={(event) => setNotes(event.target.value.slice(0, 1200))} maxLength={1200} rows={3} className="rounded-md border bg-background p-2 font-normal" placeholder="Chỉ ghi mã tham chiếu / vấn đề chung. Không nhập dữ liệu cá nhân, hợp đồng mật, thông tin ngân hàng hoặc bí mật." />
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={exportChecklist} className="min-h-11 rounded-md bg-primary px-3 font-semibold text-primary-foreground">Xuất checklist CSV</button>
-          <button type="button" onClick={() => { setStatuses({}); setNotes(""); }} className="min-h-11 rounded-md border px-3">Đặt lại trạng thái</button>
-        </div>
-        <p className="text-xs text-muted-foreground">Trạng thái “Đối tác xác nhận” hoặc “Bên độc lập kiểm tra” chỉ được chọn khi doanh nghiệp đã có bằng chứng tương ứng. Checklist này chạy tại trình duyệt, chưa lưu vào tài khoản hoặc D1; CSV không phải chứng thư pháp lý hay xác nhận tín dụng.</p>
+            <div className="flex items-end text-xs text-muted-foreground">{canWrite ? "Có quyền tạo hồ sơ" : "Chỉ xem hồ sơ"}</div>
+          </div>
+        )}
+        {workspaceId && (
+          <section className="space-y-2 rounded-lg border p-3">
+            <h3 className="font-semibold">Hồ sơ đã lưu ({cases.length})</h3>
+            {cases.length ? <ul className="space-y-1">{cases.map((item) => <li key={item.id} className="flex flex-wrap justify-between gap-2 border-b py-2 last:border-0"><span>{item.case_reference} · {CASES[item.case_type].label}</span><span className="text-xs text-muted-foreground">{item.status}</span></li>)}</ul> : <p className="text-xs text-muted-foreground">Chưa có hồ sơ trong workspace này.</p>}
+          </section>
+        )}
+        {activeWorkspace && canWrite && (
+          <>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label className="grid gap-1 font-medium">Loại hồ sơ
+                <select value={caseType} onChange={(event) => changeType(event.target.value as CaseType)} className="min-h-11 rounded-md border bg-background px-3">
+                  {Object.entries(CASES).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
+                </select>
+              </label>
+              <label className="grid gap-1 font-medium">Mã tham chiếu nội bộ
+                <input value={caseRef} onChange={(event) => setCaseRef(event.target.value.slice(0, 80))} maxLength={80} className="min-h-11 rounded-md border bg-background px-3" placeholder="Ví dụ: DEMO-CM-001" />
+              </label>
+              <label className="grid gap-1 font-medium sm:col-span-2">Khu vực / cảng / kho
+                <input value={location} onChange={(event) => setLocation(event.target.value.slice(0, 160))} maxLength={160} className="min-h-11 rounded-md border bg-background px-3" />
+              </label>
+            </div>
+            <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted p-3 text-center">
+              <div><strong className="block text-lg tabular-nums">{counts.checked}</strong><span className="text-xs text-muted-foreground">Có xác nhận khai báo</span></div>
+              <div><strong className="block text-lg tabular-nums">{counts.provided}</strong><span className="text-xs text-muted-foreground">Đã nhận</span></div>
+              <div><strong className="block text-lg tabular-nums">{counts.gaps}</strong><span className="text-xs text-muted-foreground">Chưa rõ / thiếu</span></div>
+            </div>
+            <div className="space-y-2">
+              {items.map((item) => (
+                <label key={item} className="grid gap-1 rounded-lg border p-3">
+                  <span className="font-medium">{item}</span>
+                  <select value={statuses[item] ?? "unknown"} onChange={(event) => setStatuses((current) => ({ ...current, [item]: event.target.value as EvidenceStatus }))} className="min-h-10 rounded-md border bg-background px-2">
+                    {STATUS.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}
+                  </select>
+                </label>
+              ))}
+            </div>
+            {counts.checked > 0 && (
+              <div className="grid gap-2 rounded-lg border p-3 sm:grid-cols-2">
+                <label className="grid gap-1 font-medium">Phương pháp xác nhận
+                  <input value={verificationMethod} onChange={(event) => setVerificationMethod(event.target.value.slice(0, 240))} maxLength={240} className="min-h-10 rounded-md border bg-background px-2" />
+                </label>
+                <label className="grid gap-1 font-medium">Ngày xác nhận
+                  <input type="date" value={verifiedAt} onChange={(event) => setVerifiedAt(event.target.value)} className="min-h-10 rounded-md border bg-background px-2" />
+                </label>
+                {items.some((item) => statuses[item] === "independent") && <label className="grid gap-1 font-medium sm:col-span-2">Đơn vị/người kiểm tra độc lập
+                  <input value={verifierLabel} onChange={(event) => setVerifierLabel(event.target.value.slice(0, 160))} maxLength={160} className="min-h-10 rounded-md border bg-background px-2" />
+                </label>}
+                <label className="grid gap-1 font-medium sm:col-span-2">Ghi chú / mã tham chiếu bằng chứng
+                  <textarea value={verificationNote} onChange={(event) => setVerificationNote(event.target.value.slice(0, 1000))} maxLength={1000} rows={2} className="rounded-md border bg-background p-2 font-normal" />
+                </label>
+              </div>
+            )}
+            <label className="grid gap-1 font-medium">Ghi chú xử lý
+              <textarea value={notes} onChange={(event) => setNotes(event.target.value.slice(0, 1200))} maxLength={1200} rows={3} className="rounded-md border bg-background p-2 font-normal" placeholder="Không nhập dữ liệu cá nhân hoặc bí mật." />
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={saving || !caseRef.trim()} onClick={saveCase} className="min-h-11 rounded-md bg-primary px-3 font-semibold text-primary-foreground disabled:opacity-50">{saving ? "Đang lưu…" : "Lưu hồ sơ vào D1"}</button>
+              <button type="button" onClick={exportChecklist} className="min-h-11 rounded-md border px-3">Xuất checklist CSV</button>
+              <button type="button" onClick={() => { setStatuses({}); setNotes(""); }} className="min-h-11 rounded-md border px-3">Đặt lại</button>
+            </div>
+          </>
+        )}
+        <p className="text-xs text-muted-foreground">“Đối tác xác nhận” và “Đã ghi nhận kiểm tra độc lập” là khai báo kèm phương pháp/ngày/người ghi nhận; PORTWAY không tự xác minh sự thật. Chưa có upload tệp, quét mã độc, ký số, chứng thư pháp lý, xác nhận tín dụng hay kết nối ngân hàng.</p>
       </div>
     </details>
   );

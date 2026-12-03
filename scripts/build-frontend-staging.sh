@@ -17,7 +17,7 @@ pnpm install --frozen-lockfile
 pnpm exec tsc --noEmit
 pnpm add -D -E @opennextjs/cloudflare@1.20.19 wrangler@4.168.0
 printf '%s\n' 'import { defineCloudflareConfig } from "@opennextjs/cloudflare";' 'export default defineCloudflareConfig();' > open-next.config.ts
-printf '%s\n' '{"name":"portway-si-frontend-staging","main":".open-next/worker.js","compatibility_date":"2026-11-21","compatibility_flags":["nodejs_compat"],"assets":{"directory":".open-next/assets","binding":"ASSETS"}}' > wrangler.jsonc
+printf '%s\n' '{"name":"portway-si-frontend-staging","main":".open-next/worker.js","compatibility_date":"2026-11-21","compatibility_flags":["nodejs_compat"],"assets":{"directory":".open-next/assets","binding":"ASSETS"},"vars":{"PORTWAY_API_ORIGIN":"https://portway-si-staging.nguyenminh2290.workers.dev"}}' > wrangler.jsonc
 pnpm exec opennextjs-cloudflare build
 test -f .open-next/worker.js
 test -d .open-next/assets
