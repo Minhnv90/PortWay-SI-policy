@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 type Workspace = { id: string; name: string; role: string };
 type Rfq = { id: string; reference_code: string; title: string; origin: string; destination: string; status: string };
@@ -47,9 +47,9 @@ export function RfqWorkspacePanel() {
     finally{setBusy(false);}
   },[loadRfqs,workspaceId]);
 
-  useEffect(()=>{void refresh();},[]); // initial enterprise workspace discovery
+  useEffect(()=>{void refresh();},[refresh]); // initial enterprise workspace discovery
 
-  async function createWorkspace(event:React.FormEvent<HTMLFormElement>){
+  async function createWorkspace(event:FormEvent<HTMLFormElement>){
     event.preventDefault();if(!workspaceName.trim())return;
     setBusy(true);setError("");setNotice("");
     try{
