@@ -22,3 +22,15 @@ test("RFQ cannot be accessed from a different workspace",async()=>signed(async()
 test("only owner/admin can approve; approval never dispatches externally",async()=>signed(async()=>{const d=db({role:"sales"});const r=await call(req("/api/rfqs/rfq-a/approve","POST",await token(),{workspace_id:"workspace-a"}),d);assert.equal(r.status,403);const owner=db();const ok=await call(req("/api/rfqs/rfq-a/approve","POST",await token(),{workspace_id:"workspace-a"}),owner);assert.equal(ok.status,200);assert.equal((await ok.json()).status,"approved_to_send");}));
 test("quote creation rejects provider organizations from another workspace",async()=>signed(async()=>{const d=db({org:false});const r=await call(req("/api/rfqs/rfq-a/quotes","POST",await token(),{workspace_id:"workspace-a",provider_organization_id:"org-b",currency:"USD",total_amount:100}),d);assert.equal(r.status,404);}));
 test("RFQ input rejects missing items and unsupported methods",async()=>signed(async()=>{const d=db();const r=await call(req("/api/rfqs","POST",await token(),{workspace_id:"workspace-a",title:"X",origin:"A",destination:"B",items:[]}),d);assert.equal(r.status,400);const del=await call(new Request("https://worker.example/api/rfqs",{method:"DELETE"}),d);assert.equal(del.status,405);}));
+
+test("quote intake records a provider quote and audit event without dispatch",async()=>signed(async()=>{
+  const d=db();
+  const r=await call(req("/api/rfqs/rfq-a/quotes","POST",await token(),{
+    workspace_id:"workspace-a",provider_name:"Carrier Example",currency:"USD",subtotal:1200,tax_amount:0,total_amount:1200,transit_days_min:18,transit_days_max:22
+  }),d);
+  assert.equal(r.status,201);
+  const result=await r.json();
+  assert.equal(result.quote.status,"received");
+  assert.equal(result.quote.total_amount,1200);
+  assert.equal(d.calls.at(-1).batch,2);
+}));
