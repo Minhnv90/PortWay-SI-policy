@@ -44,11 +44,11 @@ These are workflow assertions and provenance metadata. PORTWAY does not independ
 npx wrangler d1 execute portway-si-staging --remote --file=./migrations/0003_trade_evidence.sql
 ```
 
-3. Configure the frontend Next.js Worker environment variable `PORTWAY_API_ORIGIN` to the exact HTTPS origin of the isolated PORTWAY staging API Worker. It must be an origin only, without path, credentials or query.
+3. The staging OpenNext packaging script pins server-side `PORTWAY_API_ORIGIN` to `https://portway-si-staging.nguyenminh2290.workers.dev`; change that value only if the staging API Worker origin is intentionally changed. The generated frontend Worker receives this as a non-secret `vars` entry.
 4. Configure the API Worker with:
    - `ACCESS_ISSUER`: exact Cloudflare Access team issuer URL.
    - `ACCESS_AUD`: the expected audience tag for the Access application protecting the frontend.
-   - `ALLOWED_ORIGINS`: must include the exact frontend origin.
+   - `ALLOWED_ORIGINS`: must include the exact frontend origin; the staging config includes `https://portway-si-frontend-staging.nguyenminh2290.workers.dev`.
 5. Protect the frontend and API origin with the intended Cloudflare Access Email OTP policy. The same Access assertion must be valid for the API Worker audience; verify issuer/audience configuration rather than trusting a browser-provided email or workspace ID.
 6. Rebuild/deploy staging frontend and API Worker only after configuration review. No production hostname, D1, KV, secrets or Worker should be changed by this runbook.
 
