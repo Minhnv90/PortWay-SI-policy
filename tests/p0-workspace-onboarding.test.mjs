@@ -173,6 +173,8 @@ test("accepts application/json with charset and rejects client-supplied identity
     }), { ...env, KNOWLEDGE_DB: db }, {});
     assert.equal(response.status, 201);
     const data = await response.json();
+    assert.match(data.workspace.id, /^[0-9a-f-]{36}$/i);
+    assert.notEqual(data.workspace.id, "victim-workspace");
     const stored = await db.prepare("SELECT owner_subject FROM pw_workspaces WHERE id = ?").bind(data.workspace.id).first();
     assert.deepEqual({ ...stored }, { owner_subject: "verified-subject-A" });
     const member = await db.prepare("SELECT member_subject FROM pw_workspace_members WHERE workspace_id = ?").bind(data.workspace.id).first();
