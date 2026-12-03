@@ -519,7 +519,8 @@ export default {
       if (!env.KNOWLEDGE_DB) return Response.json({ error: "Workspace directory unavailable. Apply the reviewed staging migration before onboarding." }, { status: 503, headers: h });
       const declaredLength = Number(request.headers.get("Content-Length") || 0);
       if (declaredLength > 4096) return Response.json({ error: "Workspace request too large." }, { status: 413, headers: h });
-      if (!(request.headers.get("Content-Type") || "").toLowerCase().includes("application/json")) return Response.json({ error: "JSON request required." }, { status: 415, headers: h });
+      const contentType = (request.headers.get("Content-Type") || "").split(";", 1)[0].trim().toLowerCase();
+      if (contentType !== "application/json") return Response.json({ error: "JSON request required." }, { status: 415, headers: h });
       let input;
       try {
         const raw = await request.text();
