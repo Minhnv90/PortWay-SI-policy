@@ -1,73 +1,79 @@
-# PortWay SI
+# PORTWAY SI
 
-PortWay SI is a Vietnamese-first maritime and strategic intelligence workspace. Its flagship research focus is the connected maritime economy around the Gulf of Gành Rái: Cái Mép–Thị Vải/Cái Mép Hạ, Long Sơn–Phú Mỹ, Cần Giờ, and relevant links to Vũng Tàu and the hinterland. Gành Rái is an independent analytical lens, not an approved regional governance plan.
+**PORTWAY SI** is a Vietnamese-first business intelligence and workflow workspace for logistics, maritime trade and supply-chain operations. Its initial operating geography is the Gành Rái economic area: Cái Mép–Thị Vải / Cái Mép Hạ, Phú Mỹ–Long Sơn, Cần Giờ, Vũng Tàu and hinterland connections.
 
-## Current features
-- Pi Browser SDK initialization in sandbox mode and Pi username authentication.
-- Structured research intake and a copyable analysis worksheet.
-- Explicit evidence discipline: verified / under review / inference / rumor.
-- Regional research focus: Cái Mép–Thị Vải/Cái Mép Hạ, Long Sơn–Phú Mỹ, Cần Giờ, Vũng Tàu and hinterland connectivity.
-- Cross-sector intelligence: ports, shipping, cargo flows, industrial/energy assets, logistics, infrastructure, investment/legal status, blue economy, digital trade and scenario analysis.
-- Evidence discipline: distinguish proposal, planning, approval, financing, construction and commercial operation; distinguish design capacity from actual throughput.
+The product is designed to create practical business value through customer and partner discovery, route and quote research, shipment evidence, warehouse evidence, receivables readiness and structured operational intelligence. It is independent of any token or blockchain price thesis.
 
-## Current limitations
-- The regional dossiers and intelligence modules are starter research frameworks, not verified live datasets.
-- AI Worker includes optional D1-backed retrieval of approved PortWay knowledge records; configure and migrate D1 before it becomes active.
-- The knowledge engine is a keyword-search MVP; it does not crawl the web or automatically verify claims.
-- The analysis worksheet is a template, not an AI-generated factual conclusion.
-- No investment advice or guaranteed predictions.
+## Current application
+
+The active application is the Next.js frontend in `frontend/`, packaged for Cloudflare Workers with OpenNext.
+
+Capabilities currently present in the staging codebase:
+
+- Vietnamese-first conversational research workspace with multilingual UI support.
+- Evidence-aware answers that distinguish verified information, review-needed material, inference and rumor.
+- Logistics / maritime knowledge modules for ports, shipping, industrial and energy assets, hinterland links and trade workflows.
+- Business workspace onboarding protected by Cloudflare Access.
+- Workspace-scoped Trade Asset Evidence cases for shipments, warehouse inventory and receivables.
+- Evidence metadata, provenance notes, verification workflow labels and audit events.
+- CSV export for trade evidence checklists.
+- PQC supplier-readiness screening worksheet (local CSV export).
+- USDM1 / Stellar RWA case study, including the SEC Schedule B prospectus update, as research material—not an investment recommendation or a token issuance feature.
+
+## Evidence and safety boundaries
+
+- A source-declared document is not independently verified merely because it is stored in PORTWAY.
+- A hash is metadata in the current workflow; the application does not upload, scan or independently hash source files.
+- A blockchain token, wallet balance or digital copy does not automatically create legal title, registered ownership, a perfected security interest or priority over competing creditors.
+- Research packets in `knowledge/drafts/` are not approved live knowledge records unless reviewed and ingested through the approved knowledge process.
+- PORTWAY SI is workflow and research software. It does not lend, underwrite securities, custody assets, broker investments, mint tokens or provide legal/financial advice.
+
+## Staging architecture
+
+- Frontend: Next.js / OpenNext Cloudflare Worker.
+- API: Cloudflare Worker in `worker.js`.
+- Business authentication: Cloudflare Access JWT, verified server-side.
+- Tenant data: dedicated staging D1 database `portway-si-staging`.
+- Trade Evidence schema: `migrations/0003_trade_evidence.sql`, dependent on workspace schema `migrations/0002_commercial_workspace.sql`.
+- API routes and roles are documented in [Trade Evidence staging runbook](docs/PORTWAY-TRADE-EVIDENCE-API-STAGING-RUNBOOK.md).
+
+**Important:** code merged to `staging/si-handover` does not mean it is deployed or activated. Remote D1 migrations, Cloudflare Access issuer/audience, Worker bindings and staging deployments must be verified separately. Do not run a generic `wrangler deploy` from an unreviewed working directory; target the explicitly named staging Worker only.
 
 ## Run locally
-Open `index.html` in a browser, or serve this folder with any static HTTP server.
 
-## Deploy with GitHub Pages
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, select **Deploy from a branch**.
-3. Select branch `main` and folder `/ (root)`, then Save.
-4. Wait for the Pages URL shown on that screen.
+```bash
+cd frontend
+npm ci
+npm run dev
+```
 
-## Pi Browser
-- Pi SDK: `https://sdk.minepi.com/pi-sdk.js`.
-- Sandbox mode is enabled for initial testing.
-- Register and verify the production domain in the Pi Developer Portal before switching out of sandbox.
-- Never put API keys or secrets in browser JavaScript. AI and external data integrations require a secure backend.
+Run frontend checks:
 
+```bash
+npm run build
+npm run lint
+```
 
-## AI API backend (Cloudflare Workers)
+Worker tests from the repository root:
 
-The isolated API worker is in `worker.js`; configuration is in `wrangler.toml`.
-It exposes `POST /api/research-assist`. It accepts a research question and up to eight user-supplied evidence snippets. It does not crawl the web, authenticate sources, or persist requests.
+```bash
+node --test tests/*.test.mjs
+```
 
-### Deploy
-1. Install Node.js LTS and run `npm install -g wrangler`.
-2. Run `npx wrangler login` from this repository folder.
-3. Replace the placeholder origin in `wrangler.toml` with the exact deployed PortWay SI Pages origin.
-4. Set secrets (use your chosen OpenAI-compatible chat-completions endpoint and model):
-   - `npx wrangler secret put AI_CHAT_COMPLETIONS_URL`
-   - `npx wrangler secret put AI_API_KEY`
-   - `npx wrangler secret put AI_MODEL`
-5. Deploy with `npx wrangler deploy`.
+Use the repository's GitHub Actions workflows for the full P0, security, repeat-regression, frontend and OpenNext staging-package checks.
 
-The frontend prototype is not yet wired to this API. After deployment, configure the frontend to call your Worker URL. Do not put provider keys in frontend code or GitHub.
+## Key documents
 
+- [Trade Evidence API and staging runbook](docs/PORTWAY-TRADE-EVIDENCE-API-STAGING-RUNBOOK.md)
+- [USDM1 / Stellar RWA case study](docs/USDM1-STELLAR-RWA-CASE-STUDY.md)
+- [PQC supply-chain readiness](docs/PQC-SUPPLY-CHAIN-READINESS.md)
+- [Vietnam trade evidence workflow](docs/VIETNAM-TRADE-EVIDENCE-WORKFLOW.md)
 
-## Pi identity verification
+## Release policy
 
-The Pi login button sends the Pi SDK access token to this app's Worker at `POST /api/pi/verify`. The Worker validates it with the official Pi Platform API `GET https://api.minepi.com/v2/me` and returns only the verified Pioneer UID and username. The access token is not saved in browser localStorage. Enter the deployed Worker URL in this app's API URL field before signing in. Pi documentation describes the verified UID as an identifier for a Pioneer within an app, so do not assume the UID is identical across two separately registered Pi apps. A true shared account needs a central account-linking service: the user must authenticate in both apps, both tokens must be verified server-side, and the linkage must be stored only after explicit user consent. A persistent shared member database/session, reward ledger, and Pi payment/payout flows still need to be built and configured.
-
-## Knowledge engine
-
-See [`KNOWLEDGE_ENGINE.md`](./KNOWLEDGE_ENGINE.md) for the separate Cloudflare D1 schema, migration, admin ingestion API, approved-record search, and deployment instructions. The D1 binding and `KNOWLEDGE_ADMIN_TOKEN` must be configured before knowledge retrieval or ingestion will work.
-
-
-
-
-## Commercial logistics intelligence
-- Product/service design: docs/PORTWAY-SI-commercial-logistics-intelligence.md
-- Commercial readiness audit: docs/PORTWAY-COMMERCIAL-READINESS-AUDIT-20261201.md
-- CAMIL pilot brief: docs/PORTWAY-CAMIL-PILOT-BRIEF-20261201.md
-- Can Gio–Cai Mep–Thi Vai corridor: docs/PORTWAY-CAN-GIO-CORRIDOR-ADDENDUM-20261201.md
-- Business authentication decision: docs/PORTWAY-BUSINESS-AUTH-DECISION-20261201.md
-- Next implementation backlog: docs/PORTWAY-NEXT-IMPLEMENTATION-BACKLOG-20261201.md
-- Research packets under knowledge/drafts/ remain needs_review and rag_enabled=false; they are not live D1 records or approved customer-facing facts.
-- Migration 0002 is staging-only. Do not apply until Access identity, tenant isolation and audit-event tests are accepted.
+1. Work on a feature branch based on `staging/si-handover`.
+2. Run the full required CI checks and review the diff.
+3. Merge to staging only after acceptance.
+4. Apply D1 migrations and configure Access only on dedicated staging resources.
+5. Test authentication, tenant isolation, role permissions, audit events and data recovery with synthetic data.
+6. Keep production Workers, D1, KV, secrets and domains untouched until a separate explicit production release approval.
