@@ -26,6 +26,7 @@ import { PortAvatar } from "./port-avatar";
 import { PortOperationsHandbook } from "./port-operations-handbook";
 import { ShipmentEvidencePanel } from "./shipment-evidence-panel";
 import { TradeEvidenceWorkflow } from "./trade-evidence-workflow";
+import { PqcReadinessPanel } from "./pqc-readiness-panel";
 import { NewsBriefsPanel } from "./news-briefs-panel";
 import { EmployeeLearningLab } from "./employee-learning-lab";
 import { DigitalEconomyHandbook } from "./digital-economy-handbook";
@@ -321,6 +322,7 @@ export function ChatApp() {
                 <PortOperationsHandbook lang={lang} />
                 <ShipmentEvidencePanel lang={lang} />
                 <TradeEvidenceWorkflow />
+                <PqcReadinessPanel />
                 <NewsBriefsPanel lang={lang} />
                 {lang === "vi" && <EmployeeLearningLab />}
                 <DigitalEconomyHandbook lang={lang} />
