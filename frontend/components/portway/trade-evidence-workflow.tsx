@@ -5,7 +5,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type CaseType = "shipment" | "warehouse" | "receivable";
 type EvidenceStatus = "unknown" | "provided" | "counterparty" | "independent" | "missing";
 type Workspace = { id: string; name: string; role: "owner" | "admin" | "analyst" | "sales" | "viewer" };
-type SavedCase = { id: string; case_type: CaseType; case_reference: string; location: string; status: string; created_at: string; updated_at: string };
+type SavedCase = { id: string; case_type: CaseType; case_reference: string; location: string; status: string; notes?: string; created_at: string; updated_at: string };
+type SavedEvidence = { id: string; evidence_type: string; verification_status: string; issuer?: string; source_reference?: string; source_url?: string; verification_method?: string; verifier_label?: string; verified_at?: string; verification_note?: string; notes?: string };
+const CASE_STATUS: { value: string; label: string }[] = [
+  { value: "draft", label: "Bản nháp" },
+  { value: "evidence_pending", label: "Chờ bổ sung bằng chứng" },
+  { value: "under_review", label: "Đang rà soát" },
+  { value: "ready_to_share", label: "Sẵn sàng chia sẻ" },
+  { value: "disputed", label: "Có tranh chấp / cần làm rõ" },
+  { value: "closed", label: "Đã đóng" },
+];
+const EVIDENCE_STATUS_LABEL: Record<string, string> = {
+  not_checked: "Chưa kiểm tra", source_declared: "Đã nhận – chưa xác minh", counterparty_confirmed: "Đối tác xác nhận", independent_check_recorded: "Đã ghi nhận kiểm tra độc lập", missing: "Còn thiếu", rejected: "Bị từ chối", expired: "Hết hiệu lực",
+};
 const CASES: Record<CaseType, { label: string; items: string[] }> = {
   shipment: { label: "Hồ sơ lô hàng", items: ["Booking / xác nhận chỗ", "Hợp đồng vận chuyển", "Commercial invoice", "Packing list", "Vận đơn / chứng từ vận tải", "Tờ khai hải quan (nếu áp dụng)", "Biên bản giao nhận / POD", "Kiểm định hàng hóa", "Bảo hiểm hàng hóa"] },
   warehouse: { label: "Hồ sơ hàng trong kho", items: ["Phiếu nhập kho / xác nhận lưu kho", "Bảng kê tồn kho theo mã lô", "Số lượng và đơn vị tính", "Biên bản kiểm kê độc lập", "Vị trí và đơn vị lưu giữ", "Chứng từ bảo hiểm", "Tra cứu cầm cố / thế chấp / quyền của bên thứ ba", "Điều kiện xuất kho / giải phóng hàng"] },
@@ -25,6 +37,11 @@ export function TradeEvidenceWorkflow() {
   const [workspaceId, setWorkspaceId] = useState("");
   const [workspaceName, setWorkspaceName] = useState("");
   const [cases, setCases] = useState<SavedCase[]>([]);
+  const [selectedCaseId, setSelectedCaseId] = useState("");
+  const [selectedCase, setSelectedCase] = useState<SavedCase | null>(null);
+  const [selectedEvidence, setSelectedEvidence] = useState<SavedEvidence[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [caseStatus, setCaseStatus] = useState("draft");
   const [caseType, setCaseType] = useState<CaseType>("shipment");
   const [caseRef, setCaseRef] = useState("");
   const [location, setLocation] = useState("Cái Mép – Thị Vải");
@@ -51,7 +68,11 @@ export function TradeEvidenceWorkflow() {
     const response = await fetch("/api/trade/cases?workspace_id=" + encodeURIComponent(id), { cache: "no-store", signal });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Không tải được hồ sơ.");
-    setCases(Array.isArray(data.cases) ? data.cases : []);
+    const nextCases = Array.isArray(data.cases) ? data.cases as SavedCase[] : [];
+    setCases(nextCases);
+    setSelectedCaseId("");
+    setSelectedCase(null);
+    setSelectedEvidence([]);
   }, []);
 
   useEffect(() => {
@@ -83,6 +104,53 @@ export function TradeEvidenceWorkflow() {
     loadCases(workspaceId, controller.signal).catch((error) => { if (!controller.signal.aborted) setStatusMessage(error instanceof Error ? error.message : "Không tải được hồ sơ."); });
     return () => controller.abort();
   }, [workspaceId, loadCases]);
+
+  const canManageCases = !!activeWorkspace && ["owner", "admin", "analyst"].includes(activeWorkspace.role);
+
+  async function openCase(item: SavedCase) {
+    setSelectedCaseId(item.id);
+    setDetailLoading(true);
+    setSelectedCase(null);
+    setSelectedEvidence([]);
+    try {
+      const [caseResponse, evidenceResponse] = await Promise.all([
+        fetch("/api/trade/cases/" + encodeURIComponent(item.id) + "?workspace_id=" + encodeURIComponent(workspaceId), { cache: "no-store" }),
+        fetch("/api/trade/cases/" + encodeURIComponent(item.id) + "/evidence?workspace_id=" + encodeURIComponent(workspaceId), { cache: "no-store" }),
+      ]);
+      const [caseData, evidenceData] = await Promise.all([
+        caseResponse.json().catch(() => ({})),
+        evidenceResponse.json().catch(() => ({})),
+      ]);
+      if (!caseResponse.ok) throw new Error(caseData.error || "Không tải được chi tiết hồ sơ.");
+      if (!evidenceResponse.ok) throw new Error(evidenceData.error || "Không tải được danh sách bằng chứng.");
+      const detail = caseData.case as SavedCase;
+      setSelectedCase(detail);
+      setCaseStatus(detail.status || "draft");
+      setSelectedEvidence(Array.isArray(evidenceData.evidence) ? evidenceData.evidence : []);
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : "Không tải được chi tiết hồ sơ.");
+      setSelectedCaseId("");
+    } finally { setDetailLoading(false); }
+  }
+
+  async function updateCaseStatus() {
+    if (!selectedCase || !canManageCases || saving) return;
+    setSaving(true);
+    try {
+      const response = await fetch("/api/trade/cases/" + encodeURIComponent(selectedCase.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workspace_id: workspaceId, status: caseStatus, notes: selectedCase.notes || "" }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Không cập nhật được trạng thái.");
+      setSelectedCase((current) => current ? { ...current, status: data.status } : current);
+      setCases((current) => current.map((item) => item.id === selectedCase.id ? { ...item, status: data.status } : item));
+      setStatusMessage("Đã cập nhật trạng thái và ghi audit event.");
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : "Không cập nhật được trạng thái.");
+    } finally { setSaving(false); }
+  }
 
   async function createWorkspace() {
     if (!workspaceName.trim() || saving) return;
@@ -192,8 +260,18 @@ export function TradeEvidenceWorkflow() {
         )}
         {workspaceId && (
           <section className="space-y-2 rounded-lg border p-3">
-            <h3 className="font-semibold">Hồ sơ đã lưu ({cases.length})</h3>
-            {cases.length ? <ul className="space-y-1">{cases.map((item) => <li key={item.id} className="flex flex-wrap justify-between gap-2 border-b py-2 last:border-0"><span>{item.case_reference} · {CASES[item.case_type].label}</span><span className="text-xs text-muted-foreground">{item.status}</span></li>)}</ul> : <p className="text-xs text-muted-foreground">Chưa có hồ sơ trong workspace này.</p>}
+            <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Hồ sơ đã lưu ({cases.length})</h3><span className="text-xs text-muted-foreground">Chọn để xem chi tiết</span></div>
+            {cases.length ? <ul className="space-y-1">{cases.map((item) => <li key={item.id} className="border-b py-2 last:border-0"><button type="button" aria-pressed={selectedCaseId === item.id} onClick={() => void openCase(item)} className={"flex min-h-10 w-full flex-wrap items-center justify-between gap-2 rounded-md px-2 text-left " + (selectedCaseId === item.id ? "bg-muted" : "hover:bg-muted/60")}><span className="font-medium">{item.case_reference} · {CASES[item.case_type].label}</span><span className="text-xs text-muted-foreground">{CASE_STATUS.find((status) => status.value === item.status)?.label || item.status}</span></button></li>)}</ul> : <p className="text-xs text-muted-foreground">Chưa có hồ sơ trong workspace này.</p>}
+            {selectedCaseId && <div className="space-y-3 rounded-lg border bg-background p-3" aria-live="polite">
+              <h4 className="font-semibold">Chi tiết hồ sơ</h4>
+              {detailLoading && <p className="text-xs text-muted-foreground">Đang tải chi tiết…</p>}
+              {selectedCase && <>
+                <div className="grid gap-1 text-xs sm:grid-cols-2"><p><strong>Mã:</strong> {selectedCase.case_reference}</p><p><strong>Khu vực:</strong> {selectedCase.location || "Chưa khai báo"}</p><p><strong>Loại:</strong> {CASES[selectedCase.case_type].label}</p><p><strong>Cập nhật:</strong> {selectedCase.updated_at || "—"}</p></div>
+                <div className="flex flex-wrap items-end gap-2"><label className="grid min-w-48 flex-1 gap-1 text-xs font-medium">Trạng thái hồ sơ<select value={caseStatus} onChange={(event) => setCaseStatus(event.target.value)} disabled={!canManageCases} className="min-h-10 rounded-md border bg-background px-2">{CASE_STATUS.map((status) => <option key={status.value} value={status.value}>{status.label}</option>)}</select></label>{canManageCases && <button type="button" disabled={saving || caseStatus === selectedCase.status} onClick={() => void updateCaseStatus()} className="min-h-10 rounded-md bg-primary px-3 font-semibold text-primary-foreground disabled:opacity-50">{saving ? "Đang lưu…" : "Cập nhật trạng thái"}</button>}</div>
+                <div className="space-y-2"><p className="text-sm font-semibold">Bằng chứng / checklist ({selectedEvidence.length})</p>{selectedEvidence.length ? selectedEvidence.map((evidence) => <div key={evidence.id} className="rounded-md border p-2 text-xs"><div className="flex flex-wrap justify-between gap-2"><strong>{evidence.evidence_type}</strong><span className="text-muted-foreground">{EVIDENCE_STATUS_LABEL[evidence.verification_status] || evidence.verification_status}</span></div>{evidence.issuer && <p>Đơn vị phát hành: {evidence.issuer}</p>}{evidence.source_reference && <p>Mã tham chiếu: {evidence.source_reference}</p>}{evidence.verification_method && <p>Phương pháp: {evidence.verification_method}</p>}{evidence.verifier_label && <p>Người/đơn vị kiểm tra: {evidence.verifier_label}</p>}{evidence.verified_at && <p>Ngày ghi nhận: {evidence.verified_at}</p>}{evidence.verification_note && <p>Ghi chú: {evidence.verification_note}</p>}{evidence.source_url && <a className="break-all text-primary underline" href={evidence.source_url} target="_blank" rel="noreferrer">Mở nguồn tham chiếu</a>}</div>) : <p className="text-xs text-muted-foreground">Chưa có dòng bằng chứng.</p>}</div>
+                <p className="text-xs text-muted-foreground">Trạng thái và ghi chú là dữ liệu quy trình; không phải xác nhận pháp lý, chứng thư sở hữu hoặc chứng nhận tính xác thực của tài liệu.</p>
+              </>}
+            </div>}
           </section>
         )}
         {activeWorkspace && canWrite && (
