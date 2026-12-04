@@ -12,7 +12,7 @@ Official references:
 - Pi SDK reference (sandbox): https://developers.minepi.com/docs/api-reference/SdkReference
 - Platform API (/me): https://developers.minepi.com/docs/api-reference/Platform
 
-## Required isolated Worker configuration
+Use the owner-editable example at `wrangler.portway.example.toml` as a template only; it contains placeholders and is not deployable until owner-provisioned IDs and origins are filled.\n\n## Required isolated Worker configuration
 
 Each app must use its own Worker service/environment and its own origin. Do not route both Pi apps through a single shared mutable network setting.
 
