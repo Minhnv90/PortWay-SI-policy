@@ -6,7 +6,7 @@ import { verifyPiIdentity } from "./modules/pi-auth.mjs";
 import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
 import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
 import { handleTradeEvidence } from "./modules/trade-evidence.mjs";
-import { resolveWorkspaceZone, piEnvironment, classifyAdviceRequest } from "./modules/portway-guardrails.mjs";
+import { resolveWorkspaceZone, piEnvironment, classifyAdviceRequest, normalizeZoneKey } from "./modules/portway-guardrails.mjs";
 import { transitionKnowledgeReview } from "./modules/knowledge-review.mjs";
 const localPortWayKnowledge = [
   {
@@ -609,6 +609,29 @@ export default {
         if (/UNIQUE constraint failed/i.test(String(error?.message || ""))) return Response.json({ error: "A workspace already exists for this enterprise identity." }, { status: 409, headers: h });
         return Response.json({ error: "Workspace creation unavailable. Verify the reviewed staging migration and database." }, { status: 503, headers: h });
       }
+    }
+    if (request.method === "POST" && url.pathname === "/api/workspace/zones") {
+      const h = { ...headers, "Cache-Control": "no-store" };
+      const identity = await verifyCloudflareAccess(request, env);
+      if (identity.kind !== "verified") return Response.json({ error: "Enterprise identity required." }, { status: identity.kind === "missing" || identity.kind === "rejected" ? 401 : 503, headers: h });
+      if (!env.KNOWLEDGE_DB) return Response.json({ error: "Workspace database unavailable." }, { status: 503, headers: h });
+      let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers: h }); }
+      const workspaceId = safeText(body?.workspace_id,128);
+      const zoneKey = normalizeZoneKey(body?.zone_key);
+      const displayName = safeText(body?.display_name || body?.zone_key,120);
+      if (!workspaceId || !zoneKey || !displayName) return Response.json({ error: "workspace_id, valid zone_key and display_name are required." }, { status: 400, headers: h });
+      try {
+        const member = await env.KNOWLEDGE_DB.prepare("SELECT role FROM pw_workspace_members WHERE workspace_id=? AND identity_provider=? AND member_subject=? AND status='active' LIMIT 1").bind(workspaceId,identity.principal.provider,identity.principal.subject).first();
+        if (!member || !["owner","admin"].includes(member.role)) return Response.json({ error: "Workspace owner/admin permission required." }, { status: 403, headers: h });
+        const existing = await env.KNOWLEDGE_DB.prepare("SELECT zone_key FROM pw_workspace_zones WHERE workspace_id=? AND zone_key=? LIMIT 1").bind(workspaceId,zoneKey).first();
+        if (existing) return Response.json({ error: "Zone key already exists." }, { status: 409, headers: h });
+        const results = await env.KNOWLEDGE_DB.batch([
+          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_workspace_zones (workspace_id,zone_key,display_name) VALUES (?,?,?)").bind(workspaceId,zoneKey,displayName),
+          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_workspace_zone_members (workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES (?,?,?,?,?,'active')").bind(workspaceId,zoneKey,identity.principal.subject,identity.principal.provider,member.role)
+        ]);
+        if (Array.isArray(results) && results.some(result=>result?.success===false)) throw new Error("Zone create failed");
+        return Response.json({ created: true, workspace_id: workspaceId, zone_key: zoneKey, display_name: displayName }, { status: 201, headers: h });
+      } catch { return Response.json({ error: "Zone creation failed." }, { status: 503, headers: h }); }
     }
     if (request.method === "GET" && url.pathname === "/api/workspace/zones") {
       const h = { ...headers, "Cache-Control": "no-store" };
