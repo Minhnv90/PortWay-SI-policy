@@ -2,7 +2,7 @@
 # Do not deploy this template as-is. Testnet and Mainnet use distinct app IDs,
 # origins, D1 databases, KV namespaces and secret values.
 
-name = "portway-si-testnet"
+name = "portway-si-policy"
 main = "worker.js"
 compatibility_date = "2026-11-30"
 
