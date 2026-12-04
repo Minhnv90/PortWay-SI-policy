@@ -131,6 +131,9 @@ test("trade evidence Worker SQL executes on SQLite and cannot cross zones", asyn
     assert.equal(denied.status,404);
     const evidence = db.prepare("SELECT workspace_id,zone_key,case_id FROM pw_trade_evidence").get();
     assert.deepEqual({...evidence},{workspace_id:"w-trade",zone_key:"zone-a",case_id:createdBody.case.id});
+    const evidenceId=db.prepare("SELECT id FROM pw_trade_evidence").get().id;
+    assert.throws(()=>db.prepare("UPDATE pw_trade_evidence SET zone_key='zone-b' WHERE id=?").run(evidenceId),/workspace\/zone mismatch/);
+    assert.throws(()=>db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url) VALUES('bad-zone','w-trade','zone-unknown','Bad','Body','https://example.com')").run(),/unknown workspace zone/);
     const audit = db.prepare("SELECT workspace_id,zone_key,COUNT(*) AS n FROM pw_trade_audit_events GROUP BY workspace_id,zone_key").get();
     assert.deepEqual({...audit},{workspace_id:"w-trade",zone_key:"zone-a",n:2});
   } finally { db.close(); }
