@@ -115,15 +115,15 @@ test('RAG executes actual PORTWAY workspace-zone schema and returns only approve
       db.exec(readFileSync(new URL('../migrations/'+migration, import.meta.url), 'utf8'));
     }
     db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace','user-a')").run();
-    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A')").run();
+    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A'),('w1','zone-b','Zone B')").run();
     db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w1','zone-a','user-a','cloudflare_access','owner','active')").run();
-    const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,approval_status,rag_enabled,evidence_status,modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,entities,approval_status,rag_enabled,evidence_status,modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     const source = ['Trade Facilitation Agreement', 'World Trade Organization', 'https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm'];
-    insert.run('P101','w1','zone-a','Hiệp định Thuận lợi hóa Thương mại','Hồ sơ tham chiếu tổng hợp.','Trade Facilitation Agreement','World Trade Organization',source[2],'approved',1,'unknown','2026-11-01');
-    insert.run('draft','w1','zone-a','Mục chưa duyệt','WTO logistics draft',source[0],source[1],source[2],'draft',0,'unknown','2026-11-28');
-    insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','approved',1,'unknown','2026-11-28');
-    insert.run('blank','w1','zone-a','Mục trống','   ',...source,'approved',1,'unknown','2026-11-28');
-    insert.run('generic','w1','zone-a','Port logistics','Thông tin logistics.','Logistics data','Other publisher','https://example.invalid/port','approved',1,'unknown','2026-11-28');
+    insert.run('P101','w1','zone-a','Hiệp định Thuận lợi hóa Thương mại','Hồ sơ tham chiếu tổng hợp.','Trade Facilitation Agreement','World Trade Organization',source[2],'WTO Tổ chức Thương mại Thế giới','approved',1,'unknown','2026-11-01');
+    insert.run('draft','w1','zone-a','Mục chưa duyệt','WTO logistics draft',source[0],source[1],source[2],'WTO','draft',0,'unknown','2026-11-28');
+    insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','WTO','approved',1,'unknown','2026-11-28');
+    insert.run('blank','w1','zone-a','Mục trống','   ',...source,'WTO','approved',1,'unknown','2026-11-28');
+    insert.run('generic','w1','zone-a','Port logistics','Thông tin logistics.','Logistics data','Other publisher','https://example.invalid/port','logistics','approved',1,'unknown','2026-11-28');
     insert.run('foreign','w1','zone-b','Foreign logistics','WTO other zone',...source,'approved',1,'unknown','2026-11-28');
     const d1 = { prepare: sql => ({ bind: (...params) => ({
       all: async () => ({ results: db.prepare(sql).all(...params) }),
