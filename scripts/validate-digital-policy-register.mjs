@@ -11,7 +11,7 @@ const errors = [];
 const required = ["id","authority","instrument_type","title","promulgated_at","legal_status","source_type","source_url","review_status","rag_enabled","article_refs","unknowns"];
 const allowedSourceTypes = new Set(["primary_instrument","consolidated_text","official_explainer"]);
 const allowedReview = new Set(["needs_review","approved","rejected"]);
-const dateOK = value => typeof value === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+const dateOK = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 if (data.schema_version !== "1.0") errors.push("schema_version must be 1.0");
 if (data.approval_status !== "needs_review") errors.push("register approval_status must remain needs_review");
 if (data.review_status !== "needs_review") errors.push("register review_status must remain needs_review");
@@ -34,5 +34,5 @@ for (const record of (Array.isArray(data.records) ? data.records : [])) {
   if (record.source_type === "consolidated_text" && record.legal_status !== "consolidated_text_not_independent_instrument") errors.push(record.id+": consolidated text must not be treated as an independent instrument");
   if (record.article_refs.length && record.article_review_status === "pending_full_text_review" && !record.claim_scope) errors.push(record.id+": article refs pending review require claim_scope");
 }
-if (errors.length) { console.error("VALIDATION FAILED\\n- "+errors.join("\\n- ")); process.exit(1); }
+if (errors.length) { console.error("VALIDATION FAILED\n- "+errors.join("\n- ")); process.exit(1); }
 console.log("PASS: "+data.records.length+" unique policy records; metadata shape valid; all records needs_review; all RAG disabled.");
