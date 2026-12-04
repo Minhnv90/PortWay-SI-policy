@@ -1,0 +1,49 @@
+# Example only — replace every REPLACE_* value with owner-provisioned resources.
+# Do not deploy this template as-is. Testnet and Mainnet use distinct app IDs,
+# origins, D1 databases, KV namespaces and secret values.
+
+name = "portway-si-testnet"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+
+[vars]
+PI_APP_NETWORK = "testnet"
+PI_APP_ID = "REPLACE_WITH_TESTNET_DEVELOPER_PORTAL_APP_ID"
+PI_APP_ORIGIN = "https://REPLACE_WITH_TESTNET_APP_ORIGIN"
+ALLOWED_ORIGINS = "https://REPLACE_WITH_TESTNET_APP_ORIGIN"
+
+[[d1_databases]]
+binding = "KNOWLEDGE_DB"
+database_name = "REPLACE_WITH_TESTNET_D1_NAME"
+database_id = "REPLACE_WITH_TESTNET_D1_ID"
+
+[[kv_namespaces]]
+binding = "MEMORY_KV"
+id = "REPLACE_WITH_TESTNET_KV_ID"
+
+[env.mainnet]
+name = "portway-si-mainnet"
+
+[env.mainnet.vars]
+PI_APP_NETWORK = "mainnet"
+PI_APP_ID = "REPLACE_WITH_MAINNET_DEVELOPER_PORTAL_APP_ID"
+PI_APP_ORIGIN = "https://REPLACE_WITH_MAINNET_APP_ORIGIN"
+ALLOWED_ORIGINS = "https://REPLACE_WITH_MAINNET_APP_ORIGIN"
+
+[[env.mainnet.d1_databases]]
+binding = "KNOWLEDGE_DB"
+database_name = "REPLACE_WITH_MAINNET_D1_NAME"
+database_id = "REPLACE_WITH_MAINNET_D1_ID"
+
+[[env.mainnet.kv_namespaces]]
+binding = "MEMORY_KV"
+id = "REPLACE_WITH_MAINNET_KV_ID"
+
+# Configure distinct secrets independently with:
+# wrangler secret put ACCESS_ISSUER
+# wrangler secret put ACCESS_AUD
+# wrangler secret put KNOWLEDGE_ADMIN_TOKEN
+# wrangler secret put KNOWLEDGE_ADMIN_ID
+# wrangler secret put KNOWLEDGE_REVIEWER_TOKEN
+# wrangler secret put KNOWLEDGE_REVIEWER_ID
+# Repeat each command with --env mainnet and different values for Mainnet.
