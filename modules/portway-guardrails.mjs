@@ -15,8 +15,9 @@ export async function resolveWorkspaceZone(env, principal, workspaceId, zoneKey)
     "SELECT z.workspace_id, z.zone_key, z.display_name, m.role " +
     "FROM pw_workspace_zones z INNER JOIN pw_workspace_zone_members m " +
     "ON m.workspace_id=z.workspace_id AND m.zone_key=z.zone_key " +
+    "INNER JOIN pw_workspace_members wm ON wm.workspace_id=m.workspace_id AND wm.identity_provider=m.identity_provider AND wm.member_subject=m.member_subject " +
     "WHERE z.workspace_id=? AND z.zone_key=? AND z.status='active' " +
-    "AND m.identity_provider=? AND m.member_subject=? AND m.status='active' LIMIT 1"
+    "AND m.identity_provider=? AND m.member_subject=? AND m.status='active' AND wm.status='active' AND wm.role=m.role LIMIT 1"
   ).bind(workspaceId, zone, principal.provider, principal.subject).first();
   if (!row || !VALID_ROLES.has(row.role)) return null;
   return { workspace_id: row.workspace_id, zone_key: row.zone_key, name: row.display_name, role: row.role };
