@@ -492,6 +492,8 @@ async function handleKnowledge(request, env, headers, url) {
     const approval = safeText(record.approval_status || "needs_review", 30);
     if (approval === "approved") return Response.json({ error: "Direct approval is disabled. Save as needs_review and use the controlled review process." }, { status: 403, headers });
     if (!["draft","needs_review"].includes(approval)) return Response.json({ error: "Knowledge ingestion accepts draft or needs_review only." }, { status: 400, headers });
+    const zone = await env.KNOWLEDGE_DB.prepare("SELECT zone_key FROM pw_workspace_zones WHERE workspace_id=? AND zone_key=? AND status='active' LIMIT 1").bind(workspaceId,zoneKey).first();
+    if (!zone) return Response.json({ error: "Knowledge target workspace zone does not exist or is inactive." }, { status: 404, headers });
     const fields = ["id","workspace_id","zone_key",...KNOWLEDGE_FIELDS.filter(field=>field!=="id"),"rag_enabled","created_by","approved_by","approved_at","review_action","reviewed_by","reviewed_at","review_reason"];
     const values = fields.map(field => {
       if (field === "id") return id;
