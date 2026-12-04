@@ -198,3 +198,10 @@ BEGIN SELECT RAISE(ABORT, 'knowledge review audit is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_review_events_no_delete
 BEFORE DELETE ON pw_knowledge_review_events
 BEGIN SELECT RAISE(ABORT, 'knowledge review audit is append-only'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_trade_audit_no_update
+BEFORE UPDATE ON pw_trade_audit_events
+BEGIN SELECT RAISE(ABORT, 'trade audit is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_trade_audit_no_delete
+BEFORE DELETE ON pw_trade_audit_events
+BEGIN SELECT RAISE(ABORT, 'trade audit is append-only'); END;
