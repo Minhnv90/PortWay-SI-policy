@@ -56,9 +56,13 @@ test("SQLite zone membership rejects cross-zone access even within the same work
   } finally { db.close(); }
 });
 
-test("zone keys are strictly normalized and malformed values rejected", () => {
-  assert.equal(normalizeZoneKey("Zone_A-1"),"zone_a-1");
-  for (const value of ["", "../zone","a/b","x".repeat(65),null,1]) assert.equal(normalizeZoneKey(value),null);
+test("zone keys trim outer whitespace, preserve case, and reject invalid or overlong values", () => {
+  assert.equal(normalizeZoneKey("  Zone_A-1  "),"Zone_A-1");
+  assert.equal(normalizeZoneKey("zone-a"),"zone-a");
+  assert.equal(normalizeZoneKey("ZONE-A"),"ZONE-A");
+  for (const value of ["", " ../zone", "a/b", "Zone A", "x".repeat(65), null, 1]) {
+    assert.equal(normalizeZoneKey(value), null);
+  }
 });
 
 test("Pi Testnet and Mainnet configuration is server-selected and origin-bound", () => {
