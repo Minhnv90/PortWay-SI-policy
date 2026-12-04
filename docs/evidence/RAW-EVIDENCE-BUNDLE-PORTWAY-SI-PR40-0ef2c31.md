@@ -4905,3 +4905,1319 @@ test('redirected Pi identity cannot read Memory or add preferences to chat', asy
 2026-12-04T03:24:58.4084895Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
 
 `````
+
+
+# Raw GitHub Actions logs — build and repeat gates
+
+## SI 100-repeat regression
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986433
+- Job ID: `144793442196`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:55.5710454Z Current runner version: '2.338.2'
+2026-12-04T03:24:55.5736135Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:55.5737028Z Hosted Compute Agent
+2026-12-04T03:24:55.5737679Z Version: 20261111.635
+2026-12-04T03:24:55.5738339Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:55.5739110Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:55.5739872Z Worker ID: {fa01f898-8b9c-4db0-8170-3d1a0ddd0152}
+2026-12-04T03:24:55.5740600Z Region: southcentralus
+2026-12-04T03:24:55.5741246Z Cloud: Azure
+2026-12-04T03:24:55.5741848Z ##[endgroup]
+2026-12-04T03:24:55.5743565Z ##[group]Operating System
+2026-12-04T03:24:55.5744292Z Ubuntu
+2026-12-04T03:24:55.5744821Z 26.04.1
+2026-12-04T03:24:55.5745316Z LTS
+2026-12-04T03:24:55.5745896Z ##[endgroup]
+2026-12-04T03:24:55.5746499Z ##[group]Runner Image
+2026-12-04T03:24:55.5747135Z Image: ubuntu-26.04
+2026-12-04T03:24:55.5747726Z Version: 20261129.15.1
+2026-12-04T03:24:55.5749032Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:55.5750641Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T03:24:55.5751658Z ##[endgroup]
+2026-12-04T03:24:55.5752800Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:55.5754891Z Contents: read
+2026-12-04T03:24:55.5755601Z Metadata: read
+2026-12-04T03:24:55.5756204Z ##[endgroup]
+2026-12-04T03:24:55.5758925Z Secret source: Actions
+2026-12-04T03:24:55.5759858Z Cache mode: write
+2026-12-04T03:24:55.5760944Z Prepare workflow directory
+2026-12-04T03:24:55.6107498Z Prepare all required actions
+2026-12-04T03:24:55.6178570Z Getting action download info
+2026-12-04T03:24:55.8838520Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:55.9873357Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-04T03:24:56.1633244Z Complete job name: repeat
+2026-12-04T03:24:56.2520769Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:56.2521714Z with:
+2026-12-04T03:24:56.2522214Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.2526207Z   token: ***
+2026-12-04T03:24:56.2526670Z   ssh-strict: true
+2026-12-04T03:24:56.2527123Z   ssh-user: git
+2026-12-04T03:24:56.2527590Z   persist-credentials: true
+2026-12-04T03:24:56.2528094Z   clean: true
+2026-12-04T03:24:56.2528563Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:56.2529112Z   fetch-depth: 1
+2026-12-04T03:24:56.2529559Z   fetch-tags: false
+2026-12-04T03:24:56.2530022Z   show-progress: true
+2026-12-04T03:24:56.2530487Z   lfs: false
+2026-12-04T03:24:56.2530915Z   submodules: false
+2026-12-04T03:24:56.2531385Z   set-safe-directory: true
+2026-12-04T03:24:56.2531922Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:56.2532703Z ##[endgroup]
+2026-12-04T03:24:56.5830265Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.5833680Z ##[group]Getting Git version info
+2026-12-04T03:24:56.5835420Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:56.5837427Z [command]/usr/bin/git version
+2026-12-04T03:24:56.5838081Z git version 2.56.1
+2026-12-04T03:24:56.5858974Z ##[endgroup]
+2026-12-04T03:24:56.5885163Z Temporarily overriding HOME='/home/runner/work/_temp/53027a1b-a75a-4806-b4ec-ebc9e3b72f99' before making global git config changes
+2026-12-04T03:24:56.5888047Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:56.5914900Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:56.5959134Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:56.5963614Z ##[group]Initializing the repository
+2026-12-04T03:24:56.5968724Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:56.6115350Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:24:56.6117569Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:24:56.6119902Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:24:56.6121293Z hint: call:
+2026-12-04T03:24:56.6122185Z hint:
+2026-12-04T03:24:56.6123211Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:24:56.6124715Z hint:
+2026-12-04T03:24:56.6130889Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:24:56.6133433Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:24:56.6135862Z hint:
+2026-12-04T03:24:56.6137117Z hint: 	git branch -m <name>
+2026-12-04T03:24:56.6138412Z hint:
+2026-12-04T03:24:56.6139919Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:24:56.6142347Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:24:56.6146848Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.6225852Z ##[endgroup]
+2026-12-04T03:24:56.6227810Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:24:56.6230724Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:24:56.6278499Z ##[endgroup]
+2026-12-04T03:24:56.6280415Z ##[group]Setting up auth
+2026-12-04T03:24:56.6290521Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:56.6331586Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:56.7026140Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:56.7068765Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:56.7352375Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:56.7394711Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:56.7679922Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:24:56.7724925Z ##[endgroup]
+2026-12-04T03:24:56.7726278Z ##[group]Fetching the repository
+2026-12-04T03:24:56.7735486Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0d7ec759648dddf313bde00552b3b1dfe5e44f4e:refs/remotes/pull/40/merge
+2026-12-04T03:24:57.2772407Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:57.2775749Z  * [new ref]         0d7ec759648dddf313bde00552b3b1dfe5e44f4e -> pull/40/merge
+2026-12-04T03:24:57.2783131Z ##[endgroup]
+2026-12-04T03:24:57.2786334Z ##[group]Determining the checkout info
+2026-12-04T03:24:57.2789655Z ##[endgroup]
+2026-12-04T03:24:57.2792068Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:24:57.2853639Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:24:57.2891736Z ##[group]Checking out the ref
+2026-12-04T03:24:57.2896231Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/40/merge
+2026-12-04T03:24:57.3125075Z Note: switching to 'refs/remotes/pull/40/merge'.
+2026-12-04T03:24:57.3126415Z 
+2026-12-04T03:24:57.3127619Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:24:57.3130448Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:24:57.3133481Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:24:57.3134603Z 
+2026-12-04T03:24:57.3135457Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:24:57.3137835Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:24:57.3139326Z 
+2026-12-04T03:24:57.3140073Z   git switch -c <new-branch-name>
+2026-12-04T03:24:57.3141091Z 
+2026-12-04T03:24:57.3141906Z Or undo this operation with:
+2026-12-04T03:24:57.3143261Z 
+2026-12-04T03:24:57.3144089Z   git switch -
+2026-12-04T03:24:57.3144858Z 
+2026-12-04T03:24:57.3146210Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:24:57.3147808Z 
+2026-12-04T03:24:57.3149812Z HEAD is now at 0d7ec75 Merge 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec into 53bb376ceda6cc81ffb322f216a695d2a8f977ca
+2026-12-04T03:24:57.3156765Z ##[endgroup]
+2026-12-04T03:24:57.3197774Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:24:57.3224765Z 0d7ec759648dddf313bde00552b3b1dfe5e44f4e
+2026-12-04T03:24:57.3642254Z ##[group]Run actions/setup-node@v4
+2026-12-04T03:24:57.3643611Z with:
+2026-12-04T03:24:57.3644472Z   node-version: 22
+2026-12-04T03:24:57.3645416Z   always-auth: false
+2026-12-04T03:24:57.3646392Z   check-latest: false
+2026-12-04T03:24:57.3656410Z   token: ***
+2026-12-04T03:24:57.3657321Z ##[endgroup]
+2026-12-04T03:24:57.5229174Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-04T03:24:57.5233632Z (node:2419) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:57.5238018Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:57.5241278Z ##[group]Environment details
+2026-12-04T03:24:58.0027996Z node: v22.23.5
+2026-12-04T03:24:58.0028709Z npm: 10.9.9
+2026-12-04T03:24:58.0028997Z yarn: 1.22.22
+2026-12-04T03:24:58.0029663Z ##[endgroup]
+2026-12-04T03:24:58.0185239Z ##[group]Run failures=0
+2026-12-04T03:24:58.0185712Z [36;1mfailures=0[0m
+2026-12-04T03:24:58.0186096Z [36;1mfor i in $(seq 1 100); do[0m
+2026-12-04T03:24:58.0186858Z [36;1m  if node --experimental-default-type=module --test tests/si-security-review.test.mjs > /tmp/si-test.log 2>&1; then[0m
+2026-12-04T03:24:58.0187612Z [36;1m    echo "PASS $i/100"[0m
+2026-12-04T03:24:58.0188018Z [36;1m  else[0m
+2026-12-04T03:24:58.0188351Z [36;1m    echo "FAIL $i/100"[0m
+2026-12-04T03:24:58.0188746Z [36;1m    cat /tmp/si-test.log[0m
+2026-12-04T03:24:58.0189149Z [36;1m    failures=$((failures+1))[0m
+2026-12-04T03:24:58.0189550Z [36;1m  fi[0m
+2026-12-04T03:24:58.0189887Z [36;1mdone[0m
+2026-12-04T03:24:58.0190352Z [36;1mecho "Passed: $((100-failures))/100" >> "$GITHUB_STEP_SUMMARY"[0m
+2026-12-04T03:24:58.0190878Z [36;1mtest "$failures" -eq 0[0m
+2026-12-04T03:24:58.0241028Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-04T03:24:58.0241558Z ##[endgroup]
+2026-12-04T03:24:58.7257102Z PASS 1/100
+2026-12-04T03:24:59.0254847Z PASS 2/100
+2026-12-04T03:24:59.3156881Z PASS 3/100
+2026-12-04T03:24:59.6232140Z PASS 4/100
+2026-12-04T03:24:59.8951623Z PASS 5/100
+2026-12-04T03:25:00.1986351Z PASS 6/100
+2026-12-04T03:25:00.4946012Z PASS 7/100
+2026-12-04T03:25:00.7698540Z PASS 8/100
+2026-12-04T03:25:01.0487441Z PASS 9/100
+2026-12-04T03:25:01.3634936Z PASS 10/100
+2026-12-04T03:25:01.6576285Z PASS 11/100
+2026-12-04T03:25:01.9774430Z PASS 12/100
+2026-12-04T03:25:02.2850799Z PASS 13/100
+2026-12-04T03:25:02.5855993Z PASS 14/100
+2026-12-04T03:25:02.9527741Z PASS 15/100
+2026-12-04T03:25:03.2251246Z PASS 16/100
+2026-12-04T03:25:03.5131470Z PASS 17/100
+2026-12-04T03:25:03.8144916Z PASS 18/100
+2026-12-04T03:25:04.0944393Z PASS 19/100
+2026-12-04T03:25:04.3480225Z PASS 20/100
+2026-12-04T03:25:04.7341232Z PASS 21/100
+2026-12-04T03:25:04.9868926Z PASS 22/100
+2026-12-04T03:25:05.2994663Z PASS 23/100
+2026-12-04T03:25:05.5978740Z PASS 24/100
+2026-12-04T03:25:05.8899965Z PASS 25/100
+2026-12-04T03:25:06.1827051Z PASS 26/100
+2026-12-04T03:25:06.4636741Z PASS 27/100
+2026-12-04T03:25:06.7574114Z PASS 28/100
+2026-12-04T03:25:07.0654551Z PASS 29/100
+2026-12-04T03:25:07.3654782Z PASS 30/100
+2026-12-04T03:25:07.6828161Z PASS 31/100
+2026-12-04T03:25:07.9436208Z PASS 32/100
+2026-12-04T03:25:08.2214474Z PASS 33/100
+2026-12-04T03:25:08.5170987Z PASS 34/100
+2026-12-04T03:25:08.8238339Z PASS 35/100
+2026-12-04T03:25:09.1349435Z PASS 36/100
+2026-12-04T03:25:09.4095402Z PASS 37/100
+2026-12-04T03:25:09.6756231Z PASS 38/100
+2026-12-04T03:25:09.9785925Z PASS 39/100
+2026-12-04T03:25:10.2514521Z PASS 40/100
+2026-12-04T03:25:10.5120227Z PASS 41/100
+2026-12-04T03:25:10.8431752Z PASS 42/100
+2026-12-04T03:25:11.1444055Z PASS 43/100
+2026-12-04T03:25:11.4082323Z PASS 44/100
+2026-12-04T03:25:11.7601849Z PASS 45/100
+2026-12-04T03:25:12.1082368Z PASS 46/100
+2026-12-04T03:25:12.3636270Z PASS 47/100
+2026-12-04T03:25:12.6336317Z PASS 48/100
+2026-12-04T03:25:12.9115360Z PASS 49/100
+2026-12-04T03:25:13.2130010Z PASS 50/100
+2026-12-04T03:25:13.4930664Z PASS 51/100
+2026-12-04T03:25:13.8083805Z PASS 52/100
+2026-12-04T03:25:14.1191454Z PASS 53/100
+2026-12-04T03:25:14.4008285Z PASS 54/100
+2026-12-04T03:25:14.6808394Z PASS 55/100
+2026-12-04T03:25:15.0551168Z PASS 56/100
+2026-12-04T03:25:15.3201098Z PASS 57/100
+2026-12-04T03:25:15.5946946Z PASS 58/100
+2026-12-04T03:25:15.8844619Z PASS 59/100
+2026-12-04T03:25:16.1416407Z PASS 60/100
+2026-12-04T03:25:16.4682437Z PASS 61/100
+2026-12-04T03:25:16.7334357Z PASS 62/100
+2026-12-04T03:25:17.0355717Z PASS 63/100
+2026-12-04T03:25:17.3221023Z PASS 64/100
+2026-12-04T03:25:17.5951701Z PASS 65/100
+2026-12-04T03:25:17.9048070Z PASS 66/100
+2026-12-04T03:25:18.1738838Z PASS 67/100
+2026-12-04T03:25:18.4538134Z PASS 68/100
+2026-12-04T03:25:18.7214786Z PASS 69/100
+2026-12-04T03:25:19.0221491Z PASS 70/100
+2026-12-04T03:25:19.2816308Z PASS 71/100
+2026-12-04T03:25:19.5723187Z PASS 72/100
+2026-12-04T03:25:19.8562863Z PASS 73/100
+2026-12-04T03:25:20.1920652Z PASS 74/100
+2026-12-04T03:25:20.4663162Z PASS 75/100
+2026-12-04T03:25:20.8416182Z PASS 76/100
+2026-12-04T03:25:21.1357802Z PASS 77/100
+2026-12-04T03:25:21.4516463Z PASS 78/100
+2026-12-04T03:25:21.7208349Z PASS 79/100
+2026-12-04T03:25:21.9881950Z PASS 80/100
+2026-12-04T03:25:22.2987378Z PASS 81/100
+2026-12-04T03:25:22.5827035Z PASS 82/100
+2026-12-04T03:25:22.8595625Z PASS 83/100
+2026-12-04T03:25:23.2236294Z PASS 84/100
+2026-12-04T03:25:23.5490602Z PASS 85/100
+2026-12-04T03:25:23.8356763Z PASS 86/100
+2026-12-04T03:25:24.1003717Z PASS 87/100
+2026-12-04T03:25:24.3728139Z PASS 88/100
+2026-12-04T03:25:24.6437630Z PASS 89/100
+2026-12-04T03:25:24.9099775Z PASS 90/100
+2026-12-04T03:25:25.1857611Z PASS 91/100
+2026-12-04T03:25:25.4626012Z PASS 92/100
+2026-12-04T03:25:25.7642211Z PASS 93/100
+2026-12-04T03:25:26.1064594Z PASS 94/100
+2026-12-04T03:25:26.3727613Z PASS 95/100
+2026-12-04T03:25:26.6724599Z PASS 96/100
+2026-12-04T03:25:26.9355472Z PASS 97/100
+2026-12-04T03:25:27.2581888Z PASS 98/100
+2026-12-04T03:25:27.5230319Z PASS 99/100
+2026-12-04T03:25:27.8040810Z PASS 100/100
+2026-12-04T03:25:27.8165986Z Post job cleanup.
+2026-12-04T03:25:27.9430337Z (node:4257) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:25:27.9431595Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:25:27.9630648Z Post job cleanup.
+2026-12-04T03:25:28.0600472Z [command]/usr/bin/git version
+2026-12-04T03:25:28.0650163Z git version 2.56.1
+2026-12-04T03:25:28.0697114Z Temporarily overriding HOME='/home/runner/work/_temp/3a245518-d293-4d9f-bca3-54679a004f95' before making global git config changes
+2026-12-04T03:25:28.0699067Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:25:28.0703749Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:25:28.0755482Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:25:28.0799145Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:25:28.1134469Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:25:28.1162689Z http.https://github.com/.extraheader
+2026-12-04T03:25:28.1175204Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:25:28.1219986Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:25:28.1541893Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:25:28.1609526Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:25:28.2098983Z Cleaning up orphan processes
+2026-12-04T03:25:28.2507712Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
+
+## PortWay frontend build
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986457
+- Job ID: `144793442334`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:54.9533785Z Current runner version: '2.338.2'
+2026-12-04T03:24:54.9561834Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:54.9562764Z Hosted Compute Agent
+2026-12-04T03:24:54.9563758Z Version: 20261111.635
+2026-12-04T03:24:54.9564511Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:54.9565513Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:54.9566380Z Worker ID: {0f795d8b-0857-4e1a-b8e5-4ce046519715}
+2026-12-04T03:24:54.9567215Z Region: eastus
+2026-12-04T03:24:54.9567996Z Cloud: Azure
+2026-12-04T03:24:54.9568649Z ##[endgroup]
+2026-12-04T03:24:54.9570222Z ##[group]Operating System
+2026-12-04T03:24:54.9570999Z Ubuntu
+2026-12-04T03:24:54.9571625Z 26.04.1
+2026-12-04T03:24:54.9572354Z LTS
+2026-12-04T03:24:54.9572971Z ##[endgroup]
+2026-12-04T03:24:54.9573959Z ##[group]Runner Image
+2026-12-04T03:24:54.9574751Z Image: ubuntu-26.04
+2026-12-04T03:24:54.9575456Z Version: 20261129.15.1
+2026-12-04T03:24:54.9577126Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:54.9579209Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T03:24:54.9580446Z ##[endgroup]
+2026-12-04T03:24:54.9581827Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:54.9584352Z Contents: read
+2026-12-04T03:24:54.9585057Z Metadata: read
+2026-12-04T03:24:54.9585829Z ##[endgroup]
+2026-12-04T03:24:54.9587876Z Secret source: Actions
+2026-12-04T03:24:54.9589120Z Cache mode: write
+2026-12-04T03:24:54.9590066Z Prepare workflow directory
+2026-12-04T03:24:54.9960899Z Prepare all required actions
+2026-12-04T03:24:55.0043568Z Getting action download info
+2026-12-04T03:24:55.1675437Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:55.2448567Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-04T03:24:55.4164530Z Complete job name: build
+2026-12-04T03:24:55.4938766Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:55.4939783Z with:
+2026-12-04T03:24:55.4940369Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.4946612Z   token: ***
+2026-12-04T03:24:55.4947184Z   ssh-strict: true
+2026-12-04T03:24:55.4947724Z   ssh-user: git
+2026-12-04T03:24:55.4948273Z   persist-credentials: true
+2026-12-04T03:24:55.4948901Z   clean: true
+2026-12-04T03:24:55.4949460Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:55.4950127Z   fetch-depth: 1
+2026-12-04T03:24:55.4950671Z   fetch-tags: false
+2026-12-04T03:24:55.4951226Z   show-progress: true
+2026-12-04T03:24:55.4951813Z   lfs: false
+2026-12-04T03:24:55.4952340Z   submodules: false
+2026-12-04T03:24:55.4952904Z   set-safe-directory: true
+2026-12-04T03:24:55.4953550Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:55.4954696Z ##[endgroup]
+2026-12-04T03:24:55.6758417Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.6760582Z ##[group]Getting Git version info
+2026-12-04T03:24:55.6761617Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:55.6762745Z [command]/usr/bin/git version
+2026-12-04T03:24:55.6781255Z git version 2.56.1
+2026-12-04T03:24:55.6806267Z ##[endgroup]
+2026-12-04T03:24:55.6812741Z Temporarily overriding HOME='/home/runner/work/_temp/3c9bec6d-dc64-4fe4-884a-e3ebf4b26d9a' before making global git config changes
+2026-12-04T03:24:55.6814929Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:55.6816838Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:55.6866475Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:55.6868872Z ##[group]Initializing the repository
+2026-12-04T03:24:55.6872411Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:55.6939081Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:24:55.6940444Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:24:55.6942102Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:24:55.6943113Z hint: call:
+2026-12-04T03:24:55.6943896Z hint:
+2026-12-04T03:24:55.6944889Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:24:55.6945732Z hint:
+2026-12-04T03:24:55.6946451Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:24:55.6947628Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:24:55.6948577Z hint:
+2026-12-04T03:24:55.6949111Z hint: 	git branch -m <name>
+2026-12-04T03:24:55.6949714Z hint:
+2026-12-04T03:24:55.6950518Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:24:55.6951918Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:24:55.6958248Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.6999642Z ##[endgroup]
+2026-12-04T03:24:55.7000563Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:24:55.7002805Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:24:55.7045056Z ##[endgroup]
+2026-12-04T03:24:55.7046205Z ##[group]Setting up auth
+2026-12-04T03:24:55.7050712Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:55.7074172Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:55.7475399Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:55.7511874Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:55.7771161Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:55.7801233Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:55.8032278Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:24:55.8067867Z ##[endgroup]
+2026-12-04T03:24:55.8074745Z ##[group]Fetching the repository
+2026-12-04T03:24:55.8076036Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0d7ec759648dddf313bde00552b3b1dfe5e44f4e:refs/remotes/pull/40/merge
+2026-12-04T03:24:56.0502846Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.0504009Z  * [new ref]         0d7ec759648dddf313bde00552b3b1dfe5e44f4e -> pull/40/merge
+2026-12-04T03:24:56.0507764Z ##[endgroup]
+2026-12-04T03:24:56.0508718Z ##[group]Determining the checkout info
+2026-12-04T03:24:56.0510066Z ##[endgroup]
+2026-12-04T03:24:56.0515562Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:24:56.0557935Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:24:56.0585245Z ##[group]Checking out the ref
+2026-12-04T03:24:56.0586880Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/40/merge
+2026-12-04T03:24:56.0759344Z Note: switching to 'refs/remotes/pull/40/merge'.
+2026-12-04T03:24:56.0760151Z 
+2026-12-04T03:24:56.0760677Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:24:56.0761656Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:24:56.0762483Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:24:56.0762981Z 
+2026-12-04T03:24:56.0763321Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:24:56.0764367Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:24:56.0765046Z 
+2026-12-04T03:24:56.0765242Z   git switch -c <new-branch-name>
+2026-12-04T03:24:56.0765574Z 
+2026-12-04T03:24:56.0765760Z Or undo this operation with:
+2026-12-04T03:24:56.0766070Z 
+2026-12-04T03:24:56.0766277Z   git switch -
+2026-12-04T03:24:56.0766548Z 
+2026-12-04T03:24:56.0766909Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:24:56.0767424Z 
+2026-12-04T03:24:56.0767972Z HEAD is now at 0d7ec75 Merge 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec into 53bb376ceda6cc81ffb322f216a695d2a8f977ca
+2026-12-04T03:24:56.0810172Z ##[endgroup]
+2026-12-04T03:24:56.0811944Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:24:56.0833002Z 0d7ec759648dddf313bde00552b3b1dfe5e44f4e
+2026-12-04T03:24:56.1093337Z ##[group]Run actions/setup-node@v4
+2026-12-04T03:24:56.1094093Z with:
+2026-12-04T03:24:56.1162532Z   node-version: 22
+2026-12-04T03:24:56.1163234Z   always-auth: false
+2026-12-04T03:24:56.1164092Z   check-latest: false
+2026-12-04T03:24:56.1170458Z   token: ***
+2026-12-04T03:24:56.1171148Z ##[endgroup]
+2026-12-04T03:24:56.2376181Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-04T03:24:56.2380409Z (node:2212) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:56.2382577Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:56.2384447Z ##[group]Environment details
+2026-12-04T03:24:56.5417660Z node: v22.23.5
+2026-12-04T03:24:56.5418607Z npm: 10.9.9
+2026-12-04T03:24:56.5419338Z yarn: 1.22.22
+2026-12-04T03:24:56.5421184Z ##[endgroup]
+2026-12-04T03:24:56.5593442Z ##[group]Run test -f frontend/package.json
+2026-12-04T03:24:56.5595035Z [36;1mtest -f frontend/package.json[0m
+2026-12-04T03:24:56.5596265Z [36;1mtest -f frontend/pnpm-lock.yaml[0m
+2026-12-04T03:24:56.5597491Z [36;1mtest -f frontend/tsconfig.json[0m
+2026-12-04T03:24:56.5637468Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:24:56.5638461Z ##[endgroup]
+2026-12-04T03:24:56.5796515Z ##[group]Run corepack enable
+2026-12-04T03:24:56.5797506Z [36;1mcorepack enable[0m
+2026-12-04T03:24:56.5798501Z [36;1mcorepack prepare pnpm@9.15.9 --activate[0m
+2026-12-04T03:24:56.5799665Z [36;1mpnpm install --frozen-lockfile[0m
+2026-12-04T03:24:56.5800694Z [36;1mpnpm exec tsc --noEmit[0m
+2026-12-04T03:24:56.5801613Z [36;1mpnpm build[0m
+2026-12-04T03:24:56.5829978Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:24:56.5830828Z env:
+2026-12-04T03:24:56.5831548Z   NEXT_TELEMETRY_DISABLED: 1
+2026-12-04T03:24:56.5832420Z ##[endgroup]
+2026-12-04T03:24:56.7346402Z Preparing pnpm@9.15.9 for immediate activation...
+2026-12-04T03:24:57.6716180Z Lockfile is up to date, resolution step is skipped
+2026-12-04T03:24:57.6899522Z Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-04T03:24:57.7279168Z Packages: +198
+2026-12-04T03:24:57.7345135Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-04T03:24:58.6968592Z Progress: resolved 198, reused 0, downloaded 118, added 109
+2026-12-04T03:24:59.6955856Z Progress: resolved 198, reused 0, downloaded 135, added 121
+2026-12-04T03:25:00.4433929Z Progress: resolved 198, reused 0, downloaded 198, added 198, done
+2026-12-04T03:25:00.5021744Z .../sharp@0.34.5/node_modules/sharp install$ node install/check.js || npm run build
+2026-12-04T03:25:00.8187954Z .../sharp@0.34.5/node_modules/sharp install: Done
+2026-12-04T03:25:00.9426219Z 
+2026-12-04T03:25:00.9426916Z dependencies:
+2026-12-04T03:25:00.9427628Z + @hookform/resolvers 3.10.0
+2026-12-04T03:25:00.9427943Z + @radix-ui/react-accordion 1.2.2
+2026-12-04T03:25:00.9428258Z + @radix-ui/react-alert-dialog 1.1.4
+2026-12-04T03:25:00.9428547Z + @radix-ui/react-aspect-ratio 1.1.1
+2026-12-04T03:25:00.9428858Z + @radix-ui/react-avatar 1.1.2
+2026-12-04T03:25:00.9429120Z + @radix-ui/react-checkbox 1.1.3
+2026-12-04T03:25:00.9429382Z + @radix-ui/react-collapsible 1.1.2
+2026-12-04T03:25:00.9429657Z + @radix-ui/react-context-menu 2.2.4
+2026-12-04T03:25:00.9429937Z + @radix-ui/react-dialog 1.1.4
+2026-12-04T03:25:00.9430721Z + @radix-ui/react-dropdown-menu 2.1.4
+2026-12-04T03:25:00.9431189Z + @radix-ui/react-hover-card 1.1.4
+2026-12-04T03:25:00.9431506Z + @radix-ui/react-label 2.1.1
+2026-12-04T03:25:00.9431868Z + @radix-ui/react-menubar 1.1.4
+2026-12-04T03:25:00.9432240Z + @radix-ui/react-navigation-menu 1.2.3
+2026-12-04T03:25:00.9432511Z + @radix-ui/react-popover 1.1.4
+2026-12-04T03:25:00.9432786Z + @radix-ui/react-progress 1.1.1
+2026-12-04T03:25:00.9433042Z + @radix-ui/react-radio-group 1.2.2
+2026-12-04T03:25:00.9433300Z + @radix-ui/react-scroll-area 1.2.2
+2026-12-04T03:25:00.9433783Z + @radix-ui/react-select 2.1.4
+2026-12-04T03:25:00.9434104Z + @radix-ui/react-separator 1.1.1
+2026-12-04T03:25:00.9434381Z + @radix-ui/react-slider 1.2.2
+2026-12-04T03:25:00.9434606Z + @radix-ui/react-slot 1.1.1
+2026-12-04T03:25:00.9434841Z + @radix-ui/react-switch 1.1.2
+2026-12-04T03:25:00.9435167Z + @radix-ui/react-tabs 1.1.2
+2026-12-04T03:25:00.9435494Z + @radix-ui/react-toast 1.2.4
+2026-12-04T03:25:00.9435876Z + @radix-ui/react-toggle 1.1.1
+2026-12-04T03:25:00.9436251Z + @radix-ui/react-toggle-group 1.1.1
+2026-12-04T03:25:00.9436625Z + @radix-ui/react-tooltip 1.1.6
+2026-12-04T03:25:00.9436909Z + ai 7.0.177
+2026-12-04T03:25:00.9437205Z + autoprefixer 10.7.0
+2026-12-04T03:25:00.9437550Z + class-variance-authority 0.7.1
+2026-12-04T03:25:00.9437888Z + clsx 2.1.1
+2026-12-04T03:25:00.9438147Z + cmdk 1.0.4
+2026-12-04T03:25:00.9438402Z + date-fns 4.1.0
+2026-12-04T03:25:00.9438739Z + embla-carousel-react 8.5.1
+2026-12-04T03:25:00.9439088Z + geist 1.9.2
+2026-12-04T03:25:00.9439382Z + input-otp 1.4.1
+2026-12-04T03:25:00.9439653Z + lucide-react 0.454.0
+2026-12-04T03:25:00.9439958Z + next 15.5.12
+2026-12-04T03:25:00.9440232Z + next-themes 0.4.6
+2026-12-04T03:25:00.9440498Z + react 19.3.1
+2026-12-04T03:25:00.9440808Z + react-day-picker 9.8.0
+2026-12-04T03:25:00.9441181Z + react-dom 19.3.1
+2026-12-04T03:25:00.9441502Z + react-hook-form 7.92.0
+2026-12-04T03:25:00.9441849Z + react-resizable-panels 2.1.9
+2026-12-04T03:25:00.9442507Z + recharts 2.15.4
+2026-12-04T03:25:00.9442798Z + sonner 1.7.4
+2026-12-04T03:25:00.9443112Z + tailwind-merge 2.6.2
+2026-12-04T03:25:00.9443452Z + tailwindcss-animate 1.0.7
+2026-12-04T03:25:00.9443887Z + vaul 0.9.9
+2026-12-04T03:25:00.9444156Z + zod 3.25.76
+2026-12-04T03:25:00.9444319Z 
+2026-12-04T03:25:00.9444459Z devDependencies:
+2026-12-04T03:25:00.9444802Z + @tailwindcss/postcss 4.3.5
+2026-12-04T03:25:00.9445137Z + @types/node 22.20.5
+2026-12-04T03:25:00.9445430Z + @types/react 19.3.0
+2026-12-04T03:25:00.9445744Z + @types/react-dom 19.3.0
+2026-12-04T03:25:00.9446077Z + postcss 8.5.33
+2026-12-04T03:25:00.9446377Z + tailwindcss 4.3.5
+2026-12-04T03:25:00.9446678Z + tw-animate-css 1.3.3
+2026-12-04T03:25:00.9447029Z + typescript 5.9.3
+2026-12-04T03:25:00.9447198Z 
+2026-12-04T03:25:00.9779067Z Done in 3.6s using pnpm v9.15.9
+2026-12-04T03:25:06.5145993Z 
+2026-12-04T03:25:06.5146759Z > pi-network-app@0.1.0 build /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/frontend
+2026-12-04T03:25:06.5147222Z > next build
+2026-12-04T03:25:06.5147345Z 
+2026-12-04T03:25:06.9453338Z ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+2026-12-04T03:25:07.0213866Z    ▲ Next.js 15.5.12
+2026-12-04T03:25:07.0214154Z 
+2026-12-04T03:25:07.0418321Z    Creating an optimized production build ...
+2026-12-04T03:25:16.3373103Z  ✓ Compiled successfully in 7.4s
+2026-12-04T03:25:16.3391501Z    Skipping validation of types
+2026-12-04T03:25:16.3391838Z    Skipping linting
+2026-12-04T03:25:16.5364803Z    Collecting page data ...
+2026-12-04T03:25:17.9482524Z    Generating static pages (0/5) ...
+2026-12-04T03:25:18.5234492Z    Generating static pages (1/5) 
+2026-12-04T03:25:18.5234945Z    Generating static pages (2/5) 
+2026-12-04T03:25:18.5235333Z    Generating static pages (3/5) 
+2026-12-04T03:25:18.5236045Z  ✓ Generating static pages (5/5)
+2026-12-04T03:25:18.8964594Z    Finalizing page optimization ...
+2026-12-04T03:25:18.8965103Z    Collecting build traces ...
+2026-12-04T03:25:23.7651683Z 
+2026-12-04T03:25:23.7672375Z Route (app)                                 Size  First Load JS
+2026-12-04T03:25:23.7673276Z ┌ ○ /                                     107 kB         209 kB
+2026-12-04T03:25:23.7674004Z ├ ○ /_not-found                            993 B         103 kB
+2026-12-04T03:25:23.7674607Z ├ ƒ /api/chat                              131 B         102 kB
+2026-12-04T03:25:23.7675193Z ├ ƒ /api/trade/[...path]                   131 B         102 kB
+2026-12-04T03:25:23.7675787Z └ ƒ /api/workspaces                        131 B         102 kB
+2026-12-04T03:25:23.7676277Z + First Load JS shared by all             102 kB
+2026-12-04T03:25:23.7676781Z   ├ chunks/270-d3b9acad57cc23e7.js       45.7 kB
+2026-12-04T03:25:23.7677248Z   ├ chunks/383c0534-e5415d3cd0cbb704.js  54.2 kB
+2026-12-04T03:25:23.7677549Z   └ other shared chunks (total)          1.91 kB
+2026-12-04T03:25:23.7677705Z 
+2026-12-04T03:25:23.7677711Z 
+2026-12-04T03:25:23.7678008Z ○  (Static)   prerendered as static content
+2026-12-04T03:25:23.7678513Z ƒ  (Dynamic)  server-rendered on demand
+2026-12-04T03:25:23.7678797Z 
+2026-12-04T03:25:23.8189946Z Post job cleanup.
+2026-12-04T03:25:23.9208233Z (node:2479) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:25:23.9208955Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:25:23.9375874Z Post job cleanup.
+2026-12-04T03:25:24.0104228Z [command]/usr/bin/git version
+2026-12-04T03:25:24.0144318Z git version 2.56.1
+2026-12-04T03:25:24.0177191Z Temporarily overriding HOME='/home/runner/work/_temp/0006a4d1-8167-4745-b1bc-d6ba2d13a362' before making global git config changes
+2026-12-04T03:25:24.0177857Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:25:24.0178473Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:25:24.0208486Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:25:24.0238575Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:25:24.0506927Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:25:24.0529661Z http.https://github.com/.extraheader
+2026-12-04T03:25:24.0539509Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:25:24.0574237Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:25:24.0857665Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:25:24.0895437Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:25:24.1289775Z Cleaning up orphan processes
+2026-12-04T03:25:24.1669897Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
+
+## PortWay OpenNext staging package/build
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986401
+- Job ID: `144793441598`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:54.7103166Z Current runner version: '2.338.2'
+2026-12-04T03:24:54.7134102Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:54.7135260Z Hosted Compute Agent
+2026-12-04T03:24:54.7136033Z Version: 20261111.635
+2026-12-04T03:24:54.7136898Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:54.7137800Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:54.7138702Z Worker ID: {7b7da56a-d060-4dd4-a041-8d3faf22c5cf}
+2026-12-04T03:24:54.7139610Z Region: eastus2
+2026-12-04T03:24:54.7140304Z Cloud: Azure
+2026-12-04T03:24:54.7141057Z ##[endgroup]
+2026-12-04T03:24:54.7143590Z ##[group]Operating System
+2026-12-04T03:24:54.7144389Z Ubuntu
+2026-12-04T03:24:54.7145079Z 26.04.1
+2026-12-04T03:24:54.7145849Z LTS
+2026-12-04T03:24:54.7146470Z ##[endgroup]
+2026-12-04T03:24:54.7147222Z ##[group]Runner Image
+2026-12-04T03:24:54.7147982Z Image: ubuntu-26.04
+2026-12-04T03:24:54.7148771Z Version: 20261129.15.1
+2026-12-04T03:24:54.7150390Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:54.7152459Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T03:24:54.7153827Z ##[endgroup]
+2026-12-04T03:24:54.7155302Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:54.7157674Z Contents: read
+2026-12-04T03:24:54.7158372Z Metadata: read
+2026-12-04T03:24:54.7159147Z ##[endgroup]
+2026-12-04T03:24:54.7161634Z Secret source: Actions
+2026-12-04T03:24:54.7162851Z Cache mode: write
+2026-12-04T03:24:54.7163911Z Prepare workflow directory
+2026-12-04T03:24:54.7543570Z Prepare all required actions
+2026-12-04T03:24:54.7609927Z Getting action download info
+2026-12-04T03:24:54.9438348Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:55.0399811Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-04T03:24:55.2142291Z Complete job name: package
+2026-12-04T03:24:55.2850542Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:55.2851874Z with:
+2026-12-04T03:24:55.2852490Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.2857826Z   token: ***
+2026-12-04T03:24:55.2858384Z   ssh-strict: true
+2026-12-04T03:24:55.2858919Z   ssh-user: git
+2026-12-04T03:24:55.2859467Z   persist-credentials: true
+2026-12-04T03:24:55.2860072Z   clean: true
+2026-12-04T03:24:55.2860606Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:55.2861257Z   fetch-depth: 1
+2026-12-04T03:24:55.2861803Z   fetch-tags: false
+2026-12-04T03:24:55.2862358Z   show-progress: true
+2026-12-04T03:24:55.2862891Z   lfs: false
+2026-12-04T03:24:55.2863571Z   submodules: false
+2026-12-04T03:24:55.2864144Z   set-safe-directory: true
+2026-12-04T03:24:55.2864785Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:55.2865705Z ##[endgroup]
+2026-12-04T03:24:55.4912920Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.4915866Z ##[group]Getting Git version info
+2026-12-04T03:24:55.4917266Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:55.4919125Z [command]/usr/bin/git version
+2026-12-04T03:24:55.4919934Z git version 2.56.1
+2026-12-04T03:24:55.4922624Z ##[endgroup]
+2026-12-04T03:24:55.4937810Z Temporarily overriding HOME='/home/runner/work/_temp/bdad204b-a696-4181-b4e4-e27bfee8dee3' before making global git config changes
+2026-12-04T03:24:55.4942638Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:55.4944640Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:55.4998238Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:55.5001187Z ##[group]Initializing the repository
+2026-12-04T03:24:55.5005275Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:55.5083527Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:24:55.5085457Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:24:55.5087327Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:24:55.5088558Z hint: call:
+2026-12-04T03:24:55.5089297Z hint:
+2026-12-04T03:24:55.5090164Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:24:55.5091184Z hint:
+2026-12-04T03:24:55.5092140Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:24:55.5093762Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:24:55.5094986Z hint:
+2026-12-04T03:24:55.5095706Z hint: 	git branch -m <name>
+2026-12-04T03:24:55.5096511Z hint:
+2026-12-04T03:24:55.5097697Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:24:55.5099645Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:24:55.5102945Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.5150721Z ##[endgroup]
+2026-12-04T03:24:55.5152118Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:24:55.5153483Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:24:55.5182835Z ##[endgroup]
+2026-12-04T03:24:55.5184173Z ##[group]Setting up auth
+2026-12-04T03:24:55.5188998Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:55.5226388Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:55.5606790Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:55.5641603Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:55.5881324Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:55.5912172Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:55.6151075Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:24:55.6187432Z ##[endgroup]
+2026-12-04T03:24:55.6188142Z ##[group]Fetching the repository
+2026-12-04T03:24:55.6195119Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0d7ec759648dddf313bde00552b3b1dfe5e44f4e:refs/remotes/pull/40/merge
+2026-12-04T03:24:55.8622844Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.8624002Z  * [new ref]         0d7ec759648dddf313bde00552b3b1dfe5e44f4e -> pull/40/merge
+2026-12-04T03:24:55.8626544Z ##[endgroup]
+2026-12-04T03:24:55.8627306Z ##[group]Determining the checkout info
+2026-12-04T03:24:55.8628471Z ##[endgroup]
+2026-12-04T03:24:55.8633855Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:24:55.8678721Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:24:55.8706264Z ##[group]Checking out the ref
+2026-12-04T03:24:55.8708845Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/40/merge
+2026-12-04T03:24:55.8881196Z Note: switching to 'refs/remotes/pull/40/merge'.
+2026-12-04T03:24:55.8881842Z 
+2026-12-04T03:24:55.8882372Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:24:55.8883816Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:24:55.8885079Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:24:55.8885815Z 
+2026-12-04T03:24:55.8886310Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:24:55.8887610Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:24:55.8888296Z 
+2026-12-04T03:24:55.8888496Z   git switch -c <new-branch-name>
+2026-12-04T03:24:55.8888798Z 
+2026-12-04T03:24:55.8888990Z Or undo this operation with:
+2026-12-04T03:24:55.8889260Z 
+2026-12-04T03:24:55.8889487Z   git switch -
+2026-12-04T03:24:55.8889829Z 
+2026-12-04T03:24:55.8890347Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:24:55.8890840Z 
+2026-12-04T03:24:55.8891380Z HEAD is now at 0d7ec75 Merge 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec into 53bb376ceda6cc81ffb322f216a695d2a8f977ca
+2026-12-04T03:24:55.8893489Z ##[endgroup]
+2026-12-04T03:24:55.8928774Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:24:55.8950756Z 0d7ec759648dddf313bde00552b3b1dfe5e44f4e
+2026-12-04T03:24:55.9210525Z ##[group]Run actions/setup-node@v4
+2026-12-04T03:24:55.9211023Z with:
+2026-12-04T03:24:55.9211390Z   node-version: 22
+2026-12-04T03:24:55.9211783Z   always-auth: false
+2026-12-04T03:24:55.9212180Z   check-latest: false
+2026-12-04T03:24:55.9215466Z   token: ***
+2026-12-04T03:24:55.9215896Z ##[endgroup]
+2026-12-04T03:24:56.0442320Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-04T03:24:56.0445470Z (node:2179) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:56.0446540Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:56.0447868Z ##[group]Environment details
+2026-12-04T03:24:56.3741953Z node: v22.23.5
+2026-12-04T03:24:56.3742773Z npm: 10.9.9
+2026-12-04T03:24:56.3743598Z yarn: 1.22.22
+2026-12-04T03:24:56.3745303Z ##[endgroup]
+2026-12-04T03:24:56.3913650Z ##[group]Run bash scripts/build-frontend-staging.sh
+2026-12-04T03:24:56.3915163Z [36;1mbash scripts/build-frontend-staging.sh[0m
+2026-12-04T03:24:56.3955151Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:24:56.3956149Z env:
+2026-12-04T03:24:56.3956959Z   NEXT_TELEMETRY_DISABLED: 1
+2026-12-04T03:24:56.3957921Z ##[endgroup]
+2026-12-04T03:24:56.5136009Z Preparing pnpm@9.15.9 for immediate activation...
+2026-12-04T03:24:57.4851721Z Lockfile is up to date, resolution step is skipped
+2026-12-04T03:24:57.5040878Z Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-04T03:24:57.5454920Z Packages: +198
+2026-12-04T03:24:57.5474303Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-04T03:24:58.5045235Z Progress: resolved 198, reused 0, downloaded 116, added 107
+2026-12-04T03:24:59.5048319Z Progress: resolved 198, reused 0, downloaded 120, added 114
+2026-12-04T03:25:00.5095991Z Progress: resolved 198, reused 0, downloaded 183, added 175
+2026-12-04T03:25:01.3416298Z Progress: resolved 198, reused 0, downloaded 198, added 198, done
+2026-12-04T03:25:01.4224833Z .../sharp@0.34.5/node_modules/sharp install$ node install/check.js || npm run build
+2026-12-04T03:25:01.5095962Z .../sharp@0.34.5/node_modules/sharp install: Done
+2026-12-04T03:25:01.5773649Z 
+2026-12-04T03:25:01.5774307Z dependencies:
+2026-12-04T03:25:01.5776403Z + @hookform/resolvers 3.10.0
+2026-12-04T03:25:01.5783659Z + @radix-ui/react-accordion 1.2.2
+2026-12-04T03:25:01.5785536Z + @radix-ui/react-alert-dialog 1.1.4
+2026-12-04T03:25:01.5787434Z + @radix-ui/react-aspect-ratio 1.1.1
+2026-12-04T03:25:01.5788583Z + @radix-ui/react-avatar 1.1.2
+2026-12-04T03:25:01.5789932Z + @radix-ui/react-checkbox 1.1.3
+2026-12-04T03:25:01.5790750Z + @radix-ui/react-collapsible 1.1.2
+2026-12-04T03:25:01.5791708Z + @radix-ui/react-context-menu 2.2.4
+2026-12-04T03:25:01.5792949Z + @radix-ui/react-dialog 1.1.4
+2026-12-04T03:25:01.5793764Z + @radix-ui/react-dropdown-menu 2.1.4
+2026-12-04T03:25:01.5794367Z + @radix-ui/react-hover-card 1.1.4
+2026-12-04T03:25:01.5794739Z + @radix-ui/react-label 2.1.1
+2026-12-04T03:25:01.5795121Z + @radix-ui/react-menubar 1.1.4
+2026-12-04T03:25:01.5795504Z + @radix-ui/react-navigation-menu 1.2.3
+2026-12-04T03:25:01.5795999Z + @radix-ui/react-popover 1.1.4
+2026-12-04T03:25:01.5796424Z + @radix-ui/react-progress 1.1.1
+2026-12-04T03:25:01.5796827Z + @radix-ui/react-radio-group 1.2.2
+2026-12-04T03:25:01.5797755Z + @radix-ui/react-scroll-area 1.2.2
+2026-12-04T03:25:01.5798229Z + @radix-ui/react-select 2.1.4
+2026-12-04T03:25:01.5798669Z + @radix-ui/react-separator 1.1.1
+2026-12-04T03:25:01.5799053Z + @radix-ui/react-slider 1.2.2
+2026-12-04T03:25:01.5799413Z + @radix-ui/react-slot 1.1.1
+2026-12-04T03:25:01.5799770Z + @radix-ui/react-switch 1.1.2
+2026-12-04T03:25:01.5800111Z + @radix-ui/react-tabs 1.1.2
+2026-12-04T03:25:01.5800435Z + @radix-ui/react-toast 1.2.4
+2026-12-04T03:25:01.5800800Z + @radix-ui/react-toggle 1.1.1
+2026-12-04T03:25:01.5801184Z + @radix-ui/react-toggle-group 1.1.1
+2026-12-04T03:25:01.5801589Z + @radix-ui/react-tooltip 1.1.6
+2026-12-04T03:25:01.5801947Z + ai 7.0.177
+2026-12-04T03:25:01.5802227Z + autoprefixer 10.7.0
+2026-12-04T03:25:01.5802583Z + class-variance-authority 0.7.1
+2026-12-04T03:25:01.5802914Z + clsx 2.1.1
+2026-12-04T03:25:01.5803165Z + cmdk 1.0.4
+2026-12-04T03:25:01.5803588Z + date-fns 4.1.0
+2026-12-04T03:25:01.5803910Z + embla-carousel-react 8.5.1
+2026-12-04T03:25:01.5804231Z + geist 1.9.2
+2026-12-04T03:25:01.5804521Z + input-otp 1.4.1
+2026-12-04T03:25:01.5804820Z + lucide-react 0.454.0
+2026-12-04T03:25:01.5805107Z + next 15.5.12
+2026-12-04T03:25:01.5805385Z + next-themes 0.4.6
+2026-12-04T03:25:01.5805665Z + react 19.3.1
+2026-12-04T03:25:01.5805962Z + react-day-picker 9.8.0
+2026-12-04T03:25:01.5806284Z + react-dom 19.3.1
+2026-12-04T03:25:01.5806585Z + react-hook-form 7.92.0
+2026-12-04T03:25:01.5806961Z + react-resizable-panels 2.1.9
+2026-12-04T03:25:01.5807309Z + recharts 2.15.4
+2026-12-04T03:25:01.5807577Z + sonner 1.7.4
+2026-12-04T03:25:01.5808122Z + tailwind-merge 2.6.2
+2026-12-04T03:25:01.5808468Z + tailwindcss-animate 1.0.7
+2026-12-04T03:25:01.5808781Z + vaul 0.9.9
+2026-12-04T03:25:01.5809030Z + zod 3.25.76
+2026-12-04T03:25:01.5809186Z 
+2026-12-04T03:25:01.5809307Z devDependencies:
+2026-12-04T03:25:01.5809622Z + @tailwindcss/postcss 4.3.5
+2026-12-04T03:25:01.5809968Z + @types/node 22.20.5
+2026-12-04T03:25:01.5810343Z + @types/react 19.3.0
+2026-12-04T03:25:01.5810655Z + @types/react-dom 19.3.0
+2026-12-04T03:25:01.5810975Z + postcss 8.5.33
+2026-12-04T03:25:01.5811258Z + tailwindcss 4.3.5
+2026-12-04T03:25:01.5811563Z + tw-animate-css 1.3.3
+2026-12-04T03:25:01.5811883Z + typescript 5.9.3
+2026-12-04T03:25:01.5812061Z 
+2026-12-04T03:25:01.6112483Z Done in 4.4s using pnpm v9.15.9
+2026-12-04T03:25:07.0195516Z Progress: resolved 0, reused 1, downloaded 0, added 0
+2026-12-04T03:25:07.1967787Z  WARN  deprecated recharts@2.15.4: 1.x and 2.x branches are no longer active. Bump to Recharts v3 to receive latest features and bugfixes. See https://github.com/recharts/recharts/wiki/3.0-migration-guide
+2026-12-04T03:25:08.0271274Z Progress: resolved 215, reused 189, downloaded 13, added 0
+2026-12-04T03:25:09.0332128Z Progress: resolved 257, reused 193, downloaded 25, added 0
+2026-12-04T03:25:10.0316366Z Progress: resolved 422, reused 198, downloaded 53, added 0
+2026-12-04T03:25:11.0338586Z Progress: resolved 510, reused 198, downloaded 179, added 0
+2026-12-04T03:25:11.7250513Z  WARN  1 deprecated subdependencies found: node-domexception@1.0.0
+2026-12-04T03:25:11.7390680Z Packages: +301
+2026-12-04T03:25:11.7391041Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-04T03:25:12.0338818Z Progress: resolved 603, reused 198, downloaded 303, added 184
+2026-12-04T03:25:12.2904985Z Progress: resolved 603, reused 198, downloaded 303, added 301, done
+2026-12-04T03:25:12.3529343Z .../node_modules/workerd postinstall$ node install.js
+2026-12-04T03:25:12.3532772Z .../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+2026-12-04T03:25:13.1895293Z .../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+2026-12-04T03:25:13.1934339Z .../node_modules/workerd postinstall: Done
+2026-12-04T03:25:17.9851001Z 
+2026-12-04T03:25:17.9851500Z devDependencies:
+2026-12-04T03:25:17.9852160Z + @opennextjs/cloudflare 1.20.19
+2026-12-04T03:25:17.9852481Z + wrangler 4.168.0 (4.171.0 is available)
+2026-12-04T03:25:17.9852644Z 
+2026-12-04T03:25:17.9861423Z  WARN  Issues with peer dependencies found
+2026-12-04T03:25:17.9862066Z .
+2026-12-04T03:25:17.9862331Z ├─┬ @opennextjs/cloudflare 1.20.19
+2026-12-04T03:25:17.9862728Z │ ├── ✕ unmet peer next@">=15.5.29 <16 || >=16.4.5": found 15.5.12
+2026-12-04T03:25:17.9863074Z │ └─┬ @opennextjs/aws 4.2.1
+2026-12-04T03:25:17.9863680Z │   └── ✕ unmet peer next@">=15.5.29 <16 || >=16.4.5": found 15.5.12
+2026-12-04T03:25:17.9863974Z └─┬ vaul 0.9.9
+2026-12-04T03:25:17.9864321Z   ├── ✕ unmet peer react@"^16.8 || ^17.0 || ^18.0": found 19.3.1
+2026-12-04T03:25:17.9864883Z   └── ✕ unmet peer react-dom@"^16.8 || ^17.0 || ^18.0": found 19.3.1
+2026-12-04T03:25:17.9865155Z 
+2026-12-04T03:25:18.0106629Z Done in 11.3s using pnpm v9.15.9
+2026-12-04T03:25:18.9670988Z 
+2026-12-04T03:25:18.9671942Z ┌─────────────────────────────┐
+2026-12-04T03:25:18.9672723Z │ OpenNext — Cloudflare build │
+2026-12-04T03:25:18.9673203Z └─────────────────────────────┘
+2026-12-04T03:25:18.9673608Z 
+2026-12-04T03:25:19.8188043Z App directory: /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/frontend-opennext
+2026-12-04T03:25:19.8188842Z Next.js version : 15.5.12
+2026-12-04T03:25:19.8197656Z @opennextjs/cloudflare version: 1.20.19
+2026-12-04T03:25:19.8198197Z @opennextjs/aws version: 4.2.1
+2026-12-04T03:25:19.8198711Z workerd compatibility_date: 2026-11-21
+2026-12-04T03:25:19.8206632Z 
+2026-12-04T03:25:19.8207215Z ┌─────────────────────────────────┐
+2026-12-04T03:25:19.8207708Z │ OpenNext — Building Next.js app │
+2026-12-04T03:25:19.8208174Z └─────────────────────────────────┘
+2026-12-04T03:25:19.8208407Z 
+2026-12-04T03:25:20.0806316Z 
+2026-12-04T03:25:20.0809412Z > pi-network-app@0.1.0 build /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/frontend-opennext
+2026-12-04T03:25:20.0810031Z > next build
+2026-12-04T03:25:20.0810182Z 
+2026-12-04T03:25:20.5045698Z ⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+2026-12-04T03:25:20.5820841Z    ▲ Next.js 15.5.12
+2026-12-04T03:25:20.5821114Z 
+2026-12-04T03:25:20.6005397Z    Creating an optimized production build ...
+2026-12-04T03:25:29.9656842Z  ✓ Compiled successfully in 7.5s
+2026-12-04T03:25:29.9674597Z    Skipping validation of types
+2026-12-04T03:25:29.9674956Z    Skipping linting
+2026-12-04T03:25:30.1660488Z    Collecting page data ...
+2026-12-04T03:25:31.6264533Z    Generating static pages (0/5) ...
+2026-12-04T03:25:32.0544507Z    Generating static pages (1/5) 
+2026-12-04T03:25:32.0952119Z    Generating static pages (2/5) 
+2026-12-04T03:25:32.0960787Z    Generating static pages (3/5) 
+2026-12-04T03:25:32.0961698Z  ✓ Generating static pages (5/5)
+2026-12-04T03:25:32.7123791Z    Finalizing page optimization ...
+2026-12-04T03:25:32.7124262Z    Collecting build traces ...
+2026-12-04T03:25:47.8795375Z 
+2026-12-04T03:25:47.8816944Z Route (app)                                 Size  First Load JS
+2026-12-04T03:25:47.8817823Z ┌ ○ /                                     107 kB         209 kB
+2026-12-04T03:25:47.8818312Z ├ ○ /_not-found                            993 B         103 kB
+2026-12-04T03:25:47.8818743Z ├ ƒ /api/chat                              131 B         102 kB
+2026-12-04T03:25:47.8819123Z ├ ƒ /api/trade/[...path]                   131 B         102 kB
+2026-12-04T03:25:47.8819508Z └ ƒ /api/workspaces                        131 B         102 kB
+2026-12-04T03:25:47.8819822Z + First Load JS shared by all             102 kB
+2026-12-04T03:25:47.8820155Z   ├ chunks/270-d3b9acad57cc23e7.js       45.7 kB
+2026-12-04T03:25:47.8820463Z   ├ chunks/383c0534-e5415d3cd0cbb704.js  54.2 kB
+2026-12-04T03:25:47.8820768Z   └ other shared chunks (total)          1.91 kB
+2026-12-04T03:25:47.8820950Z 
+2026-12-04T03:25:47.8820955Z 
+2026-12-04T03:25:47.8821231Z ○  (Static)   prerendered as static content
+2026-12-04T03:25:47.8821543Z ƒ  (Dynamic)  server-rendered on demand
+2026-12-04T03:25:47.8821691Z 
+2026-12-04T03:25:47.9450348Z 
+2026-12-04T03:25:47.9451048Z ┌──────────────────────────────┐
+2026-12-04T03:25:47.9451433Z │ OpenNext — Generating bundle │
+2026-12-04T03:25:47.9451720Z └──────────────────────────────┘
+2026-12-04T03:25:47.9452244Z 
+2026-12-04T03:25:47.9772350Z Bundling middleware function...
+2026-12-04T03:25:48.0380435Z Bundling static assets...
+2026-12-04T03:25:48.0407106Z Bundling cache assets...
+2026-12-04T03:25:48.0437599Z Building server function: default...
+2026-12-04T03:25:51.9574165Z Applying code patches: 3.593s
+2026-12-04T03:25:52.1328820Z # copyPackageTemplateFiles
+2026-12-04T03:25:52.1341104Z [35m⚙️ Bundling the OpenNext server...
+2026-12-04T03:25:52.1341367Z [0m
+2026-12-04T03:25:53.4516563Z [35mWorker saved in `.open-next/worker.js` 🚀
+2026-12-04T03:25:53.4517046Z [0m
+2026-12-04T03:25:53.4517340Z OpenNext build complete.
+2026-12-04T03:25:54.6994112Z 
+2026-12-04T03:25:54.6995130Z  ⛅️ wrangler 4.168.0
+2026-12-04T03:25:54.7012874Z ────────────────────
+2026-12-04T03:25:55.2918775Z ✨ Read 46 files from the assets directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/frontend-opennext/.open-next/assets
+2026-12-04T03:25:55.4450056Z Total Upload: 5282.81 KiB / gzip: 1103.84 KiB
+2026-12-04T03:25:55.4796527Z Your Worker has access to the following bindings:
+2026-12-04T03:25:55.4797458Z Binding                                                                  Resource                  
+2026-12-04T03:25:55.4798432Z env.ASSETS                                                               Assets                    
+2026-12-04T03:25:55.4799391Z env.PORTWAY_API_ORIGIN ("https://portway-si-staging.nguyenminh...")      Environment Variable      
+2026-12-04T03:25:55.4799926Z 
+2026-12-04T03:25:55.4800865Z --dry-run: exiting now.
+2026-12-04T03:25:55.4826850Z 
+2026-12-04T03:25:55.4828035Z Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+2026-12-04T03:25:55.5813078Z Post job cleanup.
+2026-12-04T03:25:55.6803696Z (node:2604) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:25:55.6804400Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:25:55.6977063Z Post job cleanup.
+2026-12-04T03:25:55.7719964Z [command]/usr/bin/git version
+2026-12-04T03:25:55.7759249Z git version 2.56.1
+2026-12-04T03:25:55.7790404Z Temporarily overriding HOME='/home/runner/work/_temp/03e4a6b2-42e2-41b7-a3aa-155a66730dbe' before making global git config changes
+2026-12-04T03:25:55.7792401Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:25:55.7793751Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:25:55.7826764Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:25:55.7857792Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:25:55.8165980Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:25:55.8191412Z http.https://github.com/.extraheader
+2026-12-04T03:25:55.8201825Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:25:55.8241279Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:25:55.8507910Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:25:55.8537531Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:25:55.8959278Z Cleaning up orphan processes
+2026-12-04T03:25:55.9329992Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
+
+## SI handover package
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986489
+- Job ID: `144793442503`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:55.2161573Z Current runner version: '2.338.2'
+2026-12-04T03:24:55.2186306Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:55.2187181Z Hosted Compute Agent
+2026-12-04T03:24:55.2187811Z Version: 20261111.635
+2026-12-04T03:24:55.2188473Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:55.2189486Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:55.2190195Z Worker ID: {f120c4cb-69a6-40a2-ae94-fcf7da53491b}
+2026-12-04T03:24:55.2190917Z Region: us-east-1
+2026-12-04T03:24:55.2191498Z Cloud: AWS
+2026-12-04T03:24:55.2192060Z ##[endgroup]
+2026-12-04T03:24:55.2193892Z ##[group]Operating System
+2026-12-04T03:24:55.2194547Z Ubuntu
+2026-12-04T03:24:55.2195068Z 26.04.1
+2026-12-04T03:24:55.2195566Z LTS
+2026-12-04T03:24:55.2196173Z ##[endgroup]
+2026-12-04T03:24:55.2196726Z ##[group]Runner Image
+2026-12-04T03:24:55.2197345Z Image: ubuntu-26.04
+2026-12-04T03:24:55.2197923Z Version: 20261129.15.1
+2026-12-04T03:24:55.2199450Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:55.2201059Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T03:24:55.2202040Z ##[endgroup]
+2026-12-04T03:24:55.2203187Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:55.2205588Z Contents: read
+2026-12-04T03:24:55.2206207Z Metadata: read
+2026-12-04T03:24:55.2206875Z ##[endgroup]
+2026-12-04T03:24:55.2209363Z Secret source: Actions
+2026-12-04T03:24:55.2210304Z Cache mode: write
+2026-12-04T03:24:55.2211123Z Prepare workflow directory
+2026-12-04T03:24:55.2546785Z Prepare all required actions
+2026-12-04T03:24:55.2610740Z Getting action download info
+2026-12-04T03:24:55.3814041Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:57.0356337Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-04T03:24:57.4066471Z Complete job name: package
+2026-12-04T03:24:57.4820035Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:57.4821306Z with:
+2026-12-04T03:24:57.4822130Z   ref: 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec
+2026-12-04T03:24:57.4823254Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:57.4830656Z   token: ***
+2026-12-04T03:24:57.4831454Z   ssh-strict: true
+2026-12-04T03:24:57.4832258Z   ssh-user: git
+2026-12-04T03:24:57.4833091Z   persist-credentials: true
+2026-12-04T03:24:57.4833956Z   clean: true
+2026-12-04T03:24:57.4834759Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:57.4835677Z   fetch-depth: 1
+2026-12-04T03:24:57.4836445Z   fetch-tags: false
+2026-12-04T03:24:57.4837263Z   show-progress: true
+2026-12-04T03:24:57.4838105Z   lfs: false
+2026-12-04T03:24:57.4838864Z   submodules: false
+2026-12-04T03:24:57.4839830Z   set-safe-directory: true
+2026-12-04T03:24:57.4840734Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:57.4841908Z ##[endgroup]
+2026-12-04T03:25:00.3712722Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:25:00.3714910Z ##[group]Getting Git version info
+2026-12-04T03:25:00.3715565Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:25:00.3716582Z [command]/usr/bin/git version
+2026-12-04T03:25:00.3717024Z git version 2.56.1
+2026-12-04T03:25:00.3724071Z ##[endgroup]
+2026-12-04T03:25:00.3735005Z Temporarily overriding HOME='/home/runner/work/_temp/a0d89ff9-38d3-4b9c-9cdf-d95e0e62fc45' before making global git config changes
+2026-12-04T03:25:00.3735989Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:25:00.3738702Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:25:00.4131734Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:25:00.4134399Z ##[group]Initializing the repository
+2026-12-04T03:25:00.4138442Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:25:00.4996017Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:25:00.4997153Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:25:00.4997693Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:25:00.4998115Z hint: call:
+2026-12-04T03:25:00.4998363Z hint:
+2026-12-04T03:25:00.4998713Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:25:00.4999102Z hint:
+2026-12-04T03:25:00.4999615Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:25:00.5000094Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:25:00.5000473Z hint:
+2026-12-04T03:25:00.5000729Z hint: 	git branch -m <name>
+2026-12-04T03:25:00.5001042Z hint:
+2026-12-04T03:25:00.5001405Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:25:00.5018935Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:25:00.5026917Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:25:00.5088867Z ##[endgroup]
+2026-12-04T03:25:00.5089666Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:25:00.5091587Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:25:00.5112660Z ##[endgroup]
+2026-12-04T03:25:00.5113225Z ##[group]Setting up auth
+2026-12-04T03:25:00.5116703Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:25:00.5141284Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:25:00.8563339Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:25:00.8587166Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:25:00.8768149Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:25:00.8783712Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:25:00.8955750Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:25:00.8980722Z ##[endgroup]
+2026-12-04T03:25:00.8986598Z ##[group]Fetching the repository
+2026-12-04T03:25:00.8987291Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec
+2026-12-04T03:25:01.2860838Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:25:01.2861598Z  * branch            0ef2c31cb68052055d88ac9b44f260e2d08fc9ec -> FETCH_HEAD
+2026-12-04T03:25:01.2864890Z ##[endgroup]
+2026-12-04T03:25:01.2865439Z ##[group]Determining the checkout info
+2026-12-04T03:25:01.2867049Z ##[endgroup]
+2026-12-04T03:25:01.2872461Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:25:01.2921187Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:25:01.2943504Z ##[group]Checking out the ref
+2026-12-04T03:25:01.2945443Z [command]/usr/bin/git checkout --progress --force 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec
+2026-12-04T03:25:01.3112088Z Note: switching to '0ef2c31cb68052055d88ac9b44f260e2d08fc9ec'.
+2026-12-04T03:25:01.3112484Z 
+2026-12-04T03:25:01.3112830Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:25:01.3113252Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:25:01.3113669Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:25:01.3113863Z 
+2026-12-04T03:25:01.3114116Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:25:01.3114487Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:25:01.3114917Z 
+2026-12-04T03:25:01.3115017Z   git switch -c <new-branch-name>
+2026-12-04T03:25:01.3115216Z 
+2026-12-04T03:25:01.3115392Z Or undo this operation with:
+2026-12-04T03:25:01.3115577Z 
+2026-12-04T03:25:01.3115704Z   git switch -
+2026-12-04T03:25:01.3115804Z 
+2026-12-04T03:25:01.3116021Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:25:01.3116248Z 
+2026-12-04T03:25:01.3116454Z HEAD is now at 0ef2c31 Fix line breaks in Pi Testnet/Mainnet deployment guide
+2026-12-04T03:25:01.3124226Z ##[endgroup]
+2026-12-04T03:25:01.3171993Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:25:01.3188592Z 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec
+2026-12-04T03:25:01.3348389Z ##[group]Run git archive --format=zip --output=PORTWAY-SI-review.zip HEAD:frontend
+2026-12-04T03:25:01.3349026Z [36;1mgit archive --format=zip --output=PORTWAY-SI-review.zip HEAD:frontend[0m
+2026-12-04T03:25:01.3349659Z [36;1msha256sum PORTWAY-SI-review.zip > SHA256SUMS.txt[0m
+2026-12-04T03:25:01.3350021Z [36;1munzip -t PORTWAY-SI-review.zip[0m
+2026-12-04T03:25:01.3350308Z [36;1mgit rev-parse HEAD > COMMIT.txt[0m
+2026-12-04T03:25:01.3371803Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:25:01.3372085Z ##[endgroup]
+2026-12-04T03:25:01.3973486Z Archive:  PORTWAY-SI-review.zip
+2026-12-04T03:25:01.3974062Z     testing: .gitignore               OK
+2026-12-04T03:25:01.3974479Z     testing: HUONG-DAN-TEST.md        OK
+2026-12-04T03:25:01.3975021Z     testing: app/                     OK
+2026-12-04T03:25:01.3975492Z     testing: app/api/                 OK
+2026-12-04T03:25:01.3975837Z     testing: app/api/chat/            OK
+2026-12-04T03:25:01.3976348Z     testing: app/api/chat/route.ts    OK
+2026-12-04T03:25:01.3976688Z     testing: app/api/trade/           OK
+2026-12-04T03:25:01.3977028Z     testing: app/api/trade/[...path]/   OK
+2026-12-04T03:25:01.3977439Z     testing: app/api/trade/[...path]/route.ts   OK
+2026-12-04T03:25:01.3977817Z     testing: app/api/workspaces/      OK
+2026-12-04T03:25:01.3978169Z     testing: app/api/workspaces/route.ts   OK
+2026-12-04T03:25:01.3978523Z     testing: app/globals.css          OK
+2026-12-04T03:25:01.3978855Z     testing: app/layout.tsx           OK
+2026-12-04T03:25:01.3979381Z     testing: app/page.tsx             OK
+2026-12-04T03:25:01.3979723Z     testing: components.json          OK
+2026-12-04T03:25:01.3980072Z     testing: components/              OK
+2026-12-04T03:25:01.3980400Z     testing: components/app-wrapper.tsx   OK
+2026-12-04T03:25:01.3980826Z     testing: components/auth-loading-screen.tsx   OK
+2026-12-04T03:25:01.3981197Z     testing: components/portway/      OK
+2026-12-04T03:25:01.3981565Z     testing: components/portway/answer-card.tsx   OK
+2026-12-04T03:25:01.3981976Z     testing: components/portway/b2b-workflow.tsx   OK
+2026-12-04T03:25:01.3982380Z     testing: components/portway/barge-cutoff-demo.tsx   OK
+2026-12-04T03:25:01.3982828Z     testing: components/portway/business-references.tsx   OK
+2026-12-04T03:25:01.3983260Z     testing: components/portway/chat-app.tsx   OK
+2026-12-04T03:25:01.3983678Z     testing: components/portway/chat-failure.tsx   OK
+2026-12-04T03:25:01.3984133Z     testing: components/portway/container-chain-demo.tsx   OK
+2026-12-04T03:25:01.3984587Z     testing: components/portway/digital-economy-handbook.tsx   OK
+2026-12-04T03:25:01.3985042Z     testing: components/portway/employee-learning-lab.tsx   OK
+2026-12-04T03:25:01.3985482Z     testing: components/portway/ganh-rai-map.tsx   OK
+2026-12-04T03:25:01.3985862Z     testing: components/portway/history-sheet.tsx   OK
+2026-12-04T03:25:01.3986182Z     testing: components/portway/home-screen.tsx   OK
+2026-12-04T03:25:01.3986514Z     testing: components/portway/identity-onboarding.tsx   OK
+2026-12-04T03:25:01.3986824Z     testing: components/portway/modules-list.tsx   OK
+2026-12-04T03:25:01.3987229Z     testing: components/portway/news-briefs-panel.tsx   OK
+2026-12-04T03:25:01.3987554Z     testing: components/portway/port-avatar.tsx   OK
+2026-12-04T03:25:01.3988091Z     testing: components/portway/port-dispatch-demo.tsx   OK
+2026-12-04T03:25:01.3988497Z     testing: components/portway/port-operations-handbook.tsx   OK
+2026-12-04T03:25:01.3988854Z     testing: components/portway/pqc-readiness-panel.tsx   OK
+2026-12-04T03:25:01.3989480Z     testing: components/portway/sample-quote-comparison.tsx   OK
+2026-12-04T03:25:01.3989954Z     testing: components/portway/shipment-evidence-panel.tsx   OK
+2026-12-04T03:25:01.3990465Z     testing: components/portway/trade-evidence-workflow.tsx   OK
+2026-12-04T03:25:01.3990903Z     testing: components/portway/truck-gate-demo.tsx   OK
+2026-12-04T03:25:01.3991690Z     testing: components/portway/use-portway-store.ts   OK
+2026-12-04T03:25:01.3992303Z     testing: components/si-collaboration-tools.tsx   OK
+2026-12-04T03:25:01.3992707Z     testing: components/si-speech-controls.tsx   OK
+2026-12-04T03:25:01.3993123Z     testing: components/theme-provider.tsx   OK
+2026-12-04T03:25:01.3993415Z     testing: components/ui/           OK
+2026-12-04T03:25:01.3993680Z     testing: components/ui/accordion.tsx   OK
+2026-12-04T03:25:01.3994042Z     testing: components/ui/alert-dialog.tsx   OK
+2026-12-04T03:25:01.3994328Z     testing: components/ui/alert.tsx   OK
+2026-12-04T03:25:01.3994617Z     testing: components/ui/aspect-ratio.tsx   OK
+2026-12-04T03:25:01.3994897Z     testing: components/ui/avatar.tsx   OK
+2026-12-04T03:25:01.3995172Z     testing: components/ui/badge.tsx   OK
+2026-12-04T03:25:01.3995467Z     testing: components/ui/breadcrumb.tsx   OK
+2026-12-04T03:25:01.3995755Z     testing: components/ui/button-group.tsx   OK
+2026-12-04T03:25:01.3996038Z     testing: components/ui/button.tsx   OK
+2026-12-04T03:25:01.3996325Z     testing: components/ui/calendar.tsx   OK
+2026-12-04T03:25:01.3996632Z     testing: components/ui/card.tsx   OK
+2026-12-04T03:25:01.3996919Z     testing: components/ui/carousel.tsx   OK
+2026-12-04T03:25:01.3997184Z     testing: components/ui/chart.tsx   OK
+2026-12-04T03:25:01.3997456Z     testing: components/ui/checkbox.tsx   OK
+2026-12-04T03:25:01.3997745Z     testing: components/ui/collapsible.tsx   OK
+2026-12-04T03:25:01.3998048Z     testing: components/ui/command.tsx   OK
+2026-12-04T03:25:01.3998337Z     testing: components/ui/context-menu.tsx   OK
+2026-12-04T03:25:01.3998617Z     testing: components/ui/dialog.tsx   OK
+2026-12-04T03:25:01.3998909Z     testing: components/ui/drawer.tsx   OK
+2026-12-04T03:25:01.3999387Z     testing: components/ui/dropdown-menu.tsx   OK
+2026-12-04T03:25:01.3999794Z     testing: components/ui/empty.tsx   OK
+2026-12-04T03:25:01.4000164Z     testing: components/ui/field.tsx   OK
+2026-12-04T03:25:01.4000507Z     testing: components/ui/form.tsx   OK
+2026-12-04T03:25:01.4001060Z     testing: components/ui/hover-card.tsx   OK
+2026-12-04T03:25:01.4001455Z     testing: components/ui/input-group.tsx   OK
+2026-12-04T03:25:01.4001870Z     testing: components/ui/input-otp.tsx   OK
+2026-12-04T03:25:01.4002209Z     testing: components/ui/input.tsx   OK
+2026-12-04T03:25:01.4002585Z     testing: components/ui/item.tsx   OK
+2026-12-04T03:25:01.4002925Z     testing: components/ui/kbd.tsx    OK
+2026-12-04T03:25:01.4003261Z     testing: components/ui/label.tsx   OK
+2026-12-04T03:25:01.4003632Z     testing: components/ui/menubar.tsx   OK
+2026-12-04T03:25:01.4003993Z     testing: components/ui/navigation-menu.tsx   OK
+2026-12-04T03:25:01.4004398Z     testing: components/ui/pagination.tsx   OK
+2026-12-04T03:25:01.4004756Z     testing: components/ui/popover.tsx   OK
+2026-12-04T03:25:01.4005082Z     testing: components/ui/progress.tsx   OK
+2026-12-04T03:25:01.4005387Z     testing: components/ui/radio-group.tsx   OK
+2026-12-04T03:25:01.4005671Z     testing: components/ui/resizable.tsx   OK
+2026-12-04T03:25:01.4005945Z     testing: components/ui/scroll-area.tsx   OK
+2026-12-04T03:25:01.4006245Z     testing: components/ui/select.tsx   OK
+2026-12-04T03:25:01.4006645Z     testing: components/ui/separator.tsx   OK
+2026-12-04T03:25:01.4006959Z     testing: components/ui/sheet.tsx   OK
+2026-12-04T03:25:01.4007407Z     testing: components/ui/sidebar.tsx   OK
+2026-12-04T03:25:01.4007673Z     testing: components/ui/skeleton.tsx   OK
+2026-12-04T03:25:01.4007968Z     testing: components/ui/slider.tsx   OK
+2026-12-04T03:25:01.4008253Z     testing: components/ui/sonner.tsx   OK
+2026-12-04T03:25:01.4008526Z     testing: components/ui/spinner.tsx   OK
+2026-12-04T03:25:01.4008809Z     testing: components/ui/switch.tsx   OK
+2026-12-04T03:25:01.4009295Z     testing: components/ui/table.tsx   OK
+2026-12-04T03:25:01.4009600Z     testing: components/ui/tabs.tsx   OK
+2026-12-04T03:25:01.4009909Z     testing: components/ui/textarea.tsx   OK
+2026-12-04T03:25:01.4010211Z     testing: components/ui/toast.tsx   OK
+2026-12-04T03:25:01.4010559Z     testing: components/ui/toaster.tsx   OK
+2026-12-04T03:25:01.4010845Z     testing: components/ui/toggle-group.tsx   OK
+2026-12-04T03:25:01.4011132Z     testing: components/ui/toggle.tsx   OK
+2026-12-04T03:25:01.4011414Z     testing: components/ui/tooltip.tsx   OK
+2026-12-04T03:25:01.4011685Z     testing: components/ui/use-mobile.tsx   OK
+2026-12-04T03:25:01.4011986Z     testing: components/ui/use-toast.ts   OK
+2026-12-04T03:25:01.4012252Z     testing: contexts/                OK
+2026-12-04T03:25:01.4012525Z     testing: contexts/pi-auth-context.tsx   OK
+2026-12-04T03:25:01.4012850Z     testing: hooks/                   OK
+2026-12-04T03:25:01.4013098Z     testing: hooks/use-mobile.ts      OK
+2026-12-04T03:25:01.4013379Z     testing: hooks/use-toast.ts       OK
+2026-12-04T03:25:01.4013633Z     testing: lib/                     OK
+2026-12-04T03:25:01.4013904Z     testing: lib/PAYMENT_USAGE.md     OK
+2026-12-04T03:25:01.4014190Z     testing: lib/USER_STATE_USAGE.md   OK
+2026-12-04T03:25:01.4014456Z     testing: lib/pi-payment.ts        OK
+2026-12-04T03:25:01.4014721Z     testing: lib/pi.ts                OK
+2026-12-04T03:25:01.4014980Z     testing: lib/portway/             OK
+2026-12-04T03:25:01.4015267Z     testing: lib/portway/as-of.mjs    OK
+2026-12-04T03:25:01.4015560Z     testing: lib/portway/b2b.ts       OK
+2026-12-04T03:25:01.4015842Z     testing: lib/portway/barge-cutoff-demo.ts   OK
+2026-12-04T03:25:01.4019845Z     testing: lib/portway/business-knowledge.ts   OK
+2026-12-04T03:25:01.4020263Z     testing: lib/portway/chat-diagnostics.ts   OK
+2026-12-04T03:25:01.4020663Z     testing: lib/portway/chat-request.ts   OK
+2026-12-04T03:25:01.4021079Z     testing: lib/portway/container-chain-demo.ts   OK
+2026-12-04T03:25:01.4021502Z     testing: lib/portway/digital-economy.ts   OK
+2026-12-04T03:25:01.4021911Z     testing: lib/portway/employee-learning.ts   OK
+2026-12-04T03:25:01.4022284Z     testing: lib/portway/ganh-rai-map.ts   OK
+2026-12-04T03:25:01.4022574Z     testing: lib/portway/i18n.ts      OK
+2026-12-04T03:25:01.4022894Z     testing: lib/portway/inventory-knowledge.ts   OK
+2026-12-04T03:25:01.4023187Z     testing: lib/portway/knowledge.ts   OK
+2026-12-04T03:25:01.4023478Z     testing: lib/portway/mother-vessel-demo.ts   OK
+2026-12-04T03:25:01.4023765Z     testing: lib/portway/news-briefs.ts   OK
+2026-12-04T03:25:01.4024066Z     testing: lib/portway/normalize.ts   OK
+2026-12-04T03:25:01.4024435Z     testing: lib/portway/port-dispatch-demo.ts   OK
+2026-12-04T03:25:01.4024788Z     testing: lib/portway/port-operations.ts   OK
+2026-12-04T03:25:01.4025095Z     testing: lib/portway/quote-knowledge.ts   OK
+2026-12-04T03:25:01.4025397Z     testing: lib/portway/regional-knowledge.ts   OK
+2026-12-04T03:25:01.4025730Z     testing: lib/portway/report.ts    OK
+2026-12-04T03:25:01.4026107Z     testing: lib/portway/research-demo.ts   OK
+2026-12-04T03:25:01.4026499Z     testing: lib/portway/sample-quote-comparison.ts   OK
+2026-12-04T03:25:01.4026901Z     testing: lib/portway/service-proof.ts   OK
+2026-12-04T03:25:01.4027253Z     testing: lib/portway/shift-handoff-demo.ts   OK
+2026-12-04T03:25:01.4027554Z     testing: lib/portway/shipment-evidence.ts   OK
+2026-12-04T03:25:01.4027859Z     testing: lib/portway/showcase.ts   OK
+2026-12-04T03:25:01.4028136Z     testing: lib/portway/truck-gate-demo.ts   OK
+2026-12-04T03:25:01.4028511Z     testing: lib/portway/types.ts     OK
+2026-12-04T03:25:01.4028813Z     testing: lib/portway/vgm-evidence.ts   OK
+2026-12-04T03:25:01.4029079Z     testing: lib/portway/voice-draft.ts   OK
+2026-12-04T03:25:01.4029580Z     testing: lib/portway/worker-proxy.ts   OK
+2026-12-04T03:25:01.4029897Z     testing: lib/product-config.ts    OK
+2026-12-04T03:25:01.4030202Z     testing: lib/sdklite-types.ts     OK
+2026-12-04T03:25:01.4030467Z     testing: lib/system-config.ts     OK
+2026-12-04T03:25:01.4030732Z     testing: lib/utils.ts             OK
+2026-12-04T03:25:01.4031014Z     testing: next-env.d.ts            OK
+2026-12-04T03:25:01.4031275Z     testing: next.config.mjs          OK
+2026-12-04T03:25:01.4031603Z     testing: package.json             OK
+2026-12-04T03:25:01.4031874Z     testing: pnpm-lock.yaml           OK
+2026-12-04T03:25:01.4032158Z     testing: postcss.config.mjs       OK
+2026-12-04T03:25:01.4032437Z     testing: public/                  OK
+2026-12-04T03:25:01.4032724Z     testing: public/apple-icon.png    OK
+2026-12-04T03:25:01.4032994Z     testing: public/icon-dark-32x32.png   OK
+2026-12-04T03:25:01.4033280Z     testing: public/icon-light-32x32.png   OK
+2026-12-04T03:25:01.4033569Z     testing: public/icon.svg          OK
+2026-12-04T03:25:01.4033849Z     testing: public/placeholder-logo.png   OK
+2026-12-04T03:25:01.4034140Z     testing: public/placeholder-logo.svg   OK
+2026-12-04T03:25:01.4034410Z     testing: public/placeholder-user.jpg   OK
+2026-12-04T03:25:01.4034711Z     testing: public/placeholder.jpg   OK
+2026-12-04T03:25:01.4034993Z     testing: public/placeholder.svg   OK
+2026-12-04T03:25:01.4035280Z     testing: styles/                  OK
+2026-12-04T03:25:01.4035538Z     testing: styles/globals.css       OK
+2026-12-04T03:25:01.4035780Z     testing: tests/                   OK
+2026-12-04T03:25:01.4036068Z     testing: tests/barge-cutoff-demo.cjs   OK
+2026-12-04T03:25:01.4036361Z     testing: tests/chat-recovery.cjs   OK
+2026-12-04T03:25:01.4036894Z     testing: tests/container-chain-demo.cjs   OK
+2026-12-04T03:25:01.4037298Z     testing: tests/digital-economy.cjs   OK
+2026-12-04T03:25:01.4037647Z     testing: tests/employee-learning.cjs   OK
+2026-12-04T03:25:01.4037994Z     testing: tests/mother-vessel-demo.cjs   OK
+2026-12-04T03:25:01.4038327Z     testing: tests/news-briefs.cjs    OK
+2026-12-04T03:25:01.4038611Z     testing: tests/port-dispatch-demo.cjs   OK
+2026-12-04T03:25:01.4038898Z     testing: tests/port-operations.cjs   OK
+2026-12-04T03:25:01.4039355Z     testing: tests/quote-knowledge.cjs   OK
+2026-12-04T03:25:01.4039640Z     testing: tests/research-demo.cjs   OK
+2026-12-04T03:25:01.4039935Z     testing: tests/sample-quote-comparison.cjs   OK
+2026-12-04T03:25:01.4040335Z     testing: tests/service-proof.cjs   OK
+2026-12-04T03:25:01.4040619Z     testing: tests/shift-handoff-demo.cjs   OK
+2026-12-04T03:25:01.4040914Z     testing: tests/shipment-evidence.cjs   OK
+2026-12-04T03:25:01.4041189Z     testing: tests/truck-gate-demo.cjs   OK
+2026-12-04T03:25:01.4041465Z     testing: tests/vgm-evidence.cjs   OK
+2026-12-04T03:25:01.4041753Z     testing: tsconfig.json            OK
+2026-12-04T03:25:01.4042071Z No errors detected in compressed data of PORTWAY-SI-review.zip.
+2026-12-04T03:25:01.4098174Z ##[group]Run actions/upload-artifact@v4
+2026-12-04T03:25:01.4098467Z with:
+2026-12-04T03:25:01.4098721Z   name: PORTWAY-SI-review-handover
+2026-12-04T03:25:01.4099044Z   path: PORTWAY-SI-review.zip
+SHA256SUMS.txt
+COMMIT.txt
+
+2026-12-04T03:25:01.4099585Z   if-no-files-found: warn
+2026-12-04T03:25:01.4099867Z   compression-level: 6
+2026-12-04T03:25:01.4100148Z   overwrite: false
+2026-12-04T03:25:01.4100397Z   include-hidden-files: false
+2026-12-04T03:25:01.4100661Z ##[endgroup]
+2026-12-04T03:25:01.5346740Z (node:2362) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:25:01.5347361Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:25:01.5399464Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-04T03:25:01.5402114Z The least common ancestor is /home/runner/work/PortWay-SI-policy/PortWay-SI-policy. This will be the root directory of the artifact
+2026-12-04T03:25:01.5402946Z With the provided path, there will be 3 files uploaded
+2026-12-04T03:25:01.5405118Z Artifact name is valid!
+2026-12-04T03:25:01.5405984Z Root directory input is valid!
+2026-12-04T03:25:01.8272788Z Beginning upload of artifact content to blob storage
+2026-12-04T03:25:02.0124132Z (node:2362) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-04T03:25:02.0913496Z Uploaded bytes 252329
+2026-12-04T03:25:02.1124914Z Finished uploading artifact content to blob storage!
+2026-12-04T03:25:02.1125552Z SHA256 digest of uploaded artifact zip is a2ac1379e4e1c5fca5a30fc5f71ff8cbd0519934a89b787d60972f75f22d4f5d
+2026-12-04T03:25:02.1126282Z Finalizing artifact upload
+2026-12-04T03:25:02.4383398Z Artifact PORTWAY-SI-review-handover.zip successfully finalized. Artifact ID 15804718705
+2026-12-04T03:25:02.4384377Z Artifact PORTWAY-SI-review-handover has been successfully uploaded! Final size is 252329 bytes. Artifact ID is 15804718705
+2026-12-04T03:25:02.4389446Z Artifact download URL: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986489/artifacts/15804718705
+2026-12-04T03:25:02.4554951Z Post job cleanup.
+2026-12-04T03:25:02.5200344Z [command]/usr/bin/git version
+2026-12-04T03:25:02.5226297Z git version 2.56.1
+2026-12-04T03:25:02.5252234Z Temporarily overriding HOME='/home/runner/work/_temp/14f17333-03f1-4d94-a9cd-9e03a40a6309' before making global git config changes
+2026-12-04T03:25:02.5253177Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:25:02.5255796Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:25:02.5287585Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:25:02.5313281Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:25:02.5505904Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:25:02.5523148Z http.https://github.com/.extraheader
+2026-12-04T03:25:02.5540503Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:25:02.5563844Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:25:02.5765635Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:25:02.5791304Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:25:02.6067967Z Cleaning up orphan processes
+2026-12-04T03:25:02.6310882Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
+
+# Final owner handoff checklist
+
+- [ ] Owner reviews this one raw evidence bundle.
+- [ ] Owner transfers this one bundle to Gemini for the final independent audit.
+- [ ] Gemini audit report is returned to the owner.
+- [ ] Only the owner decides whether to unlock Staging / Pi Testnet / Mainnet.
+
+Until explicit owner approval: keep PR #40 OPEN/DRAFT; do not merge; do not deploy; do not apply migrations to a real D1 database; do not activate Pi Testnet or Mainnet; do not enable production RAG.
