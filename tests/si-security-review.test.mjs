@@ -94,7 +94,8 @@ test('Worker research prompt uses trusted server ICT date before curated/user da
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-27T17:00:00.000Z') });
   const checkedEnv = { ...env, AI: { run: async (_model, options) => {
     const [system, user] = options.messages;
-    assert.match(system.content, /^Ngày tham chiếu do máy chủ xác định: 2026-11-28 \(Asia\/Ho_Chi_Minh, ICT\/UTC\+07:00\)/);
+    assert.match(system.content, /^Không cung cấp tư vấn đầu tư/);
+    assert.match(system.content, /Ngày tham chiếu do máy chủ xác định: 2026-11-28 \(Asia\/Ho_Chi_Minh, ICT\/UTC\+07:00\)/);
     assert.match(system.content, /không phải bằng chứng dữ kiện bên ngoài đã được cập nhật/);
     assert.doesNotMatch(system.content, /1970-01-01/);
     assert.match(user.content, /1970-01-01/);
