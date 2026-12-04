@@ -6,7 +6,7 @@
 - A workspace selection is not sufficient by itself. Every protected data request also supplies a `zone_key`.
 - The backend resolves the pair `workspace_id + zone_key` against an active zone membership for the verified principal. Client-supplied owner IDs, workspace IDs, or zone IDs never create authorization.
 - The frontend obtains workspace memberships from `GET /api/workspaces` and permitted zones from `GET /api/workspace/zones?workspace_id=...`.
-- Knowledge search, research-assist, MCP search, and trade-evidence routes fail closed without a verified workspace-zone membership.
+- Knowledge search, research-assist, MCP search, trade-evidence routes, and scoped preference-memory operations fail closed without a verified workspace-zone membership.
 
 ## Storage invariants
 
