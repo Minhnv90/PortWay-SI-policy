@@ -116,6 +116,7 @@ test('RAG executes actual PORTWAY workspace-zone schema and returns only approve
       db.exec(readFileSync(new URL('../migrations/'+migration, import.meta.url), 'utf8'));
     }
     db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace','user-a')").run();
+    db.prepare("INSERT INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES('w1','user-a','cloudflare_access','owner','active')").run();
     db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A'),('w1','zone-b','Zone B')").run();
     db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w1','zone-a','user-a','cloudflare_access','owner','active')").run();
     const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,entities,approval_status,rag_enabled,evidence_status,modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
