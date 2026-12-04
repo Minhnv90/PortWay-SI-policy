@@ -8,6 +8,10 @@ import { handleTradeEvidence } from "../modules/trade-evidence.mjs";
 import { transitionKnowledgeReview } from "../modules/knowledge-review.mjs";
 
 const root = new URL("../", import.meta.url);
+function seedKnowledgeZone(db, workspaceId="w1", zoneKey="zone-a") {
+  db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES(?,?,?)").run(workspaceId,"Workspace", "owner");
+  db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES(?,?,?)").run(workspaceId,zoneKey,"Zone");
+}
 const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
 
 test("all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults", () => {
@@ -137,6 +141,7 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
   const db = new DatabaseSync(":memory:");
   try {
     for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    seedKnowledgeZone(db);
     const adapter=sqliteD1(db);
     db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("k1","w1","zone-a","Knowledge","Evidence body","https://example.com/source","needs_review","admin-A");
