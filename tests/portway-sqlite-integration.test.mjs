@@ -129,3 +129,4 @@ test("trade evidence Worker SQL executes on SQLite and cannot cross zones", asyn
     assert.deepEqual({...audit},{workspace_id:"w-trade",zone_key:"zone-a",n:2});
   } finally { db.close(); }
 });
+
