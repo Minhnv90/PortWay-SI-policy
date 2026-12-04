@@ -158,7 +158,7 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     },{Authorization:"Bearer mcp-read-token"}),env,{});
     assert.equal(mcp.status,200);
     const mcpPayload=await mcp.json();
-    assert.match(mcpPayload.result.content[0].text,/Cai Mep record/);
+    assert.match(mcpPayload.result.content[0].text,/Cai Mep updated record/);
     const mcpForeignZone=await worker.fetch(request("/api/mcp?workspace_id=w1&zone_key=zone-b",token,"POST",{
       jsonrpc:"2.0",id:8,method:"tools/call",params:{name:"search_knowledge",arguments:{query:"Cai Mep"}}
     },{Authorization:"Bearer mcp-read-token"}),env,{});
