@@ -190,3 +190,11 @@ CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_zone_update
 BEFORE UPDATE OF workspace_id,zone_key ON portway_knowledge
 WHEN NEW.workspace_id <> 'legacy_unassigned' AND NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
 BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: knowledge'); END;
+
+-- Review events are append-only. Corrections are represented by a new event.
+CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_review_events_no_update
+BEFORE UPDATE ON pw_knowledge_review_events
+BEGIN SELECT RAISE(ABORT, 'knowledge review audit is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_review_events_no_delete
+BEFORE DELETE ON pw_knowledge_review_events
+BEGIN SELECT RAISE(ABORT, 'knowledge review audit is append-only'); END;
