@@ -126,17 +126,17 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
       const v = parsed.value;
       const statements = [
         env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_cases (id, workspace_id, zone_key, case_type, case_reference, location, status, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, 'draft', ?, ?)")
-          .bind(id, membership.id, v.caseType, v.caseReference, v.location, v.notes, identity.principal.subject),
+          .bind(id, membership.workspace_id, membership.zone_key, v.caseType, v.caseReference, v.location, v.notes, identity.principal.subject),
         env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, zone_key, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, ?, 'case.created', 'trade_case', ?, ?)")
-          .bind(crypto.randomUUID(), membership.id, identity.principal.subject, id, JSON.stringify({ case_type: v.caseType, evidence_count: validatedEvidence.length }))
+          .bind(crypto.randomUUID(), membership.workspace_id, membership.zone_key, identity.principal.subject, id, JSON.stringify({ case_type: v.caseType, evidence_count: validatedEvidence.length }))
       ];
       for (const item of validatedEvidence) {
         const evidenceId = crypto.randomUUID();
         statements.push(
           env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_evidence (id, workspace_id, zone_key, case_id, evidence_type, issuer, source_reference, source_url, issue_date, received_at, file_name, file_sha256, media_type, verification_status, verification_method, verifier_label, verification_note, verified_at, sensitivity, expiry_date, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-            .bind(evidenceId, membership.id, id, item.evidenceType, item.issuer, item.sourceReference, item.sourceUrl, item.issueDate, item.receivedAt, item.fileName, item.fileSha256, item.mediaType, item.verificationStatus, item.verificationMethod, item.verifierLabel, item.verificationNote, item.verifiedAt, item.sensitivity, item.expiryDate, item.notes, identity.principal.subject),
-          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, ?, 'evidence.created', 'trade_evidence', ?, ?)")
-            .bind(crypto.randomUUID(), membership.id, identity.principal.subject, evidenceId, JSON.stringify({ case_id: id, verification_status: item.verificationStatus }))
+            .bind(evidenceId, membership.workspace_id, membership.zone_key, id, item.evidenceType, item.issuer, item.sourceReference, item.sourceUrl, item.issueDate, item.receivedAt, item.fileName, item.fileSha256, item.mediaType, item.verificationStatus, item.verificationMethod, item.verifierLabel, item.verificationNote, item.verifiedAt, item.sensitivity, item.expiryDate, item.notes, identity.principal.subject),
+          env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, zone_key, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, ?, 'evidence.created', 'trade_evidence', ?, ?)")
+            .bind(crypto.randomUUID(), membership.workspace_id, membership.zone_key, identity.principal.subject, evidenceId, JSON.stringify({ case_id: id, verification_status: item.verificationStatus }))
         );
       }
       try {
@@ -151,7 +151,7 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
     if (caseMatch && request.method === "GET") {
       const row = await env.KNOWLEDGE_DB.prepare(
         "SELECT id, case_type, case_reference, location, status, notes, created_at, updated_at FROM pw_trade_cases WHERE workspace_id = ? AND zone_key = ? AND id = ? LIMIT 1"
-      ).bind(membership.id, caseMatch[1]).first();
+      ).bind(membership.workspace_id, membership.zone_key, caseMatch[1]).first();
       if (!row) return json({ error: "Case not found." }, 404, h);
       return json({ case: row }, 200, h);
     }
@@ -161,39 +161,39 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
       const status = clean(input.status, 40);
       const notes = clean(input.notes, 1200);
       if (!CASE_STATUSES.has(status)) return json({ error: "Invalid case status." }, 400, h);
-      const exists = await env.KNOWLEDGE_DB.prepare("SELECT id FROM pw_trade_cases WHERE workspace_id = ? AND id = ? LIMIT 1").bind(membership.id, caseMatch[1]).first();
+      const exists = await env.KNOWLEDGE_DB.prepare("SELECT id FROM pw_trade_cases WHERE workspace_id = ? AND zone_key = ? AND id = ? LIMIT 1").bind(membership.workspace_id, membership.zone_key, caseMatch[1]).first();
       if (!exists) return json({ error: "Case not found." }, 404, h);
       await env.KNOWLEDGE_DB.batch([
         env.KNOWLEDGE_DB.prepare("UPDATE pw_trade_cases SET status = ?, notes = ?, updated_at = CURRENT_TIMESTAMP WHERE workspace_id = ? AND zone_key = ? AND id = ?")
-          .bind(status, notes, membership.id, caseMatch[1]),
-        env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, ?, 'case.updated', 'trade_case', ?, ?)")
-          .bind(crypto.randomUUID(), membership.id, identity.principal.subject, caseMatch[1], JSON.stringify({ status }))
+          .bind(status, notes, membership.workspace_id, membership.zone_key, caseMatch[1]),
+        env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, zone_key, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, ?, 'case.updated', 'trade_case', ?, ?)")
+          .bind(crypto.randomUUID(), membership.workspace_id, membership.zone_key, identity.principal.subject, caseMatch[1], JSON.stringify({ status }))
       ]);
       return json({ updated: true, id: caseMatch[1], status }, 200, h);
     }
 
     if (evidenceMatch && request.method === "GET") {
-      const exists = await env.KNOWLEDGE_DB.prepare("SELECT id FROM pw_trade_cases WHERE workspace_id = ? AND id = ? LIMIT 1").bind(membership.id, evidenceMatch[1]).first();
+      const exists = await env.KNOWLEDGE_DB.prepare("SELECT id FROM pw_trade_cases WHERE workspace_id = ? AND zone_key = ? AND id = ? LIMIT 1").bind(membership.workspace_id, membership.zone_key, evidenceMatch[1]).first();
       if (!exists) return json({ error: "Case not found." }, 404, h);
       const result = await env.KNOWLEDGE_DB.prepare(
         "SELECT id, case_id, evidence_type, issuer, source_reference, source_url, issue_date, received_at, file_name, file_sha256, media_type, verification_status, verification_method, verifier_label, verification_note, verified_at, sensitivity, expiry_date, notes, created_at FROM pw_trade_evidence WHERE workspace_id = ? AND zone_key = ? AND case_id = ? ORDER BY created_at DESC LIMIT 200"
-      ).bind(membership.id, evidenceMatch[1]).all();
+      ).bind(membership.workspace_id, membership.zone_key, evidenceMatch[1]).all();
       return json({ evidence: result.results || [] }, 200, h);
     }
 
     if (evidenceMatch && request.method === "POST") {
       if (!roleAllows(membership.role, "sales")) return json({ error: "Insufficient workspace role." }, 403, h);
-      const exists = await env.KNOWLEDGE_DB.prepare("SELECT id FROM pw_trade_cases WHERE workspace_id = ? AND id = ? LIMIT 1").bind(membership.id, evidenceMatch[1]).first();
+      const exists = await env.KNOWLEDGE_DB.prepare("SELECT id FROM pw_trade_cases WHERE workspace_id = ? AND zone_key = ? AND id = ? LIMIT 1").bind(membership.workspace_id, membership.zone_key, evidenceMatch[1]).first();
       if (!exists) return json({ error: "Case not found." }, 404, h);
       const parsed = evidenceInput(input, membership.role);
       if (parsed.error) return json({ error: parsed.error }, 400, h);
       const id = crypto.randomUUID();
       const v = parsed.value;
       await env.KNOWLEDGE_DB.batch([
-        env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_evidence (id, workspace_id, case_id, evidence_type, issuer, source_reference, source_url, issue_date, received_at, file_name, file_sha256, media_type, verification_status, verification_method, verifier_label, verification_note, verified_at, sensitivity, expiry_date, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-          .bind(id, membership.id, evidenceMatch[1], v.evidenceType, v.issuer, v.sourceReference, v.sourceUrl, v.issueDate, v.receivedAt, v.fileName, v.fileSha256, v.mediaType, v.verificationStatus, v.verificationMethod, v.verifierLabel, v.verificationNote, v.verifiedAt, v.sensitivity, v.expiryDate, v.notes, identity.principal.subject),
-        env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, 'evidence.created', 'trade_evidence', ?, ?)")
-          .bind(crypto.randomUUID(), membership.id, identity.principal.subject, id, JSON.stringify({ case_id: evidenceMatch[1], verification_status: v.verificationStatus }))
+        env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_evidence (id, workspace_id, zone_key, case_id, evidence_type, issuer, source_reference, source_url, issue_date, received_at, file_name, file_sha256, media_type, verification_status, verification_method, verifier_label, verification_note, verified_at, sensitivity, expiry_date, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+          .bind(id, membership.workspace_id, membership.zone_key, evidenceMatch[1], v.evidenceType, v.issuer, v.sourceReference, v.sourceUrl, v.issueDate, v.receivedAt, v.fileName, v.fileSha256, v.mediaType, v.verificationStatus, v.verificationMethod, v.verifierLabel, v.verificationNote, v.verifiedAt, v.sensitivity, v.expiryDate, v.notes, identity.principal.subject),
+        env.KNOWLEDGE_DB.prepare("INSERT INTO pw_trade_audit_events (id, workspace_id, zone_key, actor_subject, action, object_type, object_id, metadata_json) VALUES (?, ?, ?, ?, 'evidence.created', 'trade_evidence', ?, ?)")
+          .bind(crypto.randomUUID(), membership.workspace_id, membership.zone_key, identity.principal.subject, id, JSON.stringify({ case_id: evidenceMatch[1], verification_status: v.verificationStatus }))
       ]);
       return json({ evidence: { id, case_id: evidenceMatch[1], ...v } }, 201, h);
     }
