@@ -141,6 +141,7 @@ test("trade evidence Worker SQL executes on SQLite and cannot cross zones", asyn
     assert.throws(()=>db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url) VALUES('bad-zone','w-trade','zone-unknown','Bad','Body','https://example.com')").run(),/unknown workspace zone/);
     const audit = db.prepare("SELECT workspace_id,zone_key,COUNT(*) AS n FROM pw_trade_audit_events GROUP BY workspace_id,zone_key").get();
     assert.deepEqual({...audit},{workspace_id:"w-trade",zone_key:"zone-a",n:2});
+    assert.throws(()=>db.prepare("INSERT INTO pw_trade_audit_events(id,workspace_id,zone_key,actor_subject,action,object_type,object_id) VALUES('bad-audit','w-trade','zone-unknown','user-a','test','trade_case','x')").run(),/unknown workspace zone/);
     assert.throws(()=>db.prepare("UPDATE pw_trade_audit_events SET metadata_json='tampered'").run(),/trade audit is append-only/);
     assert.throws(()=>db.prepare("DELETE FROM pw_trade_audit_events").run(),/trade audit is append-only/);
   } finally { db.close(); }
@@ -166,6 +167,7 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
     assert.equal(revoked.rag_enabled,false);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE approval_status='approved' AND rag_enabled=1").get().n,0);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
+    assert.throws(()=>db.prepare("INSERT INTO pw_knowledge_review_events(id,knowledge_id,workspace_id,zone_key,actor_id,action,reason) VALUES('bad-scope','k1','w1','zone-b','reviewer-X','approved','wrong zone')").run(),/workspace\/zone mismatch/);
     assert.throws(()=>db.prepare("UPDATE pw_knowledge_review_events SET reason='tampered' WHERE knowledge_id='k1'").run(),/append-only/);
     assert.throws(()=>db.prepare("DELETE FROM pw_knowledge_review_events WHERE knowledge_id='k1'").run(),/append-only/);
   } finally { db.close(); }
