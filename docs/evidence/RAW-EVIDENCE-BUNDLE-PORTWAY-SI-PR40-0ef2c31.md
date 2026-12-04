@@ -2456,3 +2456,993 @@ jobs:
         run: node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs
 
 `````
+
+
+# Raw integration and regression test sources
+
+### TEST SOURCE: `tests/portway-sqlite-integration.test.mjs`
+
+Blob SHA: `59ec3d22c69dc6bd1c8c79c51bf7889d9d0a96db`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/tests/portway-sqlite-integration.test.mjs
+
+`````javascript
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { resolve } from "node:path";
+import { normalizeZoneKey, resolveWorkspaceZone, piEnvironment, classifyAdviceRequest } from "../modules/portway-guardrails.mjs";
+import { handleTradeEvidence } from "../modules/trade-evidence.mjs";
+import { transitionKnowledgeReview } from "../modules/knowledge-review.mjs";
+
+const root = new URL("../", import.meta.url);
+function seedKnowledgeZone(db, workspaceId="w1", zoneKey="zone-a") {
+  db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES(?,?,?)").run(workspaceId,"Workspace", "owner");
+  db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES(?,?,?)").run(workspaceId,zoneKey,"Zone");
+}
+const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
+
+test("all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    const legacy = db.prepare("SELECT workspace_id, zone_key, approval_status, rag_enabled FROM portway_knowledge").all();
+    assert.deepEqual(legacy, []);
+    const columns = db.prepare("PRAGMA table_info(portway_knowledge)").all().map(row=>row.name);
+    for (const column of ["workspace_id","zone_key","rag_enabled","approved_by","approved_at","reviewed_by","reviewed_at"]) assert.ok(columns.includes(column));
+    const zoneTables = ["pw_organizations","pw_lead_opportunities","pw_partner_reviews","pw_route_studies","pw_route_options","pw_shipment_batches","pw_shipment_metrics","pw_trade_cases","pw_trade_evidence","pw_trade_audit_events"];
+    for (const table of zoneTables) assert.ok(db.prepare("PRAGMA table_info("+table+")").all().some(row=>row.name==="zone_key"));
+  } finally { db.close(); }
+});
+
+test("legacy knowledge cannot enter a workspace RAG scope without explicit reassignment and approval", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    db.prepare("INSERT INTO portway_knowledge(id,title,body) VALUES(?,?,?)").run("legacy-1","Legacy","Not scoped");
+    const rows = db.prepare("SELECT id FROM portway_knowledge WHERE workspace_id=? AND zone_key=? AND approval_status='approved' AND rag_enabled=1").all("workspace-a","zone-a");
+    assert.equal(rows.length,0);
+  } finally { db.close(); }
+});
+
+test("SQLite zone membership rejects cross-zone access even within the same workspace", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace','owner')").run();
+    db.prepare("INSERT INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES('w1','user-a','cloudflare_access','owner','active')").run();
+    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A'),('w1','zone-b','Zone B')").run();
+    db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w1','zone-a','user-a','cloudflare_access','owner','active')").run();
+    const adapter={prepare(sql){return{bind(...args){return{first:async()=>db.prepare(sql).get(...args)||null}}}}};
+    const principal={provider:"cloudflare_access",subject:"user-a"};
+    assert.ok(await resolveWorkspaceZone({KNOWLEDGE_DB:adapter},principal,"w1","zone-a"));
+    assert.equal(await resolveWorkspaceZone({KNOWLEDGE_DB:adapter},principal,"w1","zone-b"),null);
+    db.prepare("UPDATE pw_workspace_members SET status='revoked' WHERE workspace_id='w1' AND member_subject='user-a'").run();
+    assert.equal(await resolveWorkspaceZone({KNOWLEDGE_DB:adapter},principal,"w1","zone-a"),null);
+  } finally { db.close(); }
+});
+
+test("zone keys are strictly normalized and malformed values rejected", () => {
+  assert.equal(normalizeZoneKey("Zone_A-1"),"zone_a-1");
+  for (const value of ["", "../zone","a/b","x".repeat(65),null,1]) assert.equal(normalizeZoneKey(value),null);
+});
+
+test("Pi Testnet and Mainnet configuration is server-selected and origin-bound", () => {
+  assert.equal(piEnvironment({PI_APP_NETWORK:"testnet",PI_APP_ID:"test-app",PI_APP_ORIGIN:"https://test.example"},"https://test.example").sandbox,true);
+  assert.equal(piEnvironment({PI_APP_NETWORK:"mainnet",PI_APP_ID:"main-app",PI_APP_ORIGIN:"https://main.example"},"https://main.example").sandbox,false);
+  assert.equal(piEnvironment({PI_APP_NETWORK:"testnet",PI_APP_ID:"test-app",PI_APP_ORIGIN:"https://test.example"},"https://main.example").kind,"origin_mismatch");
+  assert.equal(piEnvironment({PI_APP_NETWORK:"testnet",PI_APP_ORIGIN:"https://test.example"},"https://test.example").kind,"misconfigured");
+  assert.equal(piEnvironment({PI_APP_NETWORK:"testnet",PI_APP_ID:"test-app",PI_APP_ORIGIN:"https://test.example"},"https://test.example").network,"testnet");
+});
+
+test("investment, legal and RWA advice prompts are blocked while neutral research remains available", () => {
+  assert.equal(classifyAdviceRequest("Tôi có nên mua token này để đầu tư không?").blocked,true);
+  assert.equal(classifyAdviceRequest("Hãy tư vấn pháp lý cho hợp đồng này").category,"legal_advice");
+  assert.equal(classifyAdviceRequest("Can you advise me on this contract?").category,"legal_advice");
+  assert.equal(classifyAdviceRequest("What token should I buy?").category,"investment_advice");
+  assert.equal(classifyAdviceRequest("What RWA should I buy?").category,"rwa_advice");
+  assert.equal(classifyAdviceRequest("Tôi có nên đầu tư vào RWA này?").category,"rwa_advice");
+  assert.equal(classifyAdviceRequest("Giải thích khái niệm RWA và các nguồn quy định công khai").blocked,false);
+  assert.equal(classifyAdviceRequest("Tổng quan thị trường đầu tư logistics Việt Nam, nêu nguồn và rủi ro dữ liệu").blocked,false);
+});
+
+function sqliteD1(db) {
+  return {
+    prepare(sql) {
+      return {
+        sql, params: [],
+        bind(...params) {
+          return {
+            sql, params,
+            async run() { return { meta: db.prepare(sql).run(...params) }; },
+            async first() { return db.prepare(sql).get(...params) ?? null; },
+            async all() { return { results: db.prepare(sql).all(...params) }; }
+          };
+        }
+      };
+    },
+    async batch(items) {
+      db.exec("BEGIN");
+      try {
+        const results = items.map(item => db.prepare(item.sql).run(...item.params));
+        db.exec("COMMIT");
+        return results.map(result => ({ success: true, meta: { changes: Number(result.changes || 0) } }));
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    }
+  };
+}
+
+test("trade evidence Worker SQL executes on SQLite and cannot cross zones", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w-trade','Trade workspace','owner-a')").run();
+    db.prepare("INSERT INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES('w-trade','user-a','cloudflare_access','owner','active')").run();
+    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w-trade','zone-a','Zone A'),('w-trade','zone-b','Zone B')").run();
+    db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w-trade','zone-a','user-a','cloudflare_access','owner','active')").run();
+    const adapter = sqliteD1(db);
+    const env = { KNOWLEDGE_DB: adapter };
+    const deps = { verifyAccess: async()=>({kind:"verified",principal:{provider:"cloudflare_access",subject:"user-a"}}) };
+    const create = new Request("https://worker.example/api/trade/cases", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        workspace_id:"w-trade", zone_key:"zone-a", case_type:"shipment", case_reference:"SHIP-001",
+        evidence_items:[{evidence_type:"bill_of_lading",source_url:"https://example.com/bl"}]
+      })
+    });
+    const created = await handleTradeEvidence(create,env,{},deps);
+    assert.equal(created.status,201);
+    const createdBody=await created.json();
+    assert.equal(createdBody.evidence_count,1);
+    const allowed = await handleTradeEvidence(new Request("https://worker.example/api/trade/cases?workspace_id=w-trade&zone_key=zone-a"),env,{},deps);
+    assert.equal(allowed.status,200);
+    assert.equal((await allowed.json()).cases.length,1);
+    const denied = await handleTradeEvidence(new Request("https://worker.example/api/trade/cases?workspace_id=w-trade&zone_key=zone-b"),env,{},deps);
+    assert.equal(denied.status,404);
+    const evidence = db.prepare("SELECT workspace_id,zone_key,case_id FROM pw_trade_evidence").get();
+    assert.deepEqual({...evidence},{workspace_id:"w-trade",zone_key:"zone-a",case_id:createdBody.case.id});
+    const evidenceId=db.prepare("SELECT id FROM pw_trade_evidence").get().id;
+    assert.throws(()=>db.prepare("UPDATE pw_trade_evidence SET zone_key='zone-b' WHERE id=?").run(evidenceId),/workspace\/zone mismatch/);
+    assert.throws(()=>db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url) VALUES('bad-zone','w-trade','zone-unknown','Bad','Body','https://example.com')").run(),/unknown workspace zone/);
+    const audit = db.prepare("SELECT workspace_id,zone_key,COUNT(*) AS n FROM pw_trade_audit_events GROUP BY workspace_id,zone_key").get();
+    assert.deepEqual({...audit},{workspace_id:"w-trade",zone_key:"zone-a",n:2});
+    assert.throws(()=>db.prepare("INSERT INTO pw_trade_audit_events(id,workspace_id,zone_key,actor_subject,action,object_type,object_id) VALUES('bad-audit','w-trade','zone-unknown','user-a','test','trade_case','x')").run(),/unknown workspace zone/);
+    assert.throws(()=>db.prepare("UPDATE pw_trade_audit_events SET metadata_json='tampered'").run(),/trade audit is append-only/);
+    assert.throws(()=>db.prepare("DELETE FROM pw_trade_audit_events").run(),/trade audit is append-only/);
+  } finally { db.close(); }
+});
+
+
+test("knowledge review lifecycle is atomic, audited, self-review protected and RAG gated", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    seedKnowledgeZone(db);
+    const adapter=sqliteD1(db);
+    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+      .run("k1","w1","zone-a","Knowledge","Evidence body","https://example.com/source","needs_review","admin-A");
+    const approved=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reason:"Primary source checked",reviewed_at:"2026-12-04T01:00:00.000Z"});
+    assert.equal(approved.kind,"reviewed");
+    assert.equal(approved.approval_status,"approved");
+    assert.equal(approved.rag_enabled,true);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE workspace_id='w1' AND zone_key='zone-a' AND approval_status='approved' AND rag_enabled=1").get().n,1);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
+    const revoked=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"revoke",reason:"Source invalidated",reviewed_at:"2026-12-04T01:10:00.000Z"});
+    assert.equal(revoked.kind,"reviewed");
+    assert.equal(revoked.rag_enabled,false);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE approval_status='approved' AND rag_enabled=1").get().n,0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
+    assert.throws(()=>db.prepare("INSERT INTO pw_knowledge_review_events(id,knowledge_id,workspace_id,zone_key,actor_id,action,reason) VALUES('bad-scope','k1','w1','zone-b','reviewer-X','approved','wrong zone')").run(),/workspace\/zone mismatch/);
+    assert.throws(()=>db.prepare("UPDATE pw_knowledge_review_events SET reason='tampered' WHERE knowledge_id='k1'").run(),/append-only/);
+    assert.throws(()=>db.prepare("DELETE FROM pw_knowledge_review_events WHERE knowledge_id='k1'").run(),/append-only/);
+  } finally { db.close(); }
+});
+
+test("knowledge review rejects self-approval and serializes competing reviewers across two SQLite connections", async () => {
+  const directory=mkdtempSync(join(tmpdir(),"portway-review-race-"));
+  const path=join(directory,"portway.sqlite");
+  const db1=new DatabaseSync(path);
+  let db2;
+  try {
+    db1.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;");
+    for (const file of migrationPaths) db1.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    seedKnowledgeZone(db1);
+    db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+      .run("self","w1","zone-a","Self","Body","https://example.com","needs_review","reviewer-A");
+    const self=await transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"self",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-A",action:"approve",rag_enabled:true});
+    assert.equal(self.kind,"self_approval");
+    db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+      .run("race","w1","zone-a","Race","Body","https://example.com","needs_review","admin-A");
+    db2=new DatabaseSync(path);
+    db2.exec("PRAGMA busy_timeout=5000;");
+    const attempts=await Promise.all([
+      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:00.000Z"}),
+      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db2)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:01.000Z"})
+    ]);
+    assert.deepEqual(attempts.map(item=>item.kind).sort(),["conflict","reviewed"]);
+    assert.equal(db1.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='race'").get().n,1);
+  } finally {
+    db2?.close();
+    db1.close();
+    rmSync(directory,{recursive:true,force:true});
+  }
+});
+
+`````
+
+### TEST SOURCE: `tests/portway-worker-security.test.mjs`
+
+Blob SHA: `2a9e03f339b1eb6a17c3ca10112770ca53f54548`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/tests/portway-worker-security.test.mjs
+
+`````javascript
+import test from "node:test";
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import worker from "../worker.js";
+
+const origin="https://portwaysix5564.pinet.com";
+const issuer="https://portway-test.cloudflareaccess.com";
+const audience="portway-test-aud";
+const pair=await webcrypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+const jwk=await webcrypto.subtle.exportKey("jwk",pair.publicKey);
+Object.assign(jwk,{kid:"portway-test-key",alg:"RS256",use:"sig"});
+const b64=value=>Buffer.from(typeof value==="string"?value:JSON.stringify(value)).toString("base64url");
+async function accessToken(subject="user-a"){
+  const now=Math.floor(Date.now()/1000);
+  const h=b64({alg:"RS256",typ:"JWT",kid:jwk.kid});
+  const p=b64({iss:issuer,aud:audience,sub:subject,exp:now+300,nbf:now-5,email:subject+"@example.com",email_verified:true});
+  const input=h+"."+p;
+  const signature=await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5",pair.privateKey,new TextEncoder().encode(input));
+  return input+"."+Buffer.from(signature).toString("base64url");
+}
+function d1(db){
+  return {
+    prepare(sql){return{bind(...params){return{
+      sql,params,
+      async run(){const result=db.prepare(sql).run(...params);return{meta:{changes:Number(result.changes||0)}}},
+      async first(){return db.prepare(sql).get(...params)||null},
+      async all(){return{results:db.prepare(sql).all(...params)}}
+    }}}},
+    async batch(items){
+      db.exec("BEGIN");
+      try{
+        const results=items.map(item=>db.prepare(item.sql).run(...item.params));
+        db.exec("COMMIT");
+        return results.map(result=>({success:true,meta:{changes:Number(result.changes||0)}}));
+      }catch(error){db.exec("ROLLBACK");throw error;}
+    }
+  };
+}
+const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
+function setupDb(){
+  const db=new DatabaseSync(":memory:");
+  for(const file of migrations)db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+  db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace One','user-a')").run();
+  db.prepare("INSERT INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES('w1','user-a','cloudflare_access','owner','active')").run();
+  db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A'),('w1','zone-b','Zone B')").run();
+  db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w1','zone-a','user-a','cloudflare_access','owner','active')").run();
+  return {db,adapter:d1(db)};
+}
+const makeEnv=adapter=>({
+  ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:adapter,
+  PI_APP_NETWORK:"testnet",PI_APP_ID:"portway-testnet-app",PI_APP_ORIGIN:origin,
+  KNOWLEDGE_ADMIN_TOKEN:"admin-secret-not-for-client",KNOWLEDGE_ADMIN_ID:"ingester-A",
+  KNOWLEDGE_REVIEWER_TOKEN:"reviewer-secret-not-for-client",KNOWLEDGE_REVIEWER_ID:"reviewer-B",
+  MCP_READ_TOKEN:"mcp-read-token",
+  AI_MODEL:"test-model",AI:{run:async()=>({response:"Neutral research response.",usage:{prompt_tokens:1,completion_tokens:2,total_tokens:3}})}
+});
+const request=(path,token,method="GET",body=null,extra={})=>new Request(origin+path,{
+  method,headers:{Origin:origin,...(token?{"Cf-Access-Jwt-Assertion":token}:{}),...(body!==null?{"Content-Type":"application/json"}:{}),...extra},
+  body:body===null?undefined:JSON.stringify(body)
+});
+
+test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and review lifecycle",async()=>{
+  const {db,adapter}=setupDb();
+  const originalFetch=globalThis.fetch;
+  globalThis.fetch=async url=>{
+    if(String(url)===issuer+"/cdn-cgi/access/certs")return Response.json({keys:[jwk]});
+    if(String(url)==="https://api.minepi.com/v2/me")return Response.json({uid:"pi-user-1",username:"portway-user"});
+    throw new Error("Unexpected upstream URL: "+url);
+  };
+  try{
+    const env=makeEnv(adapter);
+    const token=await accessToken();
+
+    const config=await worker.fetch(request("/api/pi/config"),env,{});
+    assert.equal(config.status,200);
+    assert.deepEqual(await config.json(),{network:"testnet",sandbox:true});
+    const missingPiConfig=await worker.fetch(request("/api/pi/config"),{...env,PI_APP_NETWORK:undefined},{});
+    assert.equal(missingPiConfig.status,503);
+
+    const wrongOrigin=await worker.fetch(new Request("https://portway-other.pinet.com/api/pi/config",{headers:{Origin:"https://portway-other.pinet.com"}}),env,{});
+    assert.equal(wrongOrigin.status,403);
+
+    const verified=await worker.fetch(request("/api/pi/verify",null,"POST",null,{Authorization:"Bearer "+"x".repeat(32)}),env,{});
+    assert.equal(verified.status,200);
+    assert.equal((await verified.json()).network,"testnet");
+
+    const zones=await worker.fetch(request("/api/workspace/zones?workspace_id=w1",token),env,{});
+    assert.equal(zones.status,200);
+    assert.deepEqual((await zones.json()).zones.map(zone=>zone.zone_key),["zone-a"]);
+
+    const createZone=await worker.fetch(request("/api/workspace/zones",token,"POST",{workspace_id:"w1",zone_key:"zone-c",display_name:"Zone C"}),env,{});
+    assert.equal(createZone.status,201);
+    const createdZone=await createZone.json();
+    assert.equal(createdZone.zone_key,"zone-c");
+    const zoneList=await worker.fetch(request("/api/workspace/zones?workspace_id=w1",token),env,{});
+    assert.deepEqual((await zoneList.json()).zones.map(zone=>zone.zone_key),["zone-a","zone-c"]);
+    const duplicateZone=await worker.fetch(request("/api/workspace/zones",token,"POST",{workspace_id:"w1",zone_key:"zone-c",display_name:"Duplicate"}),env,{});
+    assert.equal(duplicateZone.status,409);
+    const nonMember=await worker.fetch(request("/api/workspace/zones",await accessToken("user-b"),"POST",{workspace_id:"w1",zone_key:"zone-d",display_name:"Unauthorized"}),env,{});
+    assert.equal(nonMember.status,403);
+
+    const blocked=await worker.fetch(request("/api/research-assist",token,"POST",{
+      workspace_id:"w1",zone_key:"zone-a",question:"Tôi có nên đầu tư vào RWA này?",evidence:[]
+    }),env,{});
+    assert.equal(blocked.status,403);
+    assert.equal((await blocked.json()).policy,"rwa_advice");
+
+    const neutral=await worker.fetch(request("/api/research-assist",token,"POST",{
+      workspace_id:"w1",zone_key:"zone-a",question:"Tổng quan dữ liệu logistics Cái Mép và nguồn công khai cần kiểm tra",evidence:[]
+    }),env,{});
+    assert.equal(neutral.status,200);
+    assert.equal((await neutral.json()).answer,"Neutral research response.");
+
+    const directApproval=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep record",body:"Evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"approved"}
+    },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
+    assert.equal(directApproval.status,403);
+
+    const submitted=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep record",body:"Evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review"}
+    },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
+    assert.equal(submitted.status,200);
+    const stored=db.prepare("SELECT approval_status,rag_enabled,created_by FROM portway_knowledge WHERE id='k1'").get();
+    assert.deepEqual({...stored},{approval_status:"needs_review",rag_enabled:0,created_by:"ingester-A"});
+
+    const approved=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Checked source"
+    },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
+    assert.equal(approved.status,200);
+    assert.equal((await approved.json()).rag_enabled,true);
+    const beforeResubmit=db.prepare("SELECT reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
+    const resubmitted=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep updated record",body:"Updated evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review"}
+    },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
+    assert.equal(resubmitted.status,200);
+    const afterResubmit=db.prepare("SELECT approval_status,rag_enabled,reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
+    assert.equal(afterResubmit.approval_status,"needs_review");
+    assert.equal(afterResubmit.rag_enabled,0);
+    assert.equal(afterResubmit.reviewed_by,beforeResubmit.reviewed_by);
+    assert.equal(afterResubmit.reviewed_at,beforeResubmit.reviewed_at);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
+    const reapproved=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Rechecked updated source"
+    },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
+    assert.equal(reapproved.status,200);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
+
+    const searchA=await worker.fetch(request("/api/knowledge/search",token,"POST",{
+      workspace_id:"w1",zone_key:"zone-a",query:"Cai Mep"
+    }),env,{});
+    assert.equal(searchA.status,200);
+    assert.equal((await searchA.json()).count,1);
+
+    const mcp=await worker.fetch(request("/api/mcp?workspace_id=w1&zone_key=zone-a",token,"POST",{
+      jsonrpc:"2.0",id:7,method:"tools/call",params:{name:"search_knowledge",arguments:{query:"Cai Mep"}}
+    },{Authorization:"Bearer mcp-read-token"}),env,{});
+    assert.equal(mcp.status,200);
+    const mcpPayload=await mcp.json();
+    assert.match(mcpPayload.result.content[0].text,/Cai Mep updated record/);
+    const mcpForeignZone=await worker.fetch(request("/api/mcp?workspace_id=w1&zone_key=zone-b",token,"POST",{
+      jsonrpc:"2.0",id:8,method:"tools/call",params:{name:"search_knowledge",arguments:{query:"Cai Mep"}}
+    },{Authorization:"Bearer mcp-read-token"}),env,{});
+    assert.equal(mcpForeignZone.status,404);
+
+    const searchB=await worker.fetch(request("/api/knowledge/search",token,"POST",{
+      workspace_id:"w1",zone_key:"zone-b",query:"Cai Mep"
+    }),env,{});
+    assert.equal(searchB.status,404);
+
+    const mainEnv={...env,PI_APP_NETWORK:"mainnet",PI_APP_ID:"portway-mainnet-app",PI_APP_ORIGIN:origin};
+    const mainConfig=await worker.fetch(request("/api/pi/config"),mainEnv,{});
+    assert.deepEqual(await mainConfig.json(),{network:"mainnet",sandbox:false});
+
+    const memoryData=new Map();
+    const memoryEnv={...env,MEMORY_KV:{
+      async get(key,format){const value=memoryData.get(key);return format==="json"&&value?JSON.parse(value):value??null;},
+      async put(key,value,options){assert.equal(options.expirationTtl,2592000);memoryData.set(key,value);},
+      async delete(key){memoryData.delete(key);}
+    }};
+    const saved=await worker.fetch(request("/api/memory",token,"POST",{
+      action:"save",consent:true,workspace_id:"w1",zone_key:"zone-a",preferences:{language:"vi"}
+    },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
+    assert.equal(saved.status,200);
+    assert.ok(memoryData.has("portway:preferences:v2:w1:zone-a:pi-user-1"));
+    const readOtherZone=await worker.fetch(request("/api/memory",token,"POST",{
+      action:"read",consent:true,workspace_id:"w1",zone_key:"zone-b"
+    },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
+    assert.equal(readOtherZone.status,404);
+    const readOwnZone=await worker.fetch(request("/api/memory",token,"POST",{
+      action:"read",consent:true,workspace_id:"w1",zone_key:"zone-a"
+    },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
+    assert.deepEqual((await readOwnZone.json()).preferences,{language:"vi"});
+  }finally{
+    globalThis.fetch=originalFetch;
+    db.close();
+  }
+});
+
+`````
+
+### TEST SOURCE: `tests/trade-evidence.test.mjs`
+
+Blob SHA: `b7b9a28eb49bb51606745fe0d7d44ee43cb06a5f`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/tests/trade-evidence.test.mjs
+
+`````javascript
+import test from "node:test";
+import assert from "node:assert/strict";
+import { caseInput, evidenceInput, handleTradeEvidence } from "../modules/trade-evidence.mjs";
+
+const principal = { provider: "cloudflare_access", subject: "user-A" };
+const headers = { "Access-Control-Allow-Origin": "https://portwaysix5564.pinet.com" };
+function fakeDb() {
+  const calls = [];
+  const db = {
+    calls,
+    prepare(sql) {
+      return {
+        sql, values: [],
+        bind(...values) { this.values = values; return this; },
+        async all() { calls.push({ kind: "all", sql, values: this.values }); return { results: [{ id: "case-1", case_type: "shipment" }] }; },
+        async first() { calls.push({ kind: "first", sql, values: this.values }); return { id: "case-1" }; },
+        async run() { calls.push({ kind: "run", sql, values: this.values }); return { meta: { changes: 1 } }; }
+      };
+    },
+    async batch(statements) { calls.push({ kind: "batch", statements: statements.map(s => ({ sql: s.sql, values: s.values })) }); return statements.map(() => ({ success: true })); }
+  };
+  return db;
+}
+const authOk = async () => ({ kind: "verified", principal });
+const membership = async (_env, _principal, workspaceId, zoneKey) => workspaceId === "workspace-A" && zoneKey === "zone-a"
+  ? { workspace_id: "workspace-A", zone_key: "zone-a", name: "Workspace A", role: "owner" }
+  : null;
+const request = (path, method = "GET", body = null) => new Request("https://worker.example" + path, {
+  method,
+  headers: body === null ? {} : { "Content-Type": "application/json" },
+  body: body === null ? undefined : JSON.stringify(body)
+});
+
+test("case validation rejects unknown types and unsafe references", () => {
+  assert.ok(caseInput({ case_type: "loan", case_reference: "X-1" }).error);
+  assert.ok(caseInput({ case_type: "shipment", case_reference: "X'); DROP TABLE pw_trade_cases;--" }).error);
+  assert.equal(caseInput({ case_type: "shipment", case_reference: "CM-001" }).value.caseType, "shipment");
+});
+
+test("evidence validation requires HTTPS and valid SHA-256", () => {
+  assert.ok(evidenceInput({ evidence_type: "invoice", source_url: "http://example.com" }, "sales").error);
+  assert.ok(evidenceInput({ evidence_type: "invoice", file_sha256: "abc" }, "sales").error);
+  const valid = evidenceInput({ evidence_type: "invoice", source_url: "https://example.com/doc", file_sha256: "a".repeat(64) }, "sales");
+  assert.equal(valid.value.verificationStatus, "source_declared");
+});
+
+test("independent check status cannot be self-assigned by sales role", () => {
+  const payload = { evidence_type: "inspection", verification_status: "independent_check_recorded", verification_method: "site inspection", verifier_label: "Inspector", verified_at: "2026-12-03", verification_note: "Report ref 123" };
+  assert.ok(evidenceInput(payload, "sales").error);
+  assert.equal(evidenceInput(payload, "analyst").value.verificationStatus, "independent_check_recorded");
+});
+
+test("rejects missing Access identity", async () => {
+  const response = await handleTradeEvidence(request("/api/trade/cases?workspace_id=workspace-A&zone_key=zone-a"), { KNOWLEDGE_DB: fakeDb() }, headers, {
+    verifyAccess: async () => ({ kind: "missing" })
+  });
+  assert.equal(response.status, 401);
+});
+
+test("tenant B workspace is denied before any data query", async () => {
+  const db = fakeDb();
+  const response = await handleTradeEvidence(request("/api/trade/cases?workspace_id=workspace-B&zone_key=zone-a"), { KNOWLEDGE_DB: db }, headers, {
+    verifyAccess: authOk, resolveZone: membership
+  });
+  assert.equal(response.status, 404);
+  assert.equal(db.calls.length, 0);
+});
+
+test("case list query is scoped by the verified workspace id", async () => {
+  const db = fakeDb();
+  const response = await handleTradeEvidence(request("/api/trade/cases?workspace_id=workspace-A&zone_key=zone-a"), { KNOWLEDGE_DB: db }, headers, {
+    verifyAccess: authOk, resolveZone: membership
+  });
+  assert.equal(response.status, 200);
+  assert.match(db.calls[0].sql, /WHERE workspace_id = \?/);
+  assert.deepEqual(db.calls[0].values, ["workspace-A", "zone-a"]);
+});
+
+test("viewer cannot create a trade case", async () => {
+  const db = fakeDb();
+  const response = await handleTradeEvidence(request("/api/trade/cases", "POST", {
+    workspace_id: "workspace-A", zone_key: "zone-a", case_type: "shipment", case_reference: "CM-002"
+  }), { KNOWLEDGE_DB: db }, headers, {
+    verifyAccess: authOk,
+    resolveZone: async () => ({ workspace_id: "workspace-A", zone_key: "zone-a", role: "viewer" })
+  });
+  assert.equal(response.status, 403);
+  assert.equal(db.calls.length, 0);
+});
+
+test("case creation atomically writes case and audit event under one tenant", async () => {
+  const db = fakeDb();
+  const response = await handleTradeEvidence(request("/api/trade/cases", "POST", {
+    workspace_id: "workspace-A", zone_key: "zone-a", case_type: "shipment", case_reference: "CM-003", location: "Cai Mep"
+  }), { KNOWLEDGE_DB: db }, headers, { verifyAccess: authOk, resolveZone: membership });
+  assert.equal(response.status, 201);
+  assert.equal(db.calls.length, 1);
+  assert.equal(db.calls[0].kind, "batch");
+  assert.equal(db.calls[0].statements.length, 2);
+  assert.ok(db.calls[0].statements.every(statement => statement.values.includes("workspace-A") && statement.values.includes("zone-a")));
+});
+
+test("same workspace but unauthorized zone is denied before any data query", async () => {
+  const db = fakeDb();
+  const response = await handleTradeEvidence(request("/api/trade/cases?workspace_id=workspace-A&zone_key=zone-b"), { KNOWLEDGE_DB: db }, headers, {
+    verifyAccess: authOk, resolveZone: membership
+  });
+  assert.equal(response.status, 404);
+  assert.equal(db.calls.length, 0);
+});
+
+`````
+
+### TEST SOURCE: `tests/p0-rag.test.mjs`
+
+Blob SHA: `6218613b2b6877f2af1d73482e7201d37fbb7616`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/tests/p0-rag.test.mjs
+
+`````javascript
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import worker from "../worker.js";
+
+const origin="https://example.com";
+const issuer="https://test-team.cloudflareaccess.com";
+const audience="workspace-audience";
+const pair=await webcrypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+const jwk=await webcrypto.subtle.exportKey("jwk",pair.publicKey);
+Object.assign(jwk,{kid:"rag-test-key",alg:"RS256",use:"sig"});
+const b64=value=>Buffer.from(typeof value==="string"?value:JSON.stringify(value)).toString("base64url");
+async function token(){
+  const now=Math.floor(Date.now()/1000),header=b64({alg:"RS256",typ:"JWT",kid:jwk.kid});
+  const payload=b64({iss:issuer,aud:audience,sub:"user-a",exp:now+300,nbf:now-5,email:"user-a@example.com",email_verified:true});
+  const input=header+"."+payload;
+  const signature=await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5",pair.privateKey,new TextEncoder().encode(input));
+  return input+"."+Buffer.from(signature).toString("base64url");
+}
+const withJwks=async fn=>{
+  const original=globalThis.fetch;
+  globalThis.fetch=async url=>{
+    assert.equal(url,issuer+"/cdn-cgi/access/certs");
+    return Response.json({keys:[jwk]});
+  };
+  try{return await fn()}finally{globalThis.fetch=original}
+};
+const assertion=await token();
+const request=(body,access=assertion)=>new Request("https://worker.example/api/knowledge/search",{
+  method:"POST",headers:{"Content-Type":"application/json",Origin:origin,...(access?{"Cf-Access-Jwt-Assertion":access}:{})},body
+});
+const rows=[
+  {id:"P101",title:"Hiệp định Thuận lợi hóa Thương mại",entities:"WTO Tổ chức Thương mại Thế giới",source_organization:"World Trade Organization",source_url:"https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"TFA simplifies customs procedures."},
+  {id:"draft",title:"WTO draft",source_url:"https://example.org/draft",approval_status:"draft",rag_enabled:0,workspace_id:"w1",zone_key:"zone-a",body:"Draft evidence"},
+  {id:"unsafe",title:"WTO unsafe",source_url:"http://example.org/source",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Unsafe source"},
+  {id:"blank",title:"WTO blank",source_url:"https://example.org/blank",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"  "},
+  {id:"foreign",title:"WTO foreign zone",source_url:"https://example.org/foreign",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-b",body:"Other zone data"}
+];
+function makeDb(){
+  let sqlSeen="",binds=[];
+  return {
+    get sql(){return sqlSeen},get binds(){return binds},
+    prepare(sql){sqlSeen=sql;return{bind(...params){binds=params;return{
+      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
+      async first(){if(sql.includes("pw_workspace_zones"))return params[0]==="w1"&&params[1]==="zone-a"&&params[2]==="cloudflare_access"&&params[3]==="user-a"?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null;return null}
+    }}}}
+  };
+}
+const envBase= db=>({ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:db});
+
+test("PortWay knowledge RAG rejects missing, malformed and non-object query bodies",async()=>{
+  const env={ALLOWED_ORIGINS:origin,KNOWLEDGE_DB:{}};
+  for(const body of ["","{","null","[]","{}",JSON.stringify({query:" "})]){
+    const response=await worker.fetch(request(body,null),env,{});
+    assert.equal(response.status,400);
+  }
+});
+
+test("RAG search filters approved, RAG-enabled HTTPS records inside exact workspace and zone",async()=>withJwks(async()=>{
+  const db=makeDb(),env=envBase(db);
+  for(const query of ["P101","WTO","thuan loi thuong mai","Tổ chức Thương mại Thế giới"]){
+    const response=await worker.fetch(request(JSON.stringify({workspace_id:"w1",zone_key:"zone-a",query})),env,{});
+    assert.equal(response.status,200,query);
+    const payload=await response.json();
+    assert.equal(payload.count,1,query);
+    assert.equal(payload.records[0].id,"P101",query);
+  }
+  assert.match(db.sql,/workspace_id = \? AND zone_key = \?/);
+  assert.match(db.sql,/approval_status = 'approved'/);
+  assert.match(db.sql,/rag_enabled = 1/);
+  assert.deepEqual(db.binds,["w1","zone-a"]);
+}));
+
+test("knowledge search fails closed without D1 or Access and rejects foreign origins",async()=>{
+  const noDb=await worker.fetch(request(JSON.stringify({query:"ports",workspace_id:"w1",zone_key:"zone-a"})),{ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience},{});
+  assert.equal(noDb.status,503);
+  const noAccess=await worker.fetch(request(JSON.stringify({query:"ports",workspace_id:"w1",zone_key:"zone-a"}),null),{...envBase(makeDb())},{});
+  assert.equal(noAccess.status,401);
+  const foreign=new Request("https://worker.example/api/knowledge/search",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://evil.example"},body:JSON.stringify({query:"ports",workspace_id:"w1",zone_key:"zone-a"})});
+  assert.equal((await worker.fetch(foreign,{...envBase(makeDb())},{})).status,403);
+});
+
+test("research-assist uses verified workspace-zone RAG and preserves conservative evidence provenance",async()=>withJwks(async()=>{
+  let messages;
+  const records=[
+    {...rows[0],claim:"Synthetic claim",summary:"Synthetic summary",evidence_status:"verified_primary",source_title:"Official notice",source_organization:"Regulator",published_at:"2026-01-01",effective_at:"2026-02-01",last_checked_at:"2026-03-01",reviewer:"reviewer-a",confidence_rationale:"Primary source",counter_evidence:"",unknowns:""},
+    {id:"inference",title:"Inference record",geography:"Vietnam",claim:"Synthetic inference",summary:"Derived",body:"SYNTHETIC_INFERENCE_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",evidence_status:"inference",source_title:"Analysis",source_organization:"Research desk",source_url:"https://source.example/analysis",last_checked_at:"2026-03-01",confidence_rationale:"Analytical interpretation",counter_evidence:"Alternative explanation",unknowns:"Not independently confirmed"},
+    {id:"unknown",title:"Unknown record",geography:"Vietnam",claim:"Unverified claim",summary:"Unknown",body:"SYNTHETIC_UNKNOWN_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",source_url:"https://source.example/unknown"}
+  ];
+  const db={
+    prepare(sql){return{bind(...params){return{
+      async all(){return{results:records.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1)}},
+      async first(){return sql.includes("pw_workspace_zones")?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null}
+    }}}}
+  };
+  const env={...envBase(db),AI_MODEL:"test-model",AI:{run:async(_model,args)=>{messages=args.messages;return{response:"Kết quả tham khảo."}}}};
+  const response=await worker.fetch(new Request("https://worker.example/api/research-assist",{
+    method:"POST",headers:{Origin:origin,"Content-Type":"application/json","Cf-Access-Jwt-Assertion":assertion},
+    body:JSON.stringify({question:"synthetic",workspace_id:"w1",zone_key:"zone-a"})
+  }),env,{});
+  assert.equal(response.status,200);
+  assert.match(messages[0].content,/classification ĐÃ XÁC NHẬN/);
+  assert.match(messages[0].content,/classification NHẬN ĐỊNH/);
+  assert.match(messages[0].content,/classification CHƯA XÁC NHẬN/);
+  assert.match(messages[0].content,/Counter-evidence: Alternative explanation/);
+  const payload=await response.json();
+  assert.equal(payload.knowledge_sources[0].classification,"ĐÃ XÁC NHẬN");
+  assert.equal(payload.knowledge_sources[1].classification,"NHẬN ĐỊNH");
+  assert.equal(payload.knowledge_sources[2].classification,"CHƯA XÁC NHẬN");
+  assert.equal(payload.knowledge_sources[0].source_title,"Official notice");
+  assert.equal(payload.knowledge_sources[0].last_checked_at,"2026-03-01");
+}));
+
+`````
+
+### TEST SOURCE: `tests/p0-workspace-onboarding.test.mjs`
+
+Blob SHA: `2854bca653e152b2c3282b3ee87ef8425270252e`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/tests/p0-workspace-onboarding.test.mjs
+
+`````javascript
+import test from "node:test";
+import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
+import worker from "../worker.js";
+
+const env = {
+  ALLOWED_ORIGINS: "https://example.com",
+  ACCESS_ISSUER: "https://test-team.cloudflareaccess.com",
+  ACCESS_AUD: "workspace-audience"
+};
+const b64 = value => Buffer.from(typeof value === "string" ? value : JSON.stringify(value)).toString("base64url");
+const pair = await webcrypto.subtle.generateKey(
+  { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: "SHA-256" },
+  true, ["sign", "verify"]
+);
+const jwk = await webcrypto.subtle.exportKey("jwk", pair.publicKey);
+Object.assign(jwk, { kid: "workspace-test-key", alg: "RS256", use: "sig" });
+async function token(subject = "verified-owner") {
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64({ alg: "RS256", typ: "JWT", kid: jwk.kid });
+  const payload = b64({ iss: env.ACCESS_ISSUER, aud: env.ACCESS_AUD, sub: subject, exp: now + 300, nbf: now - 5, email: "owner@example.com", email_verified: true });
+  const signingInput = header + "." + payload;
+  const signature = await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(signingInput));
+  return signingInput + "." + Buffer.from(signature).toString("base64url");
+}
+const withJwks = async fn => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async url => {
+    assert.equal(url, env.ACCESS_ISSUER + "/cdn-cgi/access/certs");
+    return Response.json({ keys: [jwk] });
+  };
+  try { return await fn(); } finally { globalThis.fetch = original; }
+};
+const request = (body, assertion) => new Request("https://worker.example/api/workspaces", {
+  method: "POST",
+  headers: { Origin: "https://example.com", "Content-Type": "application/json", ...(assertion ? { "Cf-Access-Jwt-Assertion": assertion } : {}) },
+  body
+});
+const fakeDb = ({ batchError = null } = {}) => {
+  const statements = [];
+  return {
+    statements,
+    prepare(sql) { return { bind(...params) { statements.push({ sql, params }); return { sql, params }; } }; },
+    async batch(items) { if (batchError) throw batchError; assert.equal(items.length, 4); return items.map(() => ({ success: true })); }
+  };
+};
+
+test("POST workspace creates workspace and owner membership from verified Access subject", async () => withJwks(async () => {
+  const db = fakeDb();
+  const response = await worker.fetch(request(JSON.stringify({ display_name: "CAMIL Pilot", owner_subject: "attacker", workspace_id: "victim" }), await token()), { ...env, KNOWLEDGE_DB: db }, {});
+  assert.equal(response.status, 201);
+  const data = await response.json();
+  assert.equal(data.workspace.display_name, "CAMIL Pilot");
+  assert.equal(data.workspace.role, "owner");
+  assert.match(data.workspace.id, /^[0-9a-f-]{36}$/i);
+  assert.equal(db.statements.length, 4);
+  assert.match(db.statements[0].sql, /INSERT INTO pw_workspaces/);
+  assert.deepEqual(db.statements[0].params.slice(1), ["CAMIL Pilot", "verified-owner", "cloudflare_access"]);
+  assert.match(db.statements[1].sql, /INSERT INTO pw_workspace_members/);
+  assert.deepEqual(db.statements[1].params, [data.workspace.id, "verified-owner", "cloudflare_access"]);
+  assert.match(db.statements[1].sql, /'owner', 'active'/);
+  assert.match(db.statements[2].sql, /INSERT INTO pw_workspace_zones/);
+  assert.deepEqual(db.statements[2].params, [data.workspace.id]);
+  assert.match(db.statements[3].sql, /INSERT INTO pw_workspace_zone_members/);
+  assert.deepEqual(db.statements[3].params, [data.workspace.id, "verified-owner", "cloudflare_access"]);
+}));
+
+test("rejects missing Access assertion and ignores spoofed identity headers", async () => withJwks(async () => {
+  const missing = await worker.fetch(new Request("https://worker.example/api/workspaces", { method: "POST", headers: { Origin: "https://example.com", "Content-Type": "application/json", "X-Email": "owner@example.com", "X-Workspace-Id": "victim" }, body: JSON.stringify({ display_name: "Attacker workspace" }) }), { ...env, KNOWLEDGE_DB: fakeDb() }, {});
+  assert.equal(missing.status, 401);
+}));
+
+test("rejects malformed JSON and invalid workspace names", async () => withJwks(async () => {
+  const db = fakeDb();
+  const assertion = await token();
+  for (const body of ["{", "null", "[]", JSON.stringify({ display_name: "  " }), JSON.stringify({ display_name: "x".repeat(121) })]) {
+    const response = await worker.fetch(request(body, assertion), { ...env, KNOWLEDGE_DB: db }, {});
+    assert.equal(response.status, 400);
+  }
+  assert.equal(db.statements.length, 0);
+}));
+
+test("returns a safe conflict when owner already has a workspace", async () => withJwks(async () => {
+  const db = fakeDb({ batchError: new Error("UNIQUE constraint failed: pw_workspaces.identity_provider, pw_workspaces.owner_subject") });
+  const response = await worker.fetch(request(JSON.stringify({ display_name: "Second workspace" }), await token()), { ...env, KNOWLEDGE_DB: db }, {});
+  assert.equal(response.status, 409);
+  assert.doesNotMatch(await response.text(), /UNIQUE|SQL|verified-owner/);
+}));
+
+test("fails closed when staging D1 is unavailable", async () => withJwks(async () => {
+  const response = await worker.fetch(request(JSON.stringify({ display_name: "Pilot" }), await token()), env, {});
+  assert.equal(response.status, 503);
+}));
+
+`````
+
+### TEST SOURCE: `tests/si-security-review.test.mjs`
+
+Blob SHA: `62e6689cd81c221499c43aa2fe61345cc54fc2ab`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/tests/si-security-review.test.mjs
+
+`````javascript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
+import worker from '../worker.js';
+
+const issuer='https://test-team.cloudflareaccess.com';
+const audience='workspace-audience';
+const pair=await webcrypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk=await webcrypto.subtle.exportKey('jwk',pair.publicKey);
+Object.assign(jwk,{kid:'security-review-key',alg:'RS256',use:'sig'});
+const b64=value=>Buffer.from(typeof value==='string'?value:JSON.stringify(value)).toString('base64url');
+const now=Math.floor(Date.now()/1000);
+const jwtHeader=b64({alg:'RS256',typ:'JWT',kid:jwk.kid});
+const jwtPayload=b64({iss:issuer,aud:audience,sub:'user-a',exp:now+86400*365,nbf:now-86400*60,email:'user-a@example.com',email_verified:true});
+const signingInput=jwtHeader+'.'+jwtPayload;
+const signature=await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(signingInput));
+const accessToken=signingInput+'.'+Buffer.from(signature).toString('base64url');
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async(url,options)=>{
+  if(String(url)===issuer+'/cdn-cgi/access/certs')return Response.json({keys:[jwk]});
+  return originalFetch(url,options);
+};
+const scopedDb={
+  prepare(sql){return{bind(...params){return{
+    async first(){return sql.includes('pw_workspace_zones')&&params[0]==='w1'&&params[1]==='zone-a'&&params[2]==='cloudflare_access'&&params[3]==='user-a'?{workspace_id:'w1',zone_key:'zone-a',display_name:'Zone A',role:'owner'}:null;},
+    async all(){return{results:[]};}
+  }}}}
+};
+const env={ALLOWED_ORIGINS:'https://example.com',ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:scopedDb,PI_APP_NETWORK:'testnet',PI_APP_ID:'portway-test-app',PI_APP_ORIGIN:'https://example.com',AI_MODEL:'mock',AI:{run:async()=>({response:'Test answer'})}};
+const req=(path,body,headers={})=>{
+  let payload=body;
+  if((path.startsWith('/api/research-assist')||path.startsWith('/api/knowledge/search')||path.startsWith('/api/memory'))&&typeof body==='string'){
+    try{const parsed=JSON.parse(body);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){parsed.workspace_id??='w1';parsed.zone_key??='zone-a';payload=JSON.stringify(parsed)}}catch{}
+  }
+  if(path==='/api/mcp')path='/api/mcp?workspace_id=w1&zone_key=zone-a';
+  return new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com','Cf-Access-Jwt-Assertion':accessToken,...headers},body:payload});
+};
+test('missing Pi token rejected',async()=>assert.equal((await worker.fetch(req('/api/pi/verify','{}'),env,{})).status,401));
+test('invalid research body rejected',async()=>{for(const body of ['null','[]','{','{}'])assert.equal((await worker.fetch(req('/api/research-assist',body),env,{})).status,400)});
+test('AI response and provider error',async()=>{const r=await worker.fetch(req('/api/research-assist',JSON.stringify({question:'Test logistics'})),env,{});assert.equal(r.status,200);assert.equal((await r.json()).answer,'Test answer');const bad={...env,AI:{run:async()=>{throw Error('mock failure')}}};assert.equal((await worker.fetch(req('/api/research-assist',JSON.stringify({question:'Test logistics'})),bad,{})).status,502)});
+test('untrusted origin rejected',async()=>assert.equal((await worker.fetch(req('/api/pi/verify','{}',{Origin:'https://evil.example'}),env,{})).status,403));
+
+test('knowledge search rejects malformed JSON objects',async()=>{for(const body of ['null','[]','{','{}']){const request=new Request('https://worker.example/api/knowledge/search',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com'},body});const response=await worker.fetch(request,{ALLOWED_ORIGINS:'https://example.com',KNOWLEDGE_DB:{}},{});assert.equal(response.status,400);}});
+
+test('RAG uses bound parameters and approved HTTPS nonempty source filters',async()=>{let sql,params;const record={title:'Test logistics',approval_status:'approved',source_url:'https://example.com/source',body:'Synthetic evidence'};const db={prepare:s=>{sql=s;return {bind:(...values)=>({all:async()=>({results:[{...record,rag_enabled:1,workspace_id:'w1',zone_key:'zone-a'}]}),first:async()=>({workspace_id:'w1',zone_key:'zone-a',display_name:'Zone A',role:'owner'})})}}};const response=await worker.fetch(req('/api/knowledge/search',JSON.stringify({query:'logistics'})),{...env,KNOWLEDGE_DB:db},{});assert.equal(response.status,200);assert.equal((await response.json()).count,1);assert.match(sql,/approval_status = 'approved'/);assert.match(sql,/source_url LIKE 'https:\/\/%'/);assert.match(sql,/trim\(body\) <> ''/);assert.match(sql,/LIMIT 500/);assert.ok(!sql.includes('logistics'));});
+
+test('storage diagnostics read only and fail closed',async()=>{const request=(token='test-read-token')=>new Request('https://worker.example/api/diagnostics/storage',{headers:{Origin:'https://example.com',Authorization:'Bearer '+token}});const protectedEnv={...env,MCP_READ_TOKEN:'test-read-token'};const db={prepare:()=>({first:async()=>({total:2})})};const kv={get:async()=>null,put:async()=>assert.fail('Unexpected write'),delete:async()=>assert.fail('Unexpected delete')};assert.equal((await worker.fetch(request('wrong'),{...protectedEnv,KNOWLEDGE_DB:{prepare:()=>assert.fail('Unauthorized read')}},{})).status,401);assert.equal((await worker.fetch(request(),env,{})).status,401);const good=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:kv},{});assert.equal(good.status,200);assert.equal((await good.json()).rag_eligible,2);const missing=await worker.fetch(request(),protectedEnv,{});assert.equal(missing.status,503);const failed=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:{get:async()=>{throw Error('outage')}}},{});assert.equal(failed.status,503);});
+
+import {preferenceMemory,memoryContext} from "../modules/memory.mjs";
+test("PORTWAY memory isolation consent TTL and outage",async()=>{const data=new Map();const env={MEMORY_KV:{get:async k=>data.get(k),put:async(k,v,o)=>{assert.equal(o.expirationTtl,2592000);data.set(k,JSON.parse(v));},delete:async k=>data.delete(k)}};await assert.rejects(preferenceMemory(env,"a",{action:"save",preferences:{language:"vi"}}));await preferenceMemory(env,"a",{action:"save",consent:true,preferences:{language:"vi"}});assert.deepEqual((await preferenceMemory(env,"b",{action:"read",consent:true})).preferences,{});await preferenceMemory(env,"a",{action:"save",consent:true,preferences:{language:"en"},workspace_id:"w1",zone_key:"zone-a"});assert.deepEqual((await preferenceMemory(env,"a",{action:"read",consent:true,workspace_id:"w1",zone_key:"zone-b"})).preferences,{});assert.deepEqual((await preferenceMemory(env,"a",{action:"read",consent:true,workspace_id:"w1",zone_key:"zone-a"})).preferences,{language:"en"});await assert.rejects(preferenceMemory(env,"a",{action:"save",consent:true,preferences:{secret:"x"}}));const req=new Request("https://example.com",{headers:{Authorization:"Bearer example-token-long-enough"}});const identity=async()=>Response.json({uid:"a"});assert.match(await memoryContext(req,env,true,identity),/language/);assert.equal(await memoryContext(req,env,false,identity),"");assert.equal(await memoryContext(req,env,true,async()=>{throw Error("offline")}),"");assert.equal(await memoryContext(req,env,true,async()=>new Response("",{status:401})),"");assert.equal(await memoryContext(req,{MEMORY_KV:{get:async()=>{throw Error("offline")}}},true,identity),"");await preferenceMemory(env,"a",{action:"delete"});assert.equal(await memoryContext(req,env,true,identity),"");});
+
+test("Chat only receives consented verified preferences",async()=>{const original=globalThis.fetch;let identityCalls=0,reads=0,prompt="";try{globalThis.fetch=async()=>{identityCalls++;return Response.json({uid:"test-user"});};const e={...env,MEMORY_KV:{get:async k=>{reads++;assert.equal(k,"portway:preferences:v2:w1:zone-a:test-user");return {language:"en"};}},AI:{run:async(m,p)=>{prompt=p.messages[0].content;return {response:"OK"};}}};const chat=async(consent,token=true)=>worker.fetch(req("/api/research-assist",JSON.stringify({question:"Logistics",memoryConsent:consent}),token?{Authorization:"Bearer synthetic-token-long-enough"}:{}),e,{});assert.equal((await chat(false)).status,200);assert.equal(identityCalls,0);assert.equal(reads,0);assert.doesNotMatch(prompt,/"language":"en"/);assert.equal((await chat(true,false)).status,200);assert.equal(reads,0);assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.match(prompt,/"language":"en"/);globalThis.fetch=async()=>new Response("",{status:401});assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.doesNotMatch(prompt,/"language":"en"/);}finally{globalThis.fetch=original;}});
+
+test('GET diagnostics preflight permits authorization',async()=>{const r=await worker.fetch(new Request('https://worker.example/api/diagnostics/storage',{method:'OPTIONS',headers:{Origin:'https://example.com','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'authorization'}}),env,{});assert.equal(r.status,204);assert.match(r.headers.get('Access-Control-Allow-Methods'),/GET/);assert.match(r.headers.get('Access-Control-Allow-Headers'),/Authorization/i);});
+
+test('MCP route authenticates and filters records within the verified workspace zone',async()=>{
+ const token='synthetic-mcp-token'; let reads=0;
+ const records=[
+  {id:'A1',title:'Approved logistics',approval_status:'approved',rag_enabled:1,workspace_id:'w1',zone_key:'zone-a',source_url:'https://example.com/source',body:'Synthetic approved logistics evidence'},
+  {id:'D1',title:'Draft logistics',approval_status:'draft',rag_enabled:0,workspace_id:'w1',zone_key:'zone-a',source_url:'https://example.com/draft',body:'Draft logistics'},
+  {id:'U1',title:'Unsafe logistics',approval_status:'approved',rag_enabled:1,workspace_id:'w1',zone_key:'zone-a',source_url:'http://example.com',body:'Unsafe logistics'},
+  {id:'B1',title:'Foreign zone logistics',approval_status:'approved',rag_enabled:1,workspace_id:'w1',zone_key:'zone-b',source_url:'https://example.com/other',body:'Foreign zone'}
+ ];
+ const db={prepare:sql=>({bind:(...params)=>({
+  first:async()=>({workspace_id:'w1',zone_key:'zone-a',display_name:'Zone A',role:'owner'}),
+  all:async()=>{reads++;return{results:records.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==='approved'&&row.rag_enabled===1)}}
+ })})};
+ const e={...env,MCP_READ_TOKEN:token,KNOWLEDGE_DB:db};
+ const call=(method,params={},auth=token,origin='https://example.com')=>worker.fetch(req('/api/mcp',JSON.stringify({jsonrpc:'2.0',id:1,method,params}),{Authorization:'Bearer '+auth,Origin:origin}),e,{});
+ assert.equal((await call('tools/list',{},'wrong')).status,401);
+ assert.equal((await call('tools/list',{},token,'https://evil.example')).status,403);
+ const list=await (await call('tools/list')).json();assert.equal(list.result.tools.length,1);assert.equal(list.result.tools[0].annotations.readOnlyHint,true);
+ assert.equal((await (await call('tools/call',{name:'delete',arguments:{query:'logistics'}})).json()).error.code,-32602);
+ assert.equal(reads,0);
+ const result=await (await call('tools/call',{name:'search_knowledge',arguments:{query:'logistics'}})).json();
+ const found=JSON.parse(result.result.content[0].text).records;assert.equal(found.length,1);assert.equal(found[0].title,'Approved logistics');assert.equal(reads,1);
+});
+
+import { reviewDueKnowledge } from '../modules/knowledge-cron.mjs';
+test('Cron review is bounded and read only',async()=>{let sql;const e={KNOWLEDGE_DB:{prepare:s=>{sql=s;return {all:async()=>({results:[{id:'synthetic'}]})}}}};assert.deepEqual(await reviewDueKnowledge(e),{due:1,record_ids:['synthetic']});assert.match(sql,/^SELECT /);assert.match(sql,/LIMIT 20/);assert.match(sql,/review_due_at/);await assert.rejects(reviewDueKnowledge({}));await assert.rejects(reviewDueKnowledge({KNOWLEDGE_DB:{prepare:()=>{throw Error('offline')}}}));let pending;await worker.scheduled({},e,{waitUntil:p=>{pending=p}});await pending;});
+
+import { portwayDateICT } from '../frontend/lib/portway/as-of.mjs';
+test('ICT server date changes at 17:00 UTC, including month and year rollover', () => {
+  for (const [instant, expected] of [
+    ['2026-11-27T16:59:59.999Z', '2026-11-27'],
+    ['2026-11-27T17:00:00.000Z', '2026-11-28'],
+    ['2026-11-30T17:00:00.000Z', '2026-12-01'],
+    ['2026-12-31T16:59:59.999Z', '2026-12-31'],
+    ['2026-12-31T17:00:00.000Z', '2027-01-01'],
+  ]) assert.equal(portwayDateICT(new Date(instant)), expected);
+});
+
+test('Worker research prompt uses trusted server ICT date before curated/user data', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-27T17:00:00.000Z') });
+  const checkedEnv = { ...env, AI: { run: async (_model, options) => {
+    const [system, user] = options.messages;
+    assert.match(system.content, /^Không cung cấp tư vấn đầu tư/);
+    assert.match(system.content, /Ngày tham chiếu do máy chủ xác định: 2026-11-28 \(Asia\/Ho_Chi_Minh, ICT\/UTC\+07:00\)/);
+    assert.match(system.content, /không phải bằng chứng dữ kiện bên ngoài đã được cập nhật/);
+    assert.doesNotMatch(system.content, /1970-01-01/);
+    assert.match(user.content, /1970-01-01/);
+    return { response: 'Synthetic answer' };
+  } } };
+  const response = await worker.fetch(req('/api/research-assist', JSON.stringify({ question: 'Hôm nay? Client date: 1970-01-01', today: '1970-01-01' })), checkedEnv, {});
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).answer, 'Synthetic answer');
+});
+
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+
+test('RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source', async () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    for (const migration of ['0001_knowledge.sql','0002_commercial_workspace.sql','0003_trade_evidence.sql','0004_workspace_zone_guardrails.sql']) {
+      db.exec(readFileSync(new URL('../migrations/'+migration, import.meta.url), 'utf8'));
+    }
+    db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace','user-a')").run();
+    db.prepare("INSERT INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES('w1','user-a','cloudflare_access','owner','active')").run();
+    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A'),('w1','zone-b','Zone B')").run();
+    db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w1','zone-a','user-a','cloudflare_access','owner','active')").run();
+    const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,entities,approval_status,rag_enabled,evidence_status,modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    const source = ['Trade Facilitation Agreement', 'World Trade Organization', 'https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm'];
+    insert.run('P101','w1','zone-a','Hiệp định Thuận lợi hóa Thương mại','Hồ sơ tham chiếu tổng hợp.','Trade Facilitation Agreement','World Trade Organization',source[2],'WTO Tổ chức Thương mại Thế giới','approved',1,'unknown','2026-11-01');
+    insert.run('draft','w1','zone-a','Mục chưa duyệt','WTO logistics draft',source[0],source[1],source[2],'WTO','draft',0,'unknown','2026-11-28');
+    insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','WTO','approved',1,'unknown','2026-11-28');
+    insert.run('blank','w1','zone-a','Mục trống','   ',...source,'WTO','approved',1,'unknown','2026-11-28');
+    insert.run('generic','w1','zone-a','Port logistics','Thông tin logistics.','Logistics data','Other publisher','https://example.invalid/port','logistics','approved',1,'unknown','2026-11-28');
+    insert.run('foreign','w1','zone-b','Foreign logistics','WTO other zone',...source,'WTO','approved',1,'unknown','2026-11-28');
+    const d1 = { prepare: sql => ({ bind: (...params) => ({
+      all: async () => ({ results: db.prepare(sql).all(...params) }),
+      first: async () => db.prepare(sql).get(...params) || null
+    }) }) };
+    const query = async q => {
+      const result=await worker.fetch(req('/api/knowledge/search',JSON.stringify({query:q})),{...env,KNOWLEDGE_DB:d1},{});
+      assert.equal(result.status,200);
+      return (await result.json()).records;
+    };
+    for(const q of ['WTO','WTO?','World Trade Organization','Tổ chức Thương mại Thế giới','to chuc thuong mai the gioi']){
+      const found=await query(q);assert.deepEqual(found.map(x=>x.id),['P101'],q);
+      assert.equal(found[0].evidence_status,'unknown');
+    }
+    assert.deepEqual((await query('logistics WTO')).map(x=>x.id),['generic','P101']);
+    assert.deepEqual((await query('wtoexample')).map(x=>x.id),[]);
+  } finally { db.close(); }
+});
+
+test('Pi verification distinguishes explicit upstream rejection, outage, and invalid identity', async () => {
+  const original = globalThis.fetch;
+  const authorization = 'Bearer synthetic-opaque-not-real';
+  const verify = () => worker.fetch(req('/api/pi/verify', '{}', {Authorization:authorization}),env,{});
+  try {
+    const scenarios = [
+      [() => new Response('', {status:401}), 401, 'PI_AUTH_REJECTED'],
+      [() => new Response('', {status:302,headers:{Location:'https://redirect.test/identity'}}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('', {status:403}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('', {status:429}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('', {status:503}), 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => { throw new Error('timeout'); }, 502, 'PI_UPSTREAM_UNAVAILABLE'],
+      [() => new Response('invalid JSON'), 502, 'PI_INVALID_IDENTITY'],
+      [() => Response.json({user:{}}), 502, 'PI_INVALID_IDENTITY'],
+    ];
+    for (const [upstream, status, code] of scenarios) {
+      let calls = 0;
+      globalThis.fetch = async (url, options) => {
+        assert.equal(url, 'https://api.minepi.com/v2/me');
+        assert.equal(options.headers.Authorization, authorization);
+        assert.equal(options.redirect, 'manual');
+        calls++;
+        assert.ok(options.signal instanceof AbortSignal);
+        return upstream();
+      };
+      const response = await verify();
+      const body = await response.json();
+      assert.equal(response.status, status);
+      assert.equal(body.code, code);
+      assert.notEqual(body.verified, true);
+      assert.equal(JSON.stringify(body).includes(authorization), false);
+      assert.equal(calls, 1);
+    }
+    globalThis.fetch = async () => Response.json({uid:'test-pioneer',username:'test'});
+    const response = await verify();
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {verified:true,network:'testnet',user:{uid:'test-pioneer',username:'test'}});
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+
+test('redirected Pi identity cannot read Memory or add preferences to chat', async () => {
+  const original = globalThis.fetch;
+  let upstreamCalls = 0;
+  let kvCalls = 0;
+  const headers = {Authorization:'Bearer synthetic-opaque-not-real'};
+  const e = {...env, MEMORY_KV:{get:async()=>{kvCalls++;throw Error('unexpected KV read');}}};
+  try {
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, 'https://api.minepi.com/v2/me');
+      assert.equal(options.redirect, 'manual');
+      upstreamCalls++;
+      return new Response('', {status:307, headers:{Location:'https://redirect.test/private'}});
+    };
+    const read = await worker.fetch(req('/api/memory', '{"action":"read","consent":true}', headers),e,{});
+    assert.equal(read.status, 502);
+    assert.equal(read.headers.get('cache-control'), 'no-store');
+    assert.equal(await memoryContext(req('/api/research-assist','{}',headers),e,true), '');
+    assert.equal(upstreamCalls,2);
+    assert.equal(kvCalls,0);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+`````
