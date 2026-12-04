@@ -163,6 +163,7 @@ test("knowledge review rejects self-approval and concurrent duplicate transition
   const db = new DatabaseSync(":memory:");
   try {
     for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    seedKnowledgeZone(db);
     const adapter=sqliteD1(db);
     db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("self","w1","zone-a","Self","Body","https://example.com","needs_review","reviewer-A");
