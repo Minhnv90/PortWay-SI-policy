@@ -1,9 +1,9 @@
-const ZONE_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+const ZONE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 const VALID_ROLES = new Set(["owner","admin","analyst","sales","viewer"]);
 
 export function normalizeZoneKey(value) {
   if (typeof value !== "string") return null;
-  const zone = value.trim().toLowerCase();
+  const zone = value.trim();
   return ZONE_PATTERN.test(zone) ? zone : null;
 }
 
