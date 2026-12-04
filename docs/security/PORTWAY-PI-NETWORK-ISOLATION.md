@@ -29,7 +29,7 @@ Never store real keys in source control. Do not reuse API keys, app wallets, D1 
 ## Runtime enforcement
 
 - `GET /api/pi/config` returns the server-selected `network` and `sandbox` only when the request Origin exactly matches `PI_APP_ORIGIN`.
-- The frontend calls `Pi.init({ version: "2.0", sandbox })` using this server response. A query-string flag cannot select or override the network.
+- The frontend API base is selected by `window.PORTWAY_API_BASE` or the `portway-api-base` meta tag. The Testnet build points only to the Testnet Worker; the Mainnet build must point only to the Mainnet Worker.\n- The frontend calls `Pi.init({ version: "2.0", sandbox })` using the server response. A query-string flag cannot select or override the network.
 - `POST /api/pi/verify` checks the same exact origin/network configuration before verifying the bearer token with the official Platform API `GET https://api.minepi.com/v2/me`.
 - The Platform API's `/me` URL is common to the documented Platform API; do not invent a separate Testnet identity endpoint. The network boundary comes from the immutable Developer Portal app registration plus separate app IDs, origins, Worker deployments, and secrets.
 - Memory endpoints are also gated by the configured app network and exact origin.
