@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { resolve } from "node:path";
 import { normalizeZoneKey, resolveWorkspaceZone, piEnvironment, classifyAdviceRequest } from "../modules/portway-guardrails.mjs";
 import { handleTradeEvidence } from "../modules/trade-evidence.mjs";
@@ -169,23 +171,32 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
   } finally { db.close(); }
 });
 
-test("knowledge review rejects self-approval and concurrent duplicate transitions", async () => {
-  const db = new DatabaseSync(":memory:");
+test("knowledge review rejects self-approval and serializes competing reviewers across two SQLite connections", async () => {
+  const directory=mkdtempSync(join(tmpdir(),"portway-review-race-"));
+  const path=join(directory,"portway.sqlite");
+  const db1=new DatabaseSync(path);
+  let db2;
   try {
-    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
-    seedKnowledgeZone(db);
-    const adapter=sqliteD1(db);
-    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+    db1.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;");
+    for (const file of migrationPaths) db1.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    seedKnowledgeZone(db1);
+    db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("self","w1","zone-a","Self","Body","https://example.com","needs_review","reviewer-A");
-    const self=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"self",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-A",action:"approve",rag_enabled:true});
+    const self=await transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"self",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-A",action:"approve",rag_enabled:true});
     assert.equal(self.kind,"self_approval");
-    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+    db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("race","w1","zone-a","Race","Body","https://example.com","needs_review","admin-A");
+    db2=new DatabaseSync(path);
+    db2.exec("PRAGMA busy_timeout=5000;");
     const attempts=await Promise.all([
-      transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:00.000Z"}),
-      transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:01.000Z"})
+      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:00.000Z"}),
+      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db2)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:01.000Z"})
     ]);
     assert.deepEqual(attempts.map(item=>item.kind).sort(),["conflict","reviewed"]);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='race'").get().n,1);
-  } finally { db.close(); }
+    assert.equal(db1.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='race'").get().n,1);
+  } finally {
+    db2?.close();
+    db1.close();
+    rmSync(directory,{recursive:true,force:true});
+  }
 });
