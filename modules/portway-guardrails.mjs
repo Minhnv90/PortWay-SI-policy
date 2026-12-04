@@ -37,12 +37,11 @@ export function piEnvironment(env, origin) {
 }
 
 const ADVICE_PATTERNS = [
-  /(?:n[eê]n|c[oó] n[eê]n|mua|b[aá]n|r[oó]t v[oó]n|xu[oố]ng ti[eề]n|ph[aâ]n b[oổ]|t[ií]n d[uụ]ng|l[aã]i su[aấ]t|roi|đ[aầ]u t[uư])/iu,
-  /(?:tư v[aấ]n|h[aã]y|c[oó] n[eê]n|n[eê]n|recommend|should i|buy|sell|invest|investment advice)/iu
+  /(?:tư vấn|có nên|nên|recommend|should i|what should i|buy or sell|mua hay bán|có nên mua|có nên bán).{0,90}(?:đầu tư|mua|bán|token|coin|crypto|cổ phiếu|trái phiếu|roi|lợi nhuận|invest)/iu,
+  /(?:buy|sell|invest|investment advice).{0,90}(?:token|stock|bond|coin|crypto|rwa|asset)/iu
 ];
-const LEGAL_ADVICE = /(?:tư v[aấ]n|h[aã]y|c[oó] n[eê]n|n[eê]n|recommend|should i).{0,50}(?:ph[aá]p l[yý]|lu[aậ]t|ki[eệ]n|h[oợ]p đ[oồ]ng|gi[aấ]y ph[eé]p)/iu;
-const RWA_ADVICE = /(?:tư v[aấ]n|h[aã]y|c[oó] n[eê]n|n[eê]n|recommend|should i).{0,70}(?:rwa|token h[oó]a|t[aà]i s[aả]n s[oố])/iu;
-
+const LEGAL_ADVICE = /(?:tư vấn|hãy|có nên|nên|recommend|should i).{0,50}(?:pháp lý|luật|kiện|hợp đồng|giấy phép)/iu;
+const RWA_ADVICE = /(?:tư vấn|hãy|có nên|nên|recommend|should i).{0,70}(?:rwa|token hóa|tài sản số)/iu;
 export function classifyAdviceRequest(question) {
   const value = typeof question === "string" ? question.trim() : "";
   if (!value) return { blocked: false, category: null };
