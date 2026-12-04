@@ -80,7 +80,7 @@
 <section class="card"><h2>Chuẩn kiểm chứng PortWay SI</h2><ol><li><b>Nguồn:</b> ưu tiên văn bản chính thức, hồ sơ pháp lý, tài liệu kỹ thuật.</li><li><b>Trạng thái:</b> phân biệt Đã xác minh / Đang kiểm chứng / Suy luận / Tin đồn.</li><li><b>Bằng chứng:</b> hợp đồng, giấy phép, dữ liệu on-chain, lưu ký, kiểm toán.</li><li><b>Thời điểm:</b> ghi ngày công bố, ngày hiệu lực và thời điểm cập nhật.</li><li><b>Kết luận:</b> nêu điều đã biết, điều chưa biết và điều kiện cần để xác nhận.</li></ol><div class="notice">Không biến suy luận thành sự thật. Không đưa ra khuyến nghị đầu tư cá nhân hoặc dự báo chắc chắn.</div></section>
 </details><footer><a href="./privacy.html">Chính sách quyền riêng tư</a> · PortWay SI · Prototype. Nội dung phân tích chỉ phục vụ nghiên cứu và giáo dục.</footer>
 </main><script>
-let piUser=null;let piConfig=null;const portwayEndpoint=(window.PORTWAY_API_BASE||document.querySelector('meta[name="portway-api-base"]')?.content||window.location.origin).replace(/\\/$/,"");const $=id=>document.getElementById(id);
+let piUser=null;let piConfig=null;const portwayEndpoint=(window.PORTWAY_API_BASE||document.querySelector('meta[name="portway-api-base"]')?.content||window.location.origin).replace(/\/$/,"");const $=id=>document.getElementById(id);
 async function loadWorkspaceZones(workspaceId){
   const zoneSelect=$("zoneSelect");zoneSelect.innerHTML="";zoneSelect.disabled=true;
   if(!workspaceId){zoneSelect.add(new Option("Chọn workspace trước",""));return}
