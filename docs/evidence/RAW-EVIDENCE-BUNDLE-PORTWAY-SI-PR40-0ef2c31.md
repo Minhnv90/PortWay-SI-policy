@@ -1373,3 +1373,495 @@ export async function handleTradeEvidence(request, env, headers, dependencies = 
 }
 
 `````
+
+
+# Additional source files
+
+### SOURCE: `migrations/0001_knowledge.sql`
+
+Blob SHA: `d665e695f109e7d9a928669765a691b547385515`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/migrations/0001_knowledge.sql
+
+`````sql
+CREATE TABLE IF NOT EXISTS portway_knowledge (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '',
+  geography TEXT NOT NULL DEFAULT '',
+  entities TEXT NOT NULL DEFAULT '',
+  claim TEXT NOT NULL DEFAULT '',
+  summary TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL,
+  source_title TEXT NOT NULL DEFAULT '',
+  source_organization TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL DEFAULT '',
+  source_type TEXT NOT NULL DEFAULT '',
+  published_at TEXT NOT NULL DEFAULT '',
+  effective_at TEXT NOT NULL DEFAULT '',
+  retrieved_at TEXT NOT NULL DEFAULT '',
+  last_checked_at TEXT NOT NULL DEFAULT '',
+  legal_status TEXT NOT NULL DEFAULT '',
+  project_stage TEXT NOT NULL DEFAULT '',
+  designed_capacity TEXT NOT NULL DEFAULT '',
+  actual_throughput TEXT NOT NULL DEFAULT '',
+  evidence_status TEXT NOT NULL DEFAULT 'unknown',
+  confidence_rationale TEXT NOT NULL DEFAULT '',
+  counter_evidence TEXT NOT NULL DEFAULT '',
+  unknowns TEXT NOT NULL DEFAULT '',
+  reviewer TEXT NOT NULL DEFAULT '',
+  approval_status TEXT NOT NULL DEFAULT 'draft',
+  review_due_at TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  modified_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_portway_knowledge_status ON portway_knowledge(approval_status);
+CREATE INDEX IF NOT EXISTS idx_portway_knowledge_geo ON portway_knowledge(geography);
+CREATE INDEX IF NOT EXISTS idx_portway_knowledge_evidence ON portway_knowledge(evidence_status);
+`````
+
+### SOURCE: `migrations/0002_commercial_workspace.sql`
+
+Blob SHA: `94dcfcf36021c5c99a633312b210660deb858903`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/migrations/0002_commercial_workspace.sql
+
+`````sql
+-- PORTWAY SI commercial workspace schema.
+-- Staging migration only. Do not apply until tenant authentication and isolation tests are merged.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS pw_workspaces (
+  id TEXT PRIMARY KEY,
+  display_name TEXT NOT NULL,
+  owner_subject TEXT NOT NULL,
+  identity_provider TEXT NOT NULL DEFAULT 'external',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(identity_provider, owner_subject)
+);
+
+CREATE TABLE IF NOT EXISTS pw_workspace_members (
+  workspace_id TEXT NOT NULL,
+  member_subject TEXT NOT NULL,
+  identity_provider TEXT NOT NULL DEFAULT 'external',
+  role TEXT NOT NULL CHECK (role IN ('owner','admin','analyst','sales','viewer')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','revoked')),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id, identity_provider, member_subject),
+  FOREIGN KEY(workspace_id) REFERENCES pw_workspaces(id) ON DELETE CASCADE
+);
+
+-- Organization-level business records only. Avoid private personal contact enrichment.
+CREATE TABLE IF NOT EXISTS pw_organizations (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  legal_name TEXT NOT NULL,
+  trading_name TEXT NOT NULL DEFAULT '',
+  enterprise_id TEXT NOT NULL DEFAULT '',
+  website TEXT NOT NULL DEFAULT '',
+  public_business_email TEXT NOT NULL DEFAULT '',
+  public_switchboard TEXT NOT NULL DEFAULT '',
+  registered_address TEXT NOT NULL DEFAULT '',
+  operating_areas TEXT NOT NULL DEFAULT '',
+  service_categories TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL DEFAULT '',
+  source_checked_at TEXT NOT NULL DEFAULT '',
+  verification_status TEXT NOT NULL DEFAULT 'unverified'
+    CHECK (verification_status IN ('unverified','identity_checked','capability_checked','requires_direct_confirmation')),
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id) REFERENCES pw_workspaces(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_pw_org_workspace_name ON pw_organizations(workspace_id, legal_name);
+CREATE INDEX IF NOT EXISTS idx_pw_org_enterprise ON pw_organizations(workspace_id, enterprise_id);
+
+CREATE TABLE IF NOT EXISTS pw_lead_opportunities (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  organization_id TEXT NOT NULL,
+  target_service TEXT NOT NULL DEFAULT '',
+  target_lane TEXT NOT NULL DEFAULT '',
+  fit_score INTEGER NOT NULL DEFAULT 0 CHECK (fit_score BETWEEN 0 AND 100),
+  fit_rationale TEXT NOT NULL DEFAULT '',
+  buying_signal TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'discovered'
+    CHECK (status IN ('discovered','identity_checked','fit_review','contact_ready','contacted_by_owner','qualified','not_fit','opted_out')),
+  next_action TEXT NOT NULL DEFAULT '',
+  owner_member_subject TEXT NOT NULL DEFAULT '',
+  last_contacted_at TEXT NOT NULL DEFAULT '',
+  opt_out_at TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id,organization_id) REFERENCES pw_organizations(workspace_id,id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_pw_leads_pipeline ON pw_lead_opportunities(workspace_id,status,fit_score DESC);
+
+CREATE TABLE IF NOT EXISTS pw_partner_reviews (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  organization_id TEXT NOT NULL,
+  service_scope TEXT NOT NULL DEFAULT '',
+  geography TEXT NOT NULL DEFAULT '',
+  capability_evidence TEXT NOT NULL DEFAULT '',
+  license_evidence TEXT NOT NULL DEFAULT '',
+  insurance_evidence TEXT NOT NULL DEFAULT '',
+  references_evidence TEXT NOT NULL DEFAULT '',
+  open_questions TEXT NOT NULL DEFAULT '',
+  review_outcome TEXT NOT NULL DEFAULT 'requires_direct_confirmation'
+    CHECK (review_outcome IN ('confirmed','reported','not_found','requires_direct_confirmation')),
+  source_bundle TEXT NOT NULL DEFAULT '',
+  reviewer_subject TEXT NOT NULL DEFAULT '',
+  reviewed_at TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id,organization_id) REFERENCES pw_organizations(workspace_id,id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS pw_route_studies (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  origin TEXT NOT NULL,
+  destination TEXT NOT NULL,
+  cargo_description TEXT NOT NULL DEFAULT '',
+  hs_code TEXT NOT NULL DEFAULT '',
+  cargo_type TEXT NOT NULL DEFAULT '',
+  equipment TEXT NOT NULL DEFAULT '',
+  gross_weight_kg REAL,
+  shipment_window_start TEXT NOT NULL DEFAULT '',
+  shipment_window_end TEXT NOT NULL DEFAULT '',
+  incoterm TEXT NOT NULL DEFAULT '',
+  special_handling TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft'
+    CHECK (status IN ('draft','researching','provider_confirmation','ready_for_review','delivered','archived')),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id) REFERENCES pw_workspaces(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS pw_route_options (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  route_study_id TEXT NOT NULL,
+  sequence_no INTEGER NOT NULL,
+  mode TEXT NOT NULL CHECK (mode IN ('road','inland_waterway','sea','rail','air','multimodal')),
+  origin_node TEXT NOT NULL,
+  destination_node TEXT NOT NULL,
+  transfer_node TEXT NOT NULL DEFAULT '',
+  provider_name TEXT NOT NULL DEFAULT '',
+  transit_days_min REAL,
+  transit_days_max REAL,
+  transit_basis TEXT NOT NULL DEFAULT 'unknown'
+    CHECK (transit_basis IN ('quoted','estimated','unknown')),
+  cost_amount REAL,
+  cost_currency TEXT NOT NULL DEFAULT 'VND',
+  cost_basis TEXT NOT NULL DEFAULT 'unknown'
+    CHECK (cost_basis IN ('quoted','estimated','unknown')),
+  inclusions TEXT NOT NULL DEFAULT '',
+  exclusions TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL DEFAULT '',
+  quote_valid_until TEXT NOT NULL DEFAULT '',
+  assumptions TEXT NOT NULL DEFAULT '',
+  constraints TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  UNIQUE(workspace_id,route_study_id,sequence_no),
+  FOREIGN KEY(workspace_id,route_study_id) REFERENCES pw_route_studies(workspace_id,id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS pw_shipment_batches (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  label TEXT NOT NULL,
+  period_start TEXT NOT NULL DEFAULT '',
+  period_end TEXT NOT NULL DEFAULT '',
+  source_filename TEXT NOT NULL DEFAULT '',
+  data_classification TEXT NOT NULL DEFAULT 'customer_confidential'
+    CHECK (data_classification IN ('customer_confidential','restricted')),
+  retention_until TEXT NOT NULL DEFAULT '',
+  consent_record TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id) REFERENCES pw_workspaces(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS pw_shipment_metrics (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  batch_id TEXT NOT NULL,
+  shipment_reference TEXT NOT NULL DEFAULT '',
+  lane TEXT NOT NULL DEFAULT '',
+  mode TEXT NOT NULL DEFAULT '',
+  equipment TEXT NOT NULL DEFAULT '',
+  quantity REAL,
+  quantity_unit TEXT NOT NULL DEFAULT '',
+  logistics_cost REAL,
+  cost_currency TEXT NOT NULL DEFAULT 'VND',
+  transit_hours REAL,
+  dwell_hours REAL,
+  on_time INTEGER CHECK (on_time IN (0,1)),
+  empty_km REAL,
+  damage_claim_cost REAL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id,batch_id) REFERENCES pw_shipment_batches(workspace_id,id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_pw_metrics_batch ON pw_shipment_metrics(workspace_id,batch_id);
+
+`````
+
+### SOURCE: `migrations/0003_trade_evidence.sql`
+
+Blob SHA: `328c6bf458e9a94193cc5016d2a307d19209b6bb`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/migrations/0003_trade_evidence.sql
+
+`````sql
+-- PORTWAY SI trade evidence workflow. Apply only to isolated staging D1 after review.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS pw_trade_cases (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  case_type TEXT NOT NULL CHECK (case_type IN ('shipment','warehouse','receivable')),
+  case_reference TEXT NOT NULL,
+  location TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft'
+    CHECK (status IN ('draft','evidence_pending','under_review','ready_to_share','closed','disputed')),
+  notes TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  UNIQUE(workspace_id,case_reference),
+  FOREIGN KEY(workspace_id) REFERENCES pw_workspaces(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_pw_trade_cases_status ON pw_trade_cases(workspace_id,status,updated_at);
+
+CREATE TABLE IF NOT EXISTS pw_trade_evidence (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  case_id TEXT NOT NULL,
+  evidence_type TEXT NOT NULL,
+  issuer TEXT NOT NULL DEFAULT '',
+  source_reference TEXT NOT NULL DEFAULT '',
+  source_url TEXT NOT NULL DEFAULT '',
+  issue_date TEXT NOT NULL DEFAULT '',
+  received_at TEXT NOT NULL DEFAULT '',
+  file_name TEXT NOT NULL DEFAULT '',
+  file_sha256 TEXT NOT NULL DEFAULT '',
+  media_type TEXT NOT NULL DEFAULT '',
+  verification_status TEXT NOT NULL DEFAULT 'source_declared'
+    CHECK (verification_status IN ('not_checked','source_declared','counterparty_confirmed','independent_check_recorded','missing','rejected','expired')),
+  verification_method TEXT NOT NULL DEFAULT '',
+  verifier_label TEXT NOT NULL DEFAULT '',
+  verification_note TEXT NOT NULL DEFAULT '',
+  verified_at TEXT NOT NULL DEFAULT '',
+  sensitivity TEXT NOT NULL DEFAULT 'confidential'
+    CHECK (sensitivity IN ('internal','confidential','restricted')),
+  expiry_date TEXT NOT NULL DEFAULT '',
+  notes TEXT NOT NULL DEFAULT '',
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id,case_id) REFERENCES pw_trade_cases(workspace_id,id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_pw_trade_evidence_case ON pw_trade_evidence(workspace_id,case_id,created_at);
+
+CREATE TABLE IF NOT EXISTS pw_trade_audit_events (
+  id TEXT NOT NULL,
+  workspace_id TEXT NOT NULL,
+  actor_subject TEXT NOT NULL,
+  action TEXT NOT NULL,
+  object_type TEXT NOT NULL,
+  object_id TEXT NOT NULL,
+  metadata_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY(workspace_id,id),
+  FOREIGN KEY(workspace_id) REFERENCES pw_workspaces(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_pw_trade_audit_case ON pw_trade_audit_events(workspace_id,object_type,object_id,created_at);
+
+`````
+
+### SOURCE: `modules/memory.mjs`
+
+Blob SHA: `058e07725c2656c43232c62a159b6975018fc082`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/modules/memory.mjs
+
+`````javascript
+import { verifyPiIdentity } from "./pi-auth.mjs";
+const allowed={language:["vi","en"],format:["brief","detailed"],units:["metric","imperial"]};
+function clean(input){if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Invalid preferences");const out={};for(const [k,v] of Object.entries(input)){if(!Object.hasOwn(allowed,k)||!allowed[k].includes(v))throw Error("Unsupported preference");out[k]=v;}return out;}
+export async function preferenceMemory(env,uid,input){
+ if(!env.MEMORY_KV)throw Error("Memory unavailable");
+ if(typeof uid!=="string"||!uid||uid.length>256)throw Error("Verified identity required");
+ const workspaceId=typeof input.workspace_id==="string"?input.workspace_id.trim():"";
+ const zoneKey=typeof input.zone_key==="string"?input.zone_key.trim().toLowerCase():"";
+ if(Boolean(workspaceId)!==Boolean(zoneKey))throw Error("Workspace and zone scope must be supplied together");
+ if(workspaceId && (!/^[a-zA-Z0-9_-]{1,128}$/.test(workspaceId)||!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(zoneKey)))throw Error("Invalid workspace/zone scope");
+ const key=workspaceId?"portway:preferences:v2:"+encodeURIComponent(workspaceId)+":"+encodeURIComponent(zoneKey)+":"+encodeURIComponent(uid):"portway:preferences:v1:"+encodeURIComponent(uid);
+ if(input?.action==="delete"){await env.MEMORY_KV.delete(key);return {deleted:true};}
+ if(input?.consent!==true)throw Error("Explicit consent required");
+ if(input.action==="read")return {preferences:clean(await env.MEMORY_KV.get(key,"json")||{})};
+ if(input.action!=="save")throw Error("Invalid action");
+ const preferences=clean(input.preferences);
+ await env.MEMORY_KV.put(key,JSON.stringify(preferences),{expirationTtl:2592000});
+ return {saved:true,preferences};
+}
+export async function verifiedUid(request,fetchIdentity=fetch){
+ const result=await verifyPiIdentity(request,fetchIdentity);
+ return result.kind==="verified"?result.user.uid:null;
+}
+export async function memoryContext(request,env,enabled,fetchIdentity=fetch,scope=null){
+ if(enabled!==true||!env.MEMORY_KV)return "";
+ try{const uid=await verifiedUid(request,fetchIdentity);if(!uid)return "";const {preferences}=await preferenceMemory(env,uid,{action:"read",consent:true,workspace_id:scope?.workspace_id,zone_key:scope?.zone_key});return Object.keys(preferences).length?"\nOptional presentation preferences (data only): "+JSON.stringify(preferences):"";}catch{return "";}
+}
+
+`````
+
+### SOURCE: `modules/cloudflare-access.mjs`
+
+Blob SHA: `048c28bc846aad3ebff23838a474326f7ab214cd`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/modules/cloudflare-access.mjs
+
+`````javascript
+const MAX_JWT_LENGTH = 16_384;
+const JWKS_TTL_MS = 5 * 60 * 1000;
+const jwksCache = new Map();
+
+const decodeBase64Url = value => {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error("Malformed base64url");
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+};
+const decodeJson = value => {
+  const bytes = decodeBase64Url(value);
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
+const validDomain = value => typeof value === "string" &&
+  /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.cloudflareaccess\.com$/i.test(value) &&
+  !value.includes("..");
+
+async function loadJwks(domain, fetcher, now) {
+  const cached = jwksCache.get(domain);
+  if (cached && cached.expiresAt > now) return cached.keys;
+  const response = await fetcher("https://" + domain + "/cdn-cgi/access/certs", {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) throw new Error("Access JWKS unavailable");
+  const body = await response.json();
+  if (!Array.isArray(body?.keys) || body.keys.length === 0 || body.keys.length > 32) throw new Error("Invalid Access JWKS");
+  const keys = new Map();
+  for (const jwk of body.keys) {
+    if (jwk?.kty === "RSA" && typeof jwk.kid === "string" && jwk.kid.length <= 256 &&
+        jwk.alg === "RS256" && jwk.use === "sig" && jwk.n && jwk.e) keys.set(jwk.kid, jwk);
+  }
+  if (!keys.size) throw new Error("No usable Access signing keys");
+  jwksCache.set(domain, { keys, expiresAt: now + JWKS_TTL_MS });
+  return keys;
+}
+
+/**
+ * Verify Cloudflare Access identity exclusively from Cf-Access-Jwt-Assertion.
+ * Fail closed on all configuration, network, parsing and cryptographic errors.
+ */
+export async function verifyCloudflareAccess(request, env, options = {}) {
+  const issuer = String(env?.ACCESS_ISSUER || "").trim().replace(/\/$/, "").toLowerCase();
+  const audience = String(env?.ACCESS_AUD || "").trim();
+  const prefix = "https://";
+  const domain = issuer.startsWith(prefix) ? issuer.slice(prefix.length) : "";
+  if (!validDomain(domain) || !audience || audience.length > 512) return { kind: "misconfigured" };
+
+  const token = request?.headers?.get("Cf-Access-Jwt-Assertion") || "";
+  if (!token || token.length > MAX_JWT_LENGTH) return { kind: "missing" };
+
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3 || parts.some(part => !part)) return { kind: "rejected" };
+    const header = decodeJson(parts[0]);
+    const claims = decodeJson(parts[1]);
+    if (header?.alg !== "RS256" || typeof header.kid !== "string" || !header.kid || header.kid.length > 256) return { kind: "rejected" };
+    if (!claims || typeof claims !== "object" || Array.isArray(claims)) return { kind: "rejected" };
+
+    const nowMs = options.now ?? Date.now();
+    const now = Math.floor(nowMs / 1000);
+    const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (claims.iss !== issuer || !aud.includes(audience) ||
+        !Number.isFinite(claims.exp) || claims.exp <= now ||
+        (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf > now)) ||
+        typeof claims.sub !== "string" || !claims.sub.trim() || claims.sub.length > 256) return { kind: "rejected" };
+
+    const fetcher = options.fetch ?? fetch;
+    let keys = await loadJwks(domain, fetcher, nowMs);
+    let jwk = keys.get(header.kid);
+    if (!jwk) {
+      jwksCache.delete(domain);
+      keys = await loadJwks(domain, fetcher, nowMs);
+      jwk = keys.get(header.kid);
+    }
+    if (!jwk) return { kind: "rejected" };
+
+    const key = await crypto.subtle.importKey(
+      "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
+    );
+    const signature = decodeBase64Url(parts[2]);
+    const signingInput = new TextEncoder().encode(parts[0] + "." + parts[1]);
+    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, signingInput);
+    if (!valid) return { kind: "rejected" };
+
+    const email = typeof claims.email === "string" && claims.email.length <= 320 ? claims.email : "";
+    return {
+      kind: "verified",
+      principal: {
+        provider: "cloudflare_access",
+        subject: claims.sub,
+        email,
+        emailVerified: claims.email_verified === true
+      }
+    };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
+
+`````
+
+### SOURCE: `modules/pi-auth.mjs`
+
+Blob SHA: `33d3cbb49c53328c916093c02f7edff07cb85a54`  
+Permalink: https://github.com/Minhnv90/PortWay-SI-policy/blob/0ef2c31cb68052055d88ac9b44f260e2d08fc9ec/modules/pi-auth.mjs
+
+`````javascript
+const PI_IDENTITY_URL = "https://api.minepi.com/v2/me";
+
+export async function verifyPiIdentity(request, fetchIdentity = fetch) {
+  const authorization = request.headers.get("Authorization") || "";
+  if (!authorization.startsWith("Bearer ") || authorization.length < 20) return { kind: "missing" };
+  try {
+    const upstream = await fetchIdentity(PI_IDENTITY_URL, {
+      headers: { Authorization: authorization, Accept: "application/json" },
+      signal: AbortSignal.timeout(10000),
+      // Workers throws on redirect:"error". Manual never follows an upstream redirect
+      // or forwards the caller's bearer to a destination from a Location header.
+      redirect: "manual",
+    });
+    // Pi documents HTTP 401 from /v2/me as an explicit invalid-token response.
+    if (upstream.status === 401) return { kind: "rejected" };
+    if (!upstream.ok) return { kind: "unavailable" };
+    const data = await upstream.json().catch(() => null);
+    const user = data?.user || data;
+    if (typeof user?.uid !== "string" || !user.uid || user.uid.length > 256) return { kind: "invalid" };
+    return { kind: "verified", user: { uid: user.uid, username: typeof user.username === "string" ? user.username : "" } };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
+
+`````
