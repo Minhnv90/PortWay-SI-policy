@@ -15,6 +15,7 @@ export async function transitionKnowledgeReview(env, input) {
   const approved=action==="approve";
   const status=approved?"approved":"archived";
   const ragEnabled=approved && input.rag_enabled===true ? 1 : 0;
+  const eventAction=action==="approve"?"approved":action==="reject"?"rejected":"revoked";
   const now=clean(input.reviewed_at,40)||new Date().toISOString();
   const statements=[
     env.KNOWLEDGE_DB.prepare(
@@ -22,7 +23,7 @@ export async function transitionKnowledgeReview(env, input) {
     ).bind(status,ragEnabled,approved?reviewerId:null,approved?now:null,action,reviewerId,now,reason,id,workspaceId,zoneKey,existing.approval_status),
     env.KNOWLEDGE_DB.prepare(
       "INSERT INTO pw_knowledge_review_events (id,knowledge_id,workspace_id,zone_key,actor_id,action,reason) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM portway_knowledge WHERE id=? AND workspace_id=? AND zone_key=? AND reviewed_by=? AND reviewed_at=? AND review_action=?)"
-    ).bind(crypto.randomUUID(),id,workspaceId,zoneKey,reviewerId,action,reason,id,workspaceId,zoneKey,reviewerId,now,action)
+    ).bind(crypto.randomUUID(),id,workspaceId,zoneKey,reviewerId,eventAction,reason,id,workspaceId,zoneKey,reviewerId,now,action)
   ];
   const results=await env.KNOWLEDGE_DB.batch(statements);
   const changed=Number(results?.[0]?.meta?.changes ?? results?.[0]?.changes ?? 0);
