@@ -29,7 +29,7 @@ const scopedDb={
 const env={ALLOWED_ORIGINS:'https://example.com',ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:scopedDb,PI_APP_NETWORK:'testnet',PI_APP_ID:'portway-test-app',PI_APP_ORIGIN:'https://example.com',AI_MODEL:'mock',AI:{run:async()=>({response:'Test answer'})}};
 const req=(path,body,headers={})=>{
   let payload=body;
-  if((path.startsWith('/api/research-assist')||path.startsWith('/api/knowledge/search'))&&typeof body==='string'){
+  if((path.startsWith('/api/research-assist')||path.startsWith('/api/knowledge/search')||path.startsWith('/api/memory'))&&typeof body==='string'){
     try{const parsed=JSON.parse(body);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){parsed.workspace_id??='w1';parsed.zone_key??='zone-a';payload=JSON.stringify(parsed)}}catch{}
   }
   if(path==='/api/mcp')path='/api/mcp?workspace_id=w1&zone_key=zone-a';
