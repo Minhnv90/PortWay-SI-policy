@@ -53,6 +53,7 @@ const makeEnv=adapter=>({
   PI_APP_NETWORK:"testnet",PI_APP_ID:"portway-testnet-app",PI_APP_ORIGIN:origin,
   KNOWLEDGE_ADMIN_TOKEN:"admin-secret-not-for-client",KNOWLEDGE_ADMIN_ID:"ingester-A",
   KNOWLEDGE_REVIEWER_TOKEN:"reviewer-secret-not-for-client",KNOWLEDGE_REVIEWER_ID:"reviewer-B",
+  MCP_READ_TOKEN:"mcp-read-token",
   AI_MODEL:"test-model",AI:{run:async()=>({response:"Neutral research response.",usage:{prompt_tokens:1,completion_tokens:2,total_tokens:3}})}
 });
 const request=(path,token,method="GET",body=null,extra={})=>new Request(origin+path,{
@@ -122,6 +123,17 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     }),env,{});
     assert.equal(searchA.status,200);
     assert.equal((await searchA.json()).count,1);
+
+    const mcp=await worker.fetch(request("/api/mcp?workspace_id=w1&zone_key=zone-a",token,"POST",{
+      jsonrpc:"2.0",id:7,method:"tools/call",params:{name:"search_knowledge",arguments:{query:"Cai Mep"}}
+    },{Authorization:"Bearer mcp-read-token"}),env,{});
+    assert.equal(mcp.status,200);
+    const mcpPayload=await mcp.json();
+    assert.match(mcpPayload.result.content[0].text,/Cai Mep record/);
+    const mcpForeignZone=await worker.fetch(request("/api/mcp?workspace_id=w1&zone_key=zone-b",token,"POST",{
+      jsonrpc:"2.0",id:8,method:"tools/call",params:{name:"search_knowledge",arguments:{query:"Cai Mep"}}
+    },{Authorization:"Bearer mcp-read-token"}),env,{});
+    assert.equal(mcpForeignZone.status,404);
 
     const searchB=await worker.fetch(request("/api/knowledge/search",token,"POST",{
       workspace_id:"w1",zone_key:"zone-b",query:"Cai Mep"
