@@ -3446,3 +3446,1462 @@ test('redirected Pi identity cannot read Memory or add preferences to chat', asy
 });
 
 `````
+
+
+# Raw GitHub Actions logs — core test gates
+
+## PORTWAY dedicated SQLite/Worker suite — direct push on head SHA
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258979780
+- Job ID: `144793418758`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:51.6546699Z Current runner version: '2.338.2'
+2026-12-04T03:24:51.6567293Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:51.6568017Z Hosted Compute Agent
+2026-12-04T03:24:51.6568570Z Version: 20261111.635
+2026-12-04T03:24:51.6569093Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:51.6569694Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:51.6570294Z Worker ID: {c67743aa-ea76-4a67-9b83-65103f261da7}
+2026-12-04T03:24:51.6570863Z Region: eastus2
+2026-12-04T03:24:51.6571331Z Cloud: Azure
+2026-12-04T03:24:51.6571792Z ##[endgroup]
+2026-12-04T03:24:51.6573265Z ##[group]Operating System
+2026-12-04T03:24:51.6573878Z Ubuntu
+2026-12-04T03:24:51.6574312Z 26.04.1
+2026-12-04T03:24:51.6574755Z LTS
+2026-12-04T03:24:51.6575192Z ##[endgroup]
+2026-12-04T03:24:51.6575739Z ##[group]Runner Image
+2026-12-04T03:24:51.6576457Z Image: ubuntu-26.04
+2026-12-04T03:24:51.6577111Z Version: 20261129.15.1
+2026-12-04T03:24:51.6578616Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:51.6580241Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T03:24:51.6581074Z ##[endgroup]
+2026-12-04T03:24:51.6582089Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:51.6583863Z Contents: read
+2026-12-04T03:24:51.6584362Z Metadata: read
+2026-12-04T03:24:51.6585271Z ##[endgroup]
+2026-12-04T03:24:51.6587187Z Secret source: Actions
+2026-12-04T03:24:51.6587924Z Cache mode: write
+2026-12-04T03:24:51.6588734Z Prepare workflow directory
+2026-12-04T03:24:51.6851313Z Prepare all required actions
+2026-12-04T03:24:51.6906573Z Getting action download info
+2026-12-04T03:24:51.8435515Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:51.9473949Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-04T03:24:52.1431142Z Complete job name: sqlite-integration
+2026-12-04T03:24:52.2117779Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:52.2118483Z with:
+2026-12-04T03:24:52.2118876Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:52.2121808Z   token: ***
+2026-12-04T03:24:52.2122410Z   ssh-strict: true
+2026-12-04T03:24:52.2122787Z   ssh-user: git
+2026-12-04T03:24:52.2123147Z   persist-credentials: true
+2026-12-04T03:24:52.2123548Z   clean: true
+2026-12-04T03:24:52.2123912Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:52.2124331Z   fetch-depth: 1
+2026-12-04T03:24:52.2124679Z   fetch-tags: false
+2026-12-04T03:24:52.2125040Z   show-progress: true
+2026-12-04T03:24:52.2125402Z   lfs: false
+2026-12-04T03:24:52.2125741Z   submodules: false
+2026-12-04T03:24:52.2126107Z   set-safe-directory: true
+2026-12-04T03:24:52.2126499Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:52.2127198Z ##[endgroup]
+2026-12-04T03:24:52.4160236Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:52.4162318Z ##[group]Getting Git version info
+2026-12-04T03:24:52.4163195Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:52.4164185Z [command]/usr/bin/git version
+2026-12-04T03:24:52.4184445Z git version 2.56.1
+2026-12-04T03:24:52.4203289Z ##[endgroup]
+2026-12-04T03:24:52.4216086Z Temporarily overriding HOME='/home/runner/work/_temp/3bb24998-25f6-41c8-8f4b-0ca7374d46ac' before making global git config changes
+2026-12-04T03:24:52.4218083Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:52.4219903Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:52.4273634Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:52.4275876Z ##[group]Initializing the repository
+2026-12-04T03:24:52.4279573Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:52.4348044Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:24:52.4349470Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:24:52.4351118Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:24:52.4352368Z hint: call:
+2026-12-04T03:24:52.4353075Z hint:
+2026-12-04T03:24:52.4353890Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:24:52.4354840Z hint:
+2026-12-04T03:24:52.4355748Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:24:52.4357131Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:24:52.4358367Z hint:
+2026-12-04T03:24:52.4359113Z hint: 	git branch -m <name>
+2026-12-04T03:24:52.4359924Z hint:
+2026-12-04T03:24:52.4360904Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:24:52.4362609Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:24:52.4366007Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:52.4403600Z ##[endgroup]
+2026-12-04T03:24:52.4404585Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:24:52.4407211Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:24:52.4442723Z ##[endgroup]
+2026-12-04T03:24:52.4444965Z ##[group]Setting up auth
+2026-12-04T03:24:52.4446274Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:52.4475945Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:52.4875619Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:52.4913847Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:52.5157119Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:52.5191166Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:52.5420513Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:24:52.5453635Z ##[endgroup]
+2026-12-04T03:24:52.5454346Z ##[group]Fetching the repository
+2026-12-04T03:24:52.5461385Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0ef2c31cb68052055d88ac9b44f260e2d08fc9ec:refs/remotes/origin/fix/portway-zone-pi-env-guardrails-20261204
+2026-12-04T03:24:52.8107763Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:52.8109575Z  * [new ref]         0ef2c31cb68052055d88ac9b44f260e2d08fc9ec -> origin/fix/portway-zone-pi-env-guardrails-20261204
+2026-12-04T03:24:52.8113362Z ##[endgroup]
+2026-12-04T03:24:52.8114799Z ##[group]Determining the checkout info
+2026-12-04T03:24:52.8116107Z ##[endgroup]
+2026-12-04T03:24:52.8120278Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:24:52.8242133Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:24:52.8269537Z ##[group]Checking out the ref
+2026-12-04T03:24:52.8273240Z [command]/usr/bin/git checkout --progress --force -B fix/portway-zone-pi-env-guardrails-20261204 refs/remotes/origin/fix/portway-zone-pi-env-guardrails-20261204
+2026-12-04T03:24:52.8459067Z Switched to a new branch 'fix/portway-zone-pi-env-guardrails-20261204'
+2026-12-04T03:24:52.8464316Z branch 'fix/portway-zone-pi-env-guardrails-20261204' set up to track 'origin/fix/portway-zone-pi-env-guardrails-20261204'.
+2026-12-04T03:24:52.8468986Z ##[endgroup]
+2026-12-04T03:24:52.8507100Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:24:52.8527579Z 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec
+2026-12-04T03:24:52.8780800Z ##[group]Run actions/setup-node@v4
+2026-12-04T03:24:52.8781452Z with:
+2026-12-04T03:24:52.8781807Z   node-version: 22
+2026-12-04T03:24:52.8782337Z   always-auth: false
+2026-12-04T03:24:52.8782733Z   check-latest: false
+2026-12-04T03:24:52.8785785Z   token: ***
+2026-12-04T03:24:52.8786197Z ##[endgroup]
+2026-12-04T03:24:52.9941293Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-04T03:24:52.9945165Z (node:2187) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:52.9946835Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:52.9948311Z ##[group]Environment details
+2026-12-04T03:24:53.3024159Z node: v22.23.5
+2026-12-04T03:24:53.3025243Z npm: 10.9.9
+2026-12-04T03:24:53.3026039Z yarn: 1.22.22
+2026-12-04T03:24:53.3027949Z ##[endgroup]
+2026-12-04T03:24:53.3193388Z ##[group]Run node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs
+2026-12-04T03:24:53.3197938Z [36;1mnode --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs[0m
+2026-12-04T03:24:53.3240095Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:24:53.3241081Z ##[endgroup]
+2026-12-04T03:24:53.3810950Z TAP version 13
+2026-12-04T03:24:53.5897728Z # (node:2225) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-04T03:24:53.5944959Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-04T03:24:53.5956547Z # Subtest: all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults
+2026-12-04T03:24:53.5985453Z ok 1 - all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults
+2026-12-04T03:24:53.6013266Z   ---
+2026-12-04T03:24:53.6043967Z   duration_ms: 17.280089
+2026-12-04T03:24:53.6046192Z   type: 'test'
+2026-12-04T03:24:53.6073190Z   ...
+2026-12-04T03:24:53.6104435Z # Subtest: legacy knowledge cannot enter a workspace RAG scope without explicit reassignment and approval
+2026-12-04T03:24:53.6108416Z ok 2 - legacy knowledge cannot enter a workspace RAG scope without explicit reassignment and approval
+2026-12-04T03:24:53.6133206Z   ---
+2026-12-04T03:24:53.6134790Z   duration_ms: 8.570941
+2026-12-04T03:24:53.6163191Z   type: 'test'
+2026-12-04T03:24:53.6165507Z   ...
+2026-12-04T03:24:53.6167671Z # Subtest: SQLite zone membership rejects cross-zone access even within the same workspace
+2026-12-04T03:24:53.6170883Z ok 3 - SQLite zone membership rejects cross-zone access even within the same workspace
+2026-12-04T03:24:53.6173256Z   ---
+2026-12-04T03:24:53.6174414Z   duration_ms: 8.756736
+2026-12-04T03:24:53.6175688Z   type: 'test'
+2026-12-04T03:24:53.6176826Z   ...
+2026-12-04T03:24:53.6178610Z # Subtest: zone keys are strictly normalized and malformed values rejected
+2026-12-04T03:24:53.6181197Z ok 4 - zone keys are strictly normalized and malformed values rejected
+2026-12-04T03:24:53.6183202Z   ---
+2026-12-04T03:24:53.6184281Z   duration_ms: 0.830247
+2026-12-04T03:24:53.6185477Z   type: 'test'
+2026-12-04T03:24:53.6186582Z   ...
+2026-12-04T03:24:53.6188421Z # Subtest: Pi Testnet and Mainnet configuration is server-selected and origin-bound
+2026-12-04T03:24:53.6191227Z ok 5 - Pi Testnet and Mainnet configuration is server-selected and origin-bound
+2026-12-04T03:24:53.6193593Z   ---
+2026-12-04T03:24:53.6194740Z   duration_ms: 0.257156
+2026-12-04T03:24:53.6195979Z   type: 'test'
+2026-12-04T03:24:53.6197101Z   ...
+2026-12-04T03:24:53.6199592Z # Subtest: investment, legal and RWA advice prompts are blocked while neutral research remains available
+2026-12-04T03:24:53.6203334Z ok 6 - investment, legal and RWA advice prompts are blocked while neutral research remains available
+2026-12-04T03:24:53.6205812Z   ---
+2026-12-04T03:24:53.6206929Z   duration_ms: 2.084763
+2026-12-04T03:24:53.6208126Z   type: 'test'
+2026-12-04T03:24:53.6209261Z   ...
+2026-12-04T03:24:53.6211699Z # Subtest: trade evidence Worker SQL executes on SQLite and cannot cross zones
+2026-12-04T03:24:53.6214810Z ok 7 - trade evidence Worker SQL executes on SQLite and cannot cross zones
+2026-12-04T03:24:53.6216725Z   ---
+2026-12-04T03:24:53.6217799Z   duration_ms: 33.455365
+2026-12-04T03:24:53.6219007Z   type: 'test'
+2026-12-04T03:24:53.6220079Z   ...
+2026-12-04T03:24:53.6222134Z # Subtest: knowledge review lifecycle is atomic, audited, self-review protected and RAG gated
+2026-12-04T03:24:53.6225682Z ok 8 - knowledge review lifecycle is atomic, audited, self-review protected and RAG gated
+2026-12-04T03:24:53.6227857Z   ---
+2026-12-04T03:24:53.6228917Z   duration_ms: 8.659655
+2026-12-04T03:24:53.6230179Z   type: 'test'
+2026-12-04T03:24:53.6231316Z   ...
+2026-12-04T03:24:53.6234495Z # Subtest: knowledge review rejects self-approval and serializes competing reviewers across two SQLite connections
+2026-12-04T03:24:53.6239320Z ok 9 - knowledge review rejects self-approval and serializes competing reviewers across two SQLite connections
+2026-12-04T03:24:53.6273110Z   ---
+2026-12-04T03:24:53.6299895Z   duration_ms: 93.562203
+2026-12-04T03:24:53.6301403Z   type: 'test'
+2026-12-04T03:24:53.6302712Z   ...
+2026-12-04T03:24:53.6305263Z # (node:2226) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-04T03:24:53.6308479Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-04T03:24:53.6311819Z # Subtest: Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and review lifecycle
+2026-12-04T03:24:53.6315854Z ok 10 - Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and review lifecycle
+2026-12-04T03:24:53.6318377Z   ---
+2026-12-04T03:24:53.6319535Z   duration_ms: 79.218695
+2026-12-04T03:24:53.6320835Z   type: 'test'
+2026-12-04T03:24:53.6321990Z   ...
+2026-12-04T03:24:53.6404683Z # (node:2232) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-04T03:24:53.6408706Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-04T03:24:53.6418931Z # Subtest: missing Pi token rejected
+2026-12-04T03:24:53.6420584Z ok 11 - missing Pi token rejected
+2026-12-04T03:24:53.6421985Z   ---
+2026-12-04T03:24:53.6423273Z   duration_ms: 23.578255
+2026-12-04T03:24:53.6424575Z   type: 'test'
+2026-12-04T03:24:53.6425698Z   ...
+2026-12-04T03:24:53.6426977Z # Subtest: invalid research body rejected
+2026-12-04T03:24:53.6428668Z ok 12 - invalid research body rejected
+2026-12-04T03:24:53.6430122Z   ---
+2026-12-04T03:24:53.6431235Z   duration_ms: 3.571708
+2026-12-04T03:24:53.6432607Z   type: 'test'
+2026-12-04T03:24:53.6433733Z   ...
+2026-12-04T03:24:53.6435022Z # Subtest: AI response and provider error
+2026-12-04T03:24:53.6436734Z ok 13 - AI response and provider error
+2026-12-04T03:24:53.6438219Z   ---
+2026-12-04T03:24:53.6439410Z   duration_ms: 12.325804
+2026-12-04T03:24:53.6440844Z   type: 'test'
+2026-12-04T03:24:53.6442068Z   ...
+2026-12-04T03:24:53.6443484Z # Subtest: untrusted origin rejected
+2026-12-04T03:24:53.6446384Z ok 14 - untrusted origin rejected
+2026-12-04T03:24:53.6448828Z   ---
+2026-12-04T03:24:53.6449913Z   duration_ms: 0.597888
+2026-12-04T03:24:53.6451188Z   type: 'test'
+2026-12-04T03:24:53.6452523Z   ...
+2026-12-04T03:24:53.6454044Z # Subtest: knowledge search rejects malformed JSON objects
+2026-12-04T03:24:53.6456250Z ok 15 - knowledge search rejects malformed JSON objects
+2026-12-04T03:24:53.6457844Z   ---
+2026-12-04T03:24:53.6458920Z   duration_ms: 3.441286
+2026-12-04T03:24:53.6460117Z   type: 'test'
+2026-12-04T03:24:53.6461196Z   ...
+2026-12-04T03:24:53.6463370Z # Subtest: RAG uses bound parameters and approved HTTPS nonempty source filters
+2026-12-04T03:24:53.6466162Z ok 16 - RAG uses bound parameters and approved HTTPS nonempty source filters
+2026-12-04T03:24:53.6468174Z   ---
+2026-12-04T03:24:53.6469314Z   duration_ms: 3.569355
+2026-12-04T03:24:53.6470553Z   type: 'test'
+2026-12-04T03:24:53.6471633Z   ...
+2026-12-04T03:24:53.6473214Z # Subtest: storage diagnostics read only and fail closed
+2026-12-04T03:24:53.6475659Z ok 17 - storage diagnostics read only and fail closed
+2026-12-04T03:24:53.6477298Z   ---
+2026-12-04T03:24:53.6478430Z   duration_ms: 5.012684
+2026-12-04T03:24:53.6479662Z   type: 'test'
+2026-12-04T03:24:53.6480745Z   ...
+2026-12-04T03:24:53.6482375Z # Subtest: PORTWAY memory isolation consent TTL and outage
+2026-12-04T03:24:53.6484572Z ok 18 - PORTWAY memory isolation consent TTL and outage
+2026-12-04T03:24:53.6486425Z   ---
+2026-12-04T03:24:53.6487725Z   duration_ms: 4.5513
+2026-12-04T03:24:53.6489103Z   type: 'test'
+2026-12-04T03:24:53.6490387Z   ...
+2026-12-04T03:24:53.6492098Z # Subtest: Chat only receives consented verified preferences
+2026-12-04T03:24:53.6498809Z ok 19 - Chat only receives consented verified preferences
+2026-12-04T03:24:53.6500752Z   ---
+2026-12-04T03:24:53.6502482Z   duration_ms: 11.450499
+2026-12-04T03:24:53.6504086Z   type: 'test'
+2026-12-04T03:24:53.6505389Z   ...
+2026-12-04T03:24:53.6507221Z # Subtest: GET diagnostics preflight permits authorization
+2026-12-04T03:24:53.6509625Z ok 20 - GET diagnostics preflight permits authorization
+2026-12-04T03:24:53.6511344Z   ---
+2026-12-04T03:24:53.6512680Z   duration_ms: 0.68517
+2026-12-04T03:24:53.6513958Z   type: 'test'
+2026-12-04T03:24:53.6515062Z   ...
+2026-12-04T03:24:53.6516791Z # PortWay knowledge review queue: {"due":1,"record_ids":["synthetic"]}
+2026-12-04T03:24:53.6519750Z # Subtest: MCP route authenticates and filters records within the verified workspace zone
+2026-12-04T03:24:53.6523019Z ok 21 - MCP route authenticates and filters records within the verified workspace zone
+2026-12-04T03:24:53.6525173Z   ---
+2026-12-04T03:24:53.6526284Z   duration_ms: 10.192107
+2026-12-04T03:24:53.6527514Z   type: 'test'
+2026-12-04T03:24:53.6528590Z   ...
+2026-12-04T03:24:53.6529864Z # Subtest: Cron review is bounded and read only
+2026-12-04T03:24:53.6531645Z ok 22 - Cron review is bounded and read only
+2026-12-04T03:24:53.6533339Z   ---
+2026-12-04T03:24:53.6534424Z   duration_ms: 0.735064
+2026-12-04T03:24:53.6535647Z   type: 'test'
+2026-12-04T03:24:53.6536748Z   ...
+2026-12-04T03:24:53.6538592Z # Subtest: ICT server date changes at 17:00 UTC, including month and year rollover
+2026-12-04T03:24:53.6541341Z ok 23 - ICT server date changes at 17:00 UTC, including month and year rollover
+2026-12-04T03:24:53.6543533Z   ---
+2026-12-04T03:24:53.6544688Z   duration_ms: 0.535164
+2026-12-04T03:24:53.6546005Z   type: 'test'
+2026-12-04T03:24:53.6547193Z   ...
+2026-12-04T03:24:53.6549762Z # (node:2232) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+2026-12-04T03:24:53.6553607Z # Subtest: Worker research prompt uses trusted server ICT date before curated/user data
+2026-12-04T03:24:53.6557039Z ok 24 - Worker research prompt uses trusted server ICT date before curated/user data
+2026-12-04T03:24:53.6559394Z   ---
+2026-12-04T03:24:53.6560679Z   duration_ms: 2.985887
+2026-12-04T03:24:53.6562031Z   type: 'test'
+2026-12-04T03:24:53.6563472Z   ...
+2026-12-04T03:24:53.6565922Z # Subtest: RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source
+2026-12-04T03:24:53.6576238Z ok 25 - RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source
+2026-12-04T03:24:53.6578689Z   ---
+2026-12-04T03:24:53.6579825Z   duration_ms: 39.240414
+2026-12-04T03:24:53.6581166Z   type: 'test'
+2026-12-04T03:24:53.6582809Z   ...
+2026-12-04T03:24:53.6586004Z # Subtest: Pi verification distinguishes explicit upstream rejection, outage, and invalid identity
+2026-12-04T03:24:53.6588544Z ok 26 - Pi verification distinguishes explicit upstream rejection, outage, and invalid identity
+2026-12-04T03:24:53.6590132Z   ---
+2026-12-04T03:24:53.6590851Z   duration_ms: 14.413371
+2026-12-04T03:24:53.6591677Z   type: 'test'
+2026-12-04T03:24:53.6592961Z   ...
+2026-12-04T03:24:53.6594864Z # Subtest: redirected Pi identity cannot read Memory or add preferences to chat
+2026-12-04T03:24:53.6597000Z ok 27 - redirected Pi identity cannot read Memory or add preferences to chat
+2026-12-04T03:24:53.6599429Z   ---
+2026-12-04T03:24:53.6600370Z   duration_ms: 0.583727
+2026-12-04T03:24:53.6601447Z   type: 'test'
+2026-12-04T03:24:53.6602549Z   ...
+2026-12-04T03:24:53.6788749Z # Subtest: case validation rejects unknown types and unsafe references
+2026-12-04T03:24:53.6804215Z ok 28 - case validation rejects unknown types and unsafe references
+2026-12-04T03:24:53.6806342Z   ---
+2026-12-04T03:24:53.6807625Z   duration_ms: 1.896991
+2026-12-04T03:24:53.6809105Z   type: 'test'
+2026-12-04T03:24:53.6810254Z   ...
+2026-12-04T03:24:53.6811797Z # Subtest: evidence validation requires HTTPS and valid SHA-256
+2026-12-04T03:24:53.6818811Z ok 29 - evidence validation requires HTTPS and valid SHA-256
+2026-12-04T03:24:53.6820592Z   ---
+2026-12-04T03:24:53.6821657Z   duration_ms: 0.48555
+2026-12-04T03:24:53.6823498Z   type: 'test'
+2026-12-04T03:24:53.6824630Z   ...
+2026-12-04T03:24:53.6826455Z # Subtest: independent check status cannot be self-assigned by sales role
+2026-12-04T03:24:53.6829226Z ok 30 - independent check status cannot be self-assigned by sales role
+2026-12-04T03:24:53.6831159Z   ---
+2026-12-04T03:24:53.6832503Z   duration_ms: 0.216515
+2026-12-04T03:24:53.6833737Z   type: 'test'
+2026-12-04T03:24:53.6834789Z   ...
+2026-12-04T03:24:53.6836057Z # Subtest: rejects missing Access identity
+2026-12-04T03:24:53.6837774Z ok 31 - rejects missing Access identity
+2026-12-04T03:24:53.6839142Z   ---
+2026-12-04T03:24:53.6840141Z   duration_ms: 24.394622
+2026-12-04T03:24:53.6841237Z   type: 'test'
+2026-12-04T03:24:53.6842413Z   ...
+2026-12-04T03:24:53.6843613Z # Subtest: tenant B workspace is denied before any data query
+2026-12-04T03:24:53.6845152Z ok 32 - tenant B workspace is denied before any data query
+2026-12-04T03:24:53.6846265Z   ---
+2026-12-04T03:24:53.6847016Z   duration_ms: 0.669897
+2026-12-04T03:24:53.6848210Z   type: 'test'
+2026-12-04T03:24:53.6849210Z   ...
+2026-12-04T03:24:53.6850849Z # Subtest: case list query is scoped by the verified workspace id
+2026-12-04T03:24:53.6853265Z ok 33 - case list query is scoped by the verified workspace id
+2026-12-04T03:24:53.6855001Z   ---
+2026-12-04T03:24:53.6856029Z   duration_ms: 1.209107
+2026-12-04T03:24:53.6857209Z   type: 'test'
+2026-12-04T03:24:53.6858306Z   ...
+2026-12-04T03:24:53.6859669Z # Subtest: viewer cannot create a trade case
+2026-12-04T03:24:53.6861438Z ok 34 - viewer cannot create a trade case
+2026-12-04T03:24:53.6863040Z   ---
+2026-12-04T03:24:53.6864113Z   duration_ms: 1.469078
+2026-12-04T03:24:53.6865254Z   type: 'test'
+2026-12-04T03:24:53.6866234Z   ...
+2026-12-04T03:24:53.6867873Z # Subtest: case creation atomically writes case and audit event under one tenant
+2026-12-04T03:24:53.6869830Z ok 35 - case creation atomically writes case and audit event under one tenant
+2026-12-04T03:24:53.6871157Z   ---
+2026-12-04T03:24:53.6871869Z   duration_ms: 1.29084
+2026-12-04T03:24:53.6873395Z   type: 'test'
+2026-12-04T03:24:53.6874183Z   ...
+2026-12-04T03:24:53.6875468Z # Subtest: same workspace but unauthorized zone is denied before any data query
+2026-12-04T03:24:53.6877385Z ok 36 - same workspace but unauthorized zone is denied before any data query
+2026-12-04T03:24:53.6878683Z   ---
+2026-12-04T03:24:53.6879397Z   duration_ms: 0.666472
+2026-12-04T03:24:53.6880202Z   type: 'test'
+2026-12-04T03:24:53.6880909Z   ...
+2026-12-04T03:24:53.6921309Z 1..36
+2026-12-04T03:24:53.6922641Z # tests 36
+2026-12-04T03:24:53.6923630Z # suites 0
+2026-12-04T03:24:53.6924581Z # pass 36
+2026-12-04T03:24:53.6925516Z # fail 0
+2026-12-04T03:24:53.6926457Z # cancelled 0
+2026-12-04T03:24:53.6930309Z # skipped 0
+2026-12-04T03:24:53.6931396Z # todo 0
+2026-12-04T03:24:53.6932862Z # duration_ms 327.17263
+2026-12-04T03:24:53.7162109Z Post job cleanup.
+2026-12-04T03:24:53.8191126Z (node:2265) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:53.8194867Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:53.8489218Z Post job cleanup.
+2026-12-04T03:24:53.9246559Z [command]/usr/bin/git version
+2026-12-04T03:24:53.9283732Z git version 2.56.1
+2026-12-04T03:24:53.9317222Z Temporarily overriding HOME='/home/runner/work/_temp/eebdfad6-b0ff-435f-af10-adee6b14da1c' before making global git config changes
+2026-12-04T03:24:53.9321071Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:53.9323945Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:53.9359832Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:53.9394553Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:53.9663872Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:53.9693590Z http.https://github.com/.extraheader
+2026-12-04T03:24:53.9705360Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:24:53.9750129Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:54.0022744Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:54.0080443Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:54.0501515Z Cleaning up orphan processes
+2026-12-04T03:24:54.1000360Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
+
+## PORTWAY dedicated SQLite/Worker suite — pull-request synthetic merge ref
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986437
+- Job ID: `144793442045`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:55.0083048Z Current runner version: '2.338.2'
+2026-12-04T03:24:55.0111869Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:55.0113071Z Hosted Compute Agent
+2026-12-04T03:24:55.0113843Z Version: 20261111.635
+2026-12-04T03:24:55.0114657Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:55.0115622Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:55.0116439Z Worker ID: {ac654048-2bdf-40a1-90cf-e91cd05e2097}
+2026-12-04T03:24:55.0117265Z Region: eastus2
+2026-12-04T03:24:55.0117921Z Cloud: Azure
+2026-12-04T03:24:55.0118558Z ##[endgroup]
+2026-12-04T03:24:55.0120303Z ##[group]Operating System
+2026-12-04T03:24:55.0121067Z Ubuntu
+2026-12-04T03:24:55.0121765Z 26.04.1
+2026-12-04T03:24:55.0122570Z LTS
+2026-12-04T03:24:55.0123298Z ##[endgroup]
+2026-12-04T03:24:55.0123961Z ##[group]Runner Image
+2026-12-04T03:24:55.0124830Z Image: ubuntu-26.04
+2026-12-04T03:24:55.0125511Z Version: 20261122.9.1
+2026-12-04T03:24:55.0127194Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:55.0129242Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-04T03:24:55.0130429Z ##[endgroup]
+2026-12-04T03:24:55.0131795Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:55.0134321Z Contents: read
+2026-12-04T03:24:55.0135057Z Metadata: read
+2026-12-04T03:24:55.0135838Z ##[endgroup]
+2026-12-04T03:24:55.0138469Z Secret source: Actions
+2026-12-04T03:24:55.0139771Z Cache mode: write
+2026-12-04T03:24:55.0140652Z Prepare workflow directory
+2026-12-04T03:24:55.0531488Z Prepare all required actions
+2026-12-04T03:24:55.0615645Z Getting action download info
+2026-12-04T03:24:55.2289503Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:55.3446747Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-04T03:24:55.5961250Z Complete job name: sqlite-integration
+2026-12-04T03:24:55.6706379Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:55.6707355Z with:
+2026-12-04T03:24:55.6707888Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.6713607Z   token: ***
+2026-12-04T03:24:55.6714205Z   ssh-strict: true
+2026-12-04T03:24:55.6714757Z   ssh-user: git
+2026-12-04T03:24:55.6715291Z   persist-credentials: true
+2026-12-04T03:24:55.6715856Z   clean: true
+2026-12-04T03:24:55.6716402Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:55.6717067Z   fetch-depth: 1
+2026-12-04T03:24:55.6717601Z   fetch-tags: false
+2026-12-04T03:24:55.6718167Z   show-progress: true
+2026-12-04T03:24:55.6718732Z   lfs: false
+2026-12-04T03:24:55.6719203Z   submodules: false
+2026-12-04T03:24:55.6719762Z   set-safe-directory: true
+2026-12-04T03:24:55.6720390Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:55.6721326Z ##[endgroup]
+2026-12-04T03:24:55.9184797Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.9186651Z ##[group]Getting Git version info
+2026-12-04T03:24:55.9187537Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:55.9188663Z [command]/usr/bin/git version
+2026-12-04T03:24:55.9189141Z git version 2.56.1
+2026-12-04T03:24:55.9206618Z ##[endgroup]
+2026-12-04T03:24:55.9214169Z Temporarily overriding HOME='/home/runner/work/_temp/2ceedca1-1127-48c3-b72b-bc9133940e5c' before making global git config changes
+2026-12-04T03:24:55.9215721Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:55.9218974Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:55.9288135Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:55.9291284Z ##[group]Initializing the repository
+2026-12-04T03:24:55.9296734Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:55.9409533Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:24:55.9411382Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:24:55.9413465Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:24:55.9414733Z hint: call:
+2026-12-04T03:24:55.9415643Z hint:
+2026-12-04T03:24:55.9416260Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:24:55.9416838Z hint:
+2026-12-04T03:24:55.9417369Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:24:55.9418193Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:24:55.9418879Z hint:
+2026-12-04T03:24:55.9419270Z hint: 	git branch -m <name>
+2026-12-04T03:24:55.9419724Z hint:
+2026-12-04T03:24:55.9420299Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:24:55.9710210Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:24:55.9721374Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:55.9769817Z ##[endgroup]
+2026-12-04T03:24:55.9771384Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:24:55.9774763Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:24:55.9815379Z ##[endgroup]
+2026-12-04T03:24:55.9816736Z ##[group]Setting up auth
+2026-12-04T03:24:55.9820569Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:55.9860334Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:56.0307905Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:56.0349718Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:56.0625862Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:56.0658806Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:56.0921772Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:24:56.0961739Z ##[endgroup]
+2026-12-04T03:24:56.0969211Z ##[group]Fetching the repository
+2026-12-04T03:24:56.0970625Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0d7ec759648dddf313bde00552b3b1dfe5e44f4e:refs/remotes/pull/40/merge
+2026-12-04T03:24:56.3682658Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.3684495Z  * [new ref]         0d7ec759648dddf313bde00552b3b1dfe5e44f4e -> pull/40/merge
+2026-12-04T03:24:56.3686994Z ##[endgroup]
+2026-12-04T03:24:56.3688022Z ##[group]Determining the checkout info
+2026-12-04T03:24:56.3689162Z ##[endgroup]
+2026-12-04T03:24:56.3695286Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:24:56.3746875Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:24:56.3787234Z ##[group]Checking out the ref
+2026-12-04T03:24:56.3788446Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/40/merge
+2026-12-04T03:24:56.3972819Z Note: switching to 'refs/remotes/pull/40/merge'.
+2026-12-04T03:24:56.3973925Z 
+2026-12-04T03:24:56.3974818Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:24:56.3976768Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:24:56.3978770Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:24:56.3979660Z 
+2026-12-04T03:24:56.3980259Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:24:56.3981818Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:24:56.3983049Z 
+2026-12-04T03:24:56.3983436Z   git switch -c <new-branch-name>
+2026-12-04T03:24:56.3983939Z 
+2026-12-04T03:24:56.3984382Z Or undo this operation with:
+2026-12-04T03:24:56.3984980Z 
+2026-12-04T03:24:56.3985490Z   git switch -
+2026-12-04T03:24:56.3986004Z 
+2026-12-04T03:24:56.3986827Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:24:56.3987868Z 
+2026-12-04T03:24:56.3989160Z HEAD is now at 0d7ec75 Merge 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec into 53bb376ceda6cc81ffb322f216a695d2a8f977ca
+2026-12-04T03:24:56.3993470Z ##[endgroup]
+2026-12-04T03:24:56.4031692Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:24:56.4056163Z 0d7ec759648dddf313bde00552b3b1dfe5e44f4e
+2026-12-04T03:24:56.4400621Z ##[group]Run actions/setup-node@v4
+2026-12-04T03:24:56.4401589Z with:
+2026-12-04T03:24:56.4402453Z   node-version: 22
+2026-12-04T03:24:56.4403233Z   always-auth: false
+2026-12-04T03:24:56.4404051Z   check-latest: false
+2026-12-04T03:24:56.4411820Z   token: ***
+2026-12-04T03:24:56.4412688Z ##[endgroup]
+2026-12-04T03:24:56.5707827Z (node:2199) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:56.5711518Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:56.5715713Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-04T03:24:56.5718138Z ##[group]Environment details
+2026-12-04T03:25:00.2216761Z node: v22.23.5
+2026-12-04T03:25:00.2217687Z npm: 10.9.9
+2026-12-04T03:25:00.2218263Z yarn: 1.22.22
+2026-12-04T03:25:00.2219104Z ##[endgroup]
+2026-12-04T03:25:00.2356158Z ##[group]Run node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs
+2026-12-04T03:25:00.2357231Z [36;1mnode --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs[0m
+2026-12-04T03:25:00.2437674Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:25:00.2437959Z ##[endgroup]
+2026-12-04T03:25:00.3388832Z TAP version 13
+2026-12-04T03:25:00.7315069Z # (node:2238) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-04T03:25:00.7316554Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-04T03:25:00.7338711Z # Subtest: all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults
+2026-12-04T03:25:00.7353416Z ok 1 - all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults
+2026-12-04T03:25:00.7354543Z   ---
+2026-12-04T03:25:00.7355142Z   duration_ms: 118.690627
+2026-12-04T03:25:00.7355738Z   type: 'test'
+2026-12-04T03:25:00.7356217Z   ...
+2026-12-04T03:25:00.7357215Z # Subtest: legacy knowledge cannot enter a workspace RAG scope without explicit reassignment and approval
+2026-12-04T03:25:00.7358744Z ok 2 - legacy knowledge cannot enter a workspace RAG scope without explicit reassignment and approval
+2026-12-04T03:25:00.7359656Z   ---
+2026-12-04T03:25:00.7360136Z   duration_ms: 6.096139
+2026-12-04T03:25:00.7360706Z   type: 'test'
+2026-12-04T03:25:00.7361250Z   ...
+2026-12-04T03:25:00.7362282Z # Subtest: SQLite zone membership rejects cross-zone access even within the same workspace
+2026-12-04T03:25:00.7363598Z ok 3 - SQLite zone membership rejects cross-zone access even within the same workspace
+2026-12-04T03:25:00.7364423Z   ---
+2026-12-04T03:25:00.7364945Z   duration_ms: 6.64706
+2026-12-04T03:25:00.7365518Z   type: 'test'
+2026-12-04T03:25:00.7366481Z   ...
+2026-12-04T03:25:00.7367301Z # Subtest: zone keys are strictly normalized and malformed values rejected
+2026-12-04T03:25:00.7368197Z ok 4 - zone keys are strictly normalized and malformed values rejected
+2026-12-04T03:25:00.7368736Z   ---
+2026-12-04T03:25:00.7369198Z   duration_ms: 0.138737
+2026-12-04T03:25:00.7369485Z   type: 'test'
+2026-12-04T03:25:00.7369759Z   ...
+2026-12-04T03:25:00.7370269Z # Subtest: Pi Testnet and Mainnet configuration is server-selected and origin-bound
+2026-12-04T03:25:00.7371637Z ok 5 - Pi Testnet and Mainnet configuration is server-selected and origin-bound
+2026-12-04T03:25:00.7372339Z   ---
+2026-12-04T03:25:00.7372667Z   duration_ms: 0.294548
+2026-12-04T03:25:00.7372954Z   type: 'test'
+2026-12-04T03:25:00.7373198Z   ...
+2026-12-04T03:25:00.7373854Z # Subtest: investment, legal and RWA advice prompts are blocked while neutral research remains available
+2026-12-04T03:25:00.7374966Z ok 6 - investment, legal and RWA advice prompts are blocked while neutral research remains available
+2026-12-04T03:25:00.7375600Z   ---
+2026-12-04T03:25:00.7375850Z   duration_ms: 2.179836
+2026-12-04T03:25:00.7376129Z   type: 'test'
+2026-12-04T03:25:00.7376375Z   ...
+2026-12-04T03:25:00.7376884Z # Subtest: trade evidence Worker SQL executes on SQLite and cannot cross zones
+2026-12-04T03:25:00.7377633Z ok 7 - trade evidence Worker SQL executes on SQLite and cannot cross zones
+2026-12-04T03:25:00.7378106Z   ---
+2026-12-04T03:25:00.7378352Z   duration_ms: 144.381548
+2026-12-04T03:25:00.7378642Z   type: 'test'
+2026-12-04T03:25:00.7378890Z   ...
+2026-12-04T03:25:00.7379531Z # Subtest: knowledge review lifecycle is atomic, audited, self-review protected and RAG gated
+2026-12-04T03:25:00.7380421Z ok 8 - knowledge review lifecycle is atomic, audited, self-review protected and RAG gated
+2026-12-04T03:25:00.7380970Z   ---
+2026-12-04T03:25:00.7381206Z   duration_ms: 7.034707
+2026-12-04T03:25:00.7381488Z   type: 'test'
+2026-12-04T03:25:00.7381728Z   ...
+2026-12-04T03:25:00.7382895Z # Subtest: knowledge review rejects self-approval and serializes competing reviewers across two SQLite connections
+2026-12-04T03:25:00.7384076Z ok 9 - knowledge review rejects self-approval and serializes competing reviewers across two SQLite connections
+2026-12-04T03:25:00.7384707Z   ---
+2026-12-04T03:25:00.7384952Z   duration_ms: 78.47162
+2026-12-04T03:25:00.7385232Z   type: 'test'
+2026-12-04T03:25:00.7385470Z   ...
+2026-12-04T03:25:00.7927695Z # (node:2239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-04T03:25:00.7929225Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-04T03:25:00.9588374Z # Subtest: Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and review lifecycle
+2026-12-04T03:25:00.9653551Z ok 10 - Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and review lifecycle
+2026-12-04T03:25:00.9672751Z   ---
+2026-12-04T03:25:00.9682674Z   duration_ms: 72.084487
+2026-12-04T03:25:00.9683284Z   type: 'test'
+2026-12-04T03:25:00.9692778Z   ...
+2026-12-04T03:25:00.9803295Z # (node:2240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-04T03:25:00.9816017Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-04T03:25:00.9817049Z # Subtest: missing Pi token rejected
+2026-12-04T03:25:00.9817762Z ok 11 - missing Pi token rejected
+2026-12-04T03:25:00.9818325Z   ---
+2026-12-04T03:25:00.9818841Z   duration_ms: 22.39258
+2026-12-04T03:25:00.9819344Z   type: 'test'
+2026-12-04T03:25:00.9819759Z   ...
+2026-12-04T03:25:00.9820294Z # Subtest: invalid research body rejected
+2026-12-04T03:25:00.9820954Z ok 12 - invalid research body rejected
+2026-12-04T03:25:00.9821477Z   ---
+2026-12-04T03:25:00.9821872Z   duration_ms: 2.750907
+2026-12-04T03:25:00.9822487Z   type: 'test'
+2026-12-04T03:25:00.9822879Z   ...
+2026-12-04T03:25:00.9823375Z # Subtest: AI response and provider error
+2026-12-04T03:25:00.9823967Z ok 13 - AI response and provider error
+2026-12-04T03:25:00.9824437Z   ---
+2026-12-04T03:25:00.9824850Z   duration_ms: 17.765528
+2026-12-04T03:25:00.9825285Z   type: 'test'
+2026-12-04T03:25:00.9825683Z   ...
+2026-12-04T03:25:00.9826202Z # Subtest: untrusted origin rejected
+2026-12-04T03:25:00.9826827Z ok 14 - untrusted origin rejected
+2026-12-04T03:25:00.9827358Z   ---
+2026-12-04T03:25:00.9827815Z   duration_ms: 0.595126
+2026-12-04T03:25:00.9828277Z   type: 'test'
+2026-12-04T03:25:00.9828705Z   ...
+2026-12-04T03:25:00.9829608Z # Subtest: knowledge search rejects malformed JSON objects
+2026-12-04T03:25:00.9830346Z ok 15 - knowledge search rejects malformed JSON objects
+2026-12-04T03:25:00.9830928Z   ---
+2026-12-04T03:25:00.9831351Z   duration_ms: 2.888612
+2026-12-04T03:25:00.9831802Z   type: 'test'
+2026-12-04T03:25:00.9833949Z   ...
+2026-12-04T03:25:00.9834945Z # Subtest: RAG uses bound parameters and approved HTTPS nonempty source filters
+2026-12-04T03:25:00.9853726Z ok 16 - RAG uses bound parameters and approved HTTPS nonempty source filters
+2026-12-04T03:25:00.9873065Z   ---
+2026-12-04T03:25:00.9873545Z   duration_ms: 3.04173
+2026-12-04T03:25:00.9874025Z   type: 'test'
+2026-12-04T03:25:00.9874460Z   ...
+2026-12-04T03:25:00.9874894Z # Subtest: storage diagnostics read only and fail closed
+2026-12-04T03:25:00.9875455Z ok 17 - storage diagnostics read only and fail closed
+2026-12-04T03:25:00.9875843Z   ---
+2026-12-04T03:25:00.9876090Z   duration_ms: 2.158404
+2026-12-04T03:25:00.9876368Z   type: 'test'
+2026-12-04T03:25:00.9876621Z   ...
+2026-12-04T03:25:00.9877024Z # Subtest: PORTWAY memory isolation consent TTL and outage
+2026-12-04T03:25:00.9877584Z ok 18 - PORTWAY memory isolation consent TTL and outage
+2026-12-04T03:25:00.9877959Z   ---
+2026-12-04T03:25:00.9878206Z   duration_ms: 2.782805
+2026-12-04T03:25:00.9878478Z   type: 'test'
+2026-12-04T03:25:00.9878716Z   ...
+2026-12-04T03:25:00.9879141Z # Subtest: Chat only receives consented verified preferences
+2026-12-04T03:25:00.9879721Z ok 19 - Chat only receives consented verified preferences
+2026-12-04T03:25:00.9880110Z   ---
+2026-12-04T03:25:00.9880529Z   duration_ms: 14.203664
+2026-12-04T03:25:00.9880729Z   type: 'test'
+2026-12-04T03:25:00.9880900Z   ...
+2026-12-04T03:25:00.9881178Z # Subtest: GET diagnostics preflight permits authorization
+2026-12-04T03:25:00.9881549Z ok 20 - GET diagnostics preflight permits authorization
+2026-12-04T03:25:00.9881834Z   ---
+2026-12-04T03:25:00.9881999Z   duration_ms: 0.738009
+2026-12-04T03:25:00.9882396Z   type: 'test'
+2026-12-04T03:25:00.9882560Z   ...
+2026-12-04T03:25:00.9882887Z # PortWay knowledge review queue: {"due":1,"record_ids":["synthetic"]}
+2026-12-04T03:25:00.9883406Z # Subtest: MCP route authenticates and filters records within the verified workspace zone
+2026-12-04T03:25:00.9883963Z ok 21 - MCP route authenticates and filters records within the verified workspace zone
+2026-12-04T03:25:00.9884315Z   ---
+2026-12-04T03:25:00.9884489Z   duration_ms: 6.472891
+2026-12-04T03:25:00.9884680Z   type: 'test'
+2026-12-04T03:25:00.9884855Z   ...
+2026-12-04T03:25:00.9885098Z # Subtest: Cron review is bounded and read only
+2026-12-04T03:25:00.9885399Z ok 22 - Cron review is bounded and read only
+2026-12-04T03:25:00.9885623Z   ---
+2026-12-04T03:25:00.9885784Z   duration_ms: 1.076964
+2026-12-04T03:25:00.9885963Z   type: 'test'
+2026-12-04T03:25:00.9886127Z   ...
+2026-12-04T03:25:00.9886469Z # Subtest: ICT server date changes at 17:00 UTC, including month and year rollover
+2026-12-04T03:25:00.9886946Z ok 23 - ICT server date changes at 17:00 UTC, including month and year rollover
+2026-12-04T03:25:00.9887244Z   ---
+2026-12-04T03:25:00.9887406Z   duration_ms: 0.283462
+2026-12-04T03:25:00.9887590Z   type: 'test'
+2026-12-04T03:25:00.9887756Z   ...
+2026-12-04T03:25:00.9888223Z # (node:2240) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+2026-12-04T03:25:00.9888833Z # Subtest: Worker research prompt uses trusted server ICT date before curated/user data
+2026-12-04T03:25:00.9889365Z ok 24 - Worker research prompt uses trusted server ICT date before curated/user data
+2026-12-04T03:25:00.9889691Z   ---
+2026-12-04T03:25:00.9889865Z   duration_ms: 5.725837
+2026-12-04T03:25:00.9890072Z   type: 'test'
+2026-12-04T03:25:00.9890237Z   ...
+2026-12-04T03:25:00.9890682Z # Subtest: RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source
+2026-12-04T03:25:00.9891330Z ok 25 - RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source
+2026-12-04T03:25:00.9891830Z   ---
+2026-12-04T03:25:00.9892001Z   duration_ms: 26.973152
+2026-12-04T03:25:00.9892442Z   type: 'test'
+2026-12-04T03:25:00.9892684Z   ...
+2026-12-04T03:25:00.9893352Z # Subtest: Pi verification distinguishes explicit upstream rejection, outage, and invalid identity
+2026-12-04T03:25:00.9894392Z ok 26 - Pi verification distinguishes explicit upstream rejection, outage, and invalid identity
+2026-12-04T03:25:00.9894927Z   ---
+2026-12-04T03:25:00.9895161Z   duration_ms: 3.876203
+2026-12-04T03:25:00.9895437Z   type: 'test'
+2026-12-04T03:25:00.9895674Z   ...
+2026-12-04T03:25:00.9896213Z # Subtest: redirected Pi identity cannot read Memory or add preferences to chat
+2026-12-04T03:25:00.9897017Z ok 27 - redirected Pi identity cannot read Memory or add preferences to chat
+2026-12-04T03:25:00.9897519Z   ---
+2026-12-04T03:25:00.9897781Z   duration_ms: 0.554847
+2026-12-04T03:25:00.9898083Z   type: 'test'
+2026-12-04T03:25:00.9898338Z   ...
+2026-12-04T03:25:00.9985719Z # Subtest: case validation rejects unknown types and unsafe references
+2026-12-04T03:25:00.9986412Z ok 28 - case validation rejects unknown types and unsafe references
+2026-12-04T03:25:00.9986863Z   ---
+2026-12-04T03:25:00.9987045Z   duration_ms: 1.693181
+2026-12-04T03:25:00.9987343Z   type: 'test'
+2026-12-04T03:25:00.9987531Z   ...
+2026-12-04T03:25:00.9988035Z # Subtest: evidence validation requires HTTPS and valid SHA-256
+2026-12-04T03:25:00.9988594Z ok 29 - evidence validation requires HTTPS and valid SHA-256
+2026-12-04T03:25:00.9988959Z   ---
+2026-12-04T03:25:00.9989226Z   duration_ms: 0.399475
+2026-12-04T03:25:00.9989793Z   type: 'test'
+2026-12-04T03:25:00.9990040Z   ...
+2026-12-04T03:25:00.9990393Z # Subtest: independent check status cannot be self-assigned by sales role
+2026-12-04T03:25:00.9990855Z ok 30 - independent check status cannot be self-assigned by sales role
+2026-12-04T03:25:00.9991141Z   ---
+2026-12-04T03:25:00.9991312Z   duration_ms: 0.177194
+2026-12-04T03:25:00.9991500Z   type: 'test'
+2026-12-04T03:25:00.9991668Z   ...
+2026-12-04T03:25:00.9991906Z # Subtest: rejects missing Access identity
+2026-12-04T03:25:00.9992414Z ok 31 - rejects missing Access identity
+2026-12-04T03:25:00.9992635Z   ---
+2026-12-04T03:25:00.9992810Z   duration_ms: 23.244598
+2026-12-04T03:25:00.9993007Z   type: 'test'
+2026-12-04T03:25:00.9993172Z   ...
+2026-12-04T03:25:01.0004157Z # Subtest: tenant B workspace is denied before any data query
+2026-12-04T03:25:01.0004793Z ok 32 - tenant B workspace is denied before any data query
+2026-12-04T03:25:01.0005192Z   ---
+2026-12-04T03:25:01.0005368Z   duration_ms: 0.587175
+2026-12-04T03:25:01.0005568Z   type: 'test'
+2026-12-04T03:25:01.0005738Z   ...
+2026-12-04T03:25:01.0006042Z # Subtest: case list query is scoped by the verified workspace id
+2026-12-04T03:25:01.0006443Z ok 33 - case list query is scoped by the verified workspace id
+2026-12-04T03:25:01.0006706Z   ---
+2026-12-04T03:25:01.0006896Z   duration_ms: 1.229601
+2026-12-04T03:25:01.0007090Z   type: 'test'
+2026-12-04T03:25:01.0007281Z   ...
+2026-12-04T03:25:01.0007541Z # Subtest: viewer cannot create a trade case
+2026-12-04T03:25:01.0007862Z ok 34 - viewer cannot create a trade case
+2026-12-04T03:25:01.0008109Z   ---
+2026-12-04T03:25:01.0008300Z   duration_ms: 1.702565
+2026-12-04T03:25:01.0008506Z   type: 'test'
+2026-12-04T03:25:01.0008687Z   ...
+2026-12-04T03:25:01.0009053Z # Subtest: case creation atomically writes case and audit event under one tenant
+2026-12-04T03:25:01.0009580Z ok 35 - case creation atomically writes case and audit event under one tenant
+2026-12-04T03:25:01.0009901Z   ---
+2026-12-04T03:25:01.0010088Z   duration_ms: 1.281869
+2026-12-04T03:25:01.0010296Z   type: 'test'
+2026-12-04T03:25:01.0010483Z   ...
+2026-12-04T03:25:01.0010859Z # Subtest: same workspace but unauthorized zone is denied before any data query
+2026-12-04T03:25:01.0011372Z ok 36 - same workspace but unauthorized zone is denied before any data query
+2026-12-04T03:25:01.0011732Z   ---
+2026-12-04T03:25:01.0011926Z   duration_ms: 0.598642
+2026-12-04T03:25:01.0012341Z   type: 'test'
+2026-12-04T03:25:01.0012733Z   ...
+2026-12-04T03:25:01.0012908Z 1..36
+2026-12-04T03:25:01.0013083Z # tests 36
+2026-12-04T03:25:01.0013264Z # suites 0
+2026-12-04T03:25:01.0013433Z # pass 36
+2026-12-04T03:25:01.0013609Z # fail 0
+2026-12-04T03:25:01.0013787Z # cancelled 0
+2026-12-04T03:25:01.0013972Z # skipped 0
+2026-12-04T03:25:01.0014147Z # todo 0
+2026-12-04T03:25:01.0014359Z # duration_ms 701.396713
+2026-12-04T03:25:01.0134025Z Post job cleanup.
+2026-12-04T03:25:01.1139180Z (node:2281) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:25:01.1139944Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:25:01.1300682Z Post job cleanup.
+2026-12-04T03:25:01.2031372Z [command]/usr/bin/git version
+2026-12-04T03:25:01.2070759Z git version 2.56.1
+2026-12-04T03:25:01.2101356Z Temporarily overriding HOME='/home/runner/work/_temp/97a5fec0-91b7-4160-8f3d-97ae5bcd8e9e' before making global git config changes
+2026-12-04T03:25:01.2102862Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:25:01.2132362Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:25:01.2142658Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:25:01.2178637Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:25:01.2467663Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:25:01.2491606Z http.https://github.com/.extraheader
+2026-12-04T03:25:01.2501211Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:25:01.2539214Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:25:01.2812605Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:25:01.2844855Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:25:01.3251684Z Cleaning up orphan processes
+2026-12-04T03:25:01.3611023Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
+
+## P0 regression
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986354
+- Job ID: `144793441426`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:55.4071538Z Current runner version: '2.338.2'
+2026-12-04T03:24:55.4097895Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:55.4098800Z Hosted Compute Agent
+2026-12-04T03:24:55.4099428Z Version: 20261111.635
+2026-12-04T03:24:55.4100092Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:55.4100822Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:55.4101491Z Worker ID: {3c2694c3-1e40-48c0-a82f-96b005a93955}
+2026-12-04T03:24:55.4102268Z Region: westus3
+2026-12-04T03:24:55.4102847Z Cloud: Azure
+2026-12-04T03:24:55.4103392Z ##[endgroup]
+2026-12-04T03:24:55.4105722Z ##[group]Operating System
+2026-12-04T03:24:55.4106369Z Ubuntu
+2026-12-04T03:24:55.4107047Z 26.04.1
+2026-12-04T03:24:55.4107616Z LTS
+2026-12-04T03:24:55.4108147Z ##[endgroup]
+2026-12-04T03:24:55.4108683Z ##[group]Runner Image
+2026-12-04T03:24:55.4109271Z Image: ubuntu-26.04
+2026-12-04T03:24:55.4109858Z Version: 20261129.15.1
+2026-12-04T03:24:55.4111177Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:55.4112698Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T03:24:55.4113816Z ##[endgroup]
+2026-12-04T03:24:55.4115058Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:55.4117354Z Contents: read
+2026-12-04T03:24:55.4117968Z Metadata: read
+2026-12-04T03:24:55.4118650Z ##[endgroup]
+2026-12-04T03:24:55.4120920Z Secret source: Actions
+2026-12-04T03:24:55.4121878Z Cache mode: write
+2026-12-04T03:24:55.4122568Z Prepare workflow directory
+2026-12-04T03:24:55.4481407Z Prepare all required actions
+2026-12-04T03:24:55.4570584Z Getting action download info
+2026-12-04T03:24:55.7541996Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:55.8382610Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-04T03:24:56.0001626Z Complete job name: regression
+2026-12-04T03:24:56.0818811Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:56.0819725Z with:
+2026-12-04T03:24:56.0820282Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.0824545Z   token: ***
+2026-12-04T03:24:56.0825140Z   ssh-strict: true
+2026-12-04T03:24:56.0825691Z   ssh-user: git
+2026-12-04T03:24:56.0826214Z   persist-credentials: true
+2026-12-04T03:24:56.0826790Z   clean: true
+2026-12-04T03:24:56.0827334Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:56.0827948Z   fetch-depth: 1
+2026-12-04T03:24:56.0828455Z   fetch-tags: false
+2026-12-04T03:24:56.0828967Z   show-progress: true
+2026-12-04T03:24:56.0829512Z   lfs: false
+2026-12-04T03:24:56.0830001Z   submodules: false
+2026-12-04T03:24:56.0830552Z   set-safe-directory: true
+2026-12-04T03:24:56.0831179Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:56.0831938Z ##[endgroup]
+2026-12-04T03:24:56.3835342Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.3838246Z ##[group]Getting Git version info
+2026-12-04T03:24:56.3839908Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:56.3841749Z [command]/usr/bin/git version
+2026-12-04T03:24:56.3844923Z git version 2.56.1
+2026-12-04T03:24:56.3864417Z ##[endgroup]
+2026-12-04T03:24:56.3880932Z Temporarily overriding HOME='/home/runner/work/_temp/39d57d21-e3d0-49d5-8f93-647990f437a7' before making global git config changes
+2026-12-04T03:24:56.3883350Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:56.3886843Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:56.3957648Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:56.3965320Z ##[group]Initializing the repository
+2026-12-04T03:24:56.3966366Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:56.4074443Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:24:56.4076086Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:24:56.4077969Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:24:56.4079151Z hint: call:
+2026-12-04T03:24:56.4079843Z hint:
+2026-12-04T03:24:56.4080720Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:24:56.4081651Z hint:
+2026-12-04T03:24:56.4082613Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:24:56.4084150Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:24:56.4085677Z hint:
+2026-12-04T03:24:56.4086394Z hint: 	git branch -m <name>
+2026-12-04T03:24:56.4087196Z hint:
+2026-12-04T03:24:56.4088249Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:24:56.4090075Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:24:56.4098603Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.4169206Z ##[endgroup]
+2026-12-04T03:24:56.4170130Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:24:56.4173856Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:24:56.4234979Z ##[endgroup]
+2026-12-04T03:24:56.4236452Z ##[group]Setting up auth
+2026-12-04T03:24:56.4242769Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:56.4280306Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:56.4847929Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:56.4878638Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:56.5159184Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:56.5195302Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:56.5437473Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:24:56.5479371Z ##[endgroup]
+2026-12-04T03:24:56.5481441Z ##[group]Fetching the repository
+2026-12-04T03:24:56.5490891Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0d7ec759648dddf313bde00552b3b1dfe5e44f4e:refs/remotes/pull/40/merge
+2026-12-04T03:24:57.2036308Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:57.2039115Z  * [new ref]         0d7ec759648dddf313bde00552b3b1dfe5e44f4e -> pull/40/merge
+2026-12-04T03:24:57.2044319Z ##[endgroup]
+2026-12-04T03:24:57.2046098Z ##[group]Determining the checkout info
+2026-12-04T03:24:57.2048493Z ##[endgroup]
+2026-12-04T03:24:57.2049768Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:24:57.2104694Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:24:57.2144238Z ##[group]Checking out the ref
+2026-12-04T03:24:57.2148425Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/40/merge
+2026-12-04T03:24:57.2334707Z Note: switching to 'refs/remotes/pull/40/merge'.
+2026-12-04T03:24:57.2335850Z 
+2026-12-04T03:24:57.2336697Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:24:57.2338975Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:24:57.2341756Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:24:57.2343354Z 
+2026-12-04T03:24:57.2344700Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:24:57.2347502Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:24:57.2349428Z 
+2026-12-04T03:24:57.2350101Z   git switch -c <new-branch-name>
+2026-12-04T03:24:57.2351064Z 
+2026-12-04T03:24:57.2351797Z Or undo this operation with:
+2026-12-04T03:24:57.2352869Z 
+2026-12-04T03:24:57.2353469Z   git switch -
+2026-12-04T03:24:57.2354683Z 
+2026-12-04T03:24:57.2356177Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:24:57.2357785Z 
+2026-12-04T03:24:57.2359372Z HEAD is now at 0d7ec75 Merge 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec into 53bb376ceda6cc81ffb322f216a695d2a8f977ca
+2026-12-04T03:24:57.2365643Z ##[endgroup]
+2026-12-04T03:24:57.2391773Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:24:57.2414870Z 0d7ec759648dddf313bde00552b3b1dfe5e44f4e
+2026-12-04T03:24:57.2851909Z ##[group]Run actions/setup-node@v4
+2026-12-04T03:24:57.2853135Z with:
+2026-12-04T03:24:57.2854317Z   node-version: 22
+2026-12-04T03:24:57.2855308Z   always-auth: false
+2026-12-04T03:24:57.2856332Z   check-latest: false
+2026-12-04T03:24:57.2866657Z   token: ***
+2026-12-04T03:24:57.2867638Z ##[endgroup]
+2026-12-04T03:24:57.4427212Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-04T03:24:57.4430098Z (node:2388) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:57.4431570Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:57.4434219Z ##[group]Environment details
+2026-12-04T03:24:57.8965443Z node: v22.23.5
+2026-12-04T03:24:57.8966591Z npm: 10.9.9
+2026-12-04T03:24:57.8967083Z yarn: 1.22.22
+2026-12-04T03:24:57.8968408Z ##[endgroup]
+2026-12-04T03:24:57.9116227Z ##[group]Run node --test tests/p0-*.test.mjs tests/trade-evidence.test.mjs
+2026-12-04T03:24:57.9117397Z [36;1mnode --test tests/p0-*.test.mjs tests/trade-evidence.test.mjs[0m
+2026-12-04T03:24:57.9153184Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:24:57.9154336Z ##[endgroup]
+2026-12-04T03:24:57.9773359Z TAP version 13
+2026-12-04T03:24:58.0770683Z # PortWay knowledge review queue: {"due":2,"record_ids":["synthetic-1","synthetic-2"]}
+2026-12-04T03:24:58.0816446Z # Subtest: scheduled knowledge review monitor is read-only, bounded, approved HTTPS with body
+2026-12-04T03:24:58.0846695Z ok 1 - scheduled knowledge review monitor is read-only, bounded, approved HTTPS with body
+2026-12-04T03:24:58.0906652Z   ---
+2026-12-04T03:24:58.0907612Z   duration_ms: 3.959322
+2026-12-04T03:24:58.0908621Z   type: 'test'
+2026-12-04T03:24:58.0909457Z   ...
+2026-12-04T03:24:58.1023755Z # Subtest: reject unauthorized
+2026-12-04T03:24:58.1042506Z ok 2 - reject unauthorized
+2026-12-04T03:24:58.1075392Z   ---
+2026-12-04T03:24:58.1105144Z   duration_ms: 37.456674
+2026-12-04T03:24:58.1109124Z   type: 'test'
+2026-12-04T03:24:58.1134829Z   ...
+2026-12-04T03:24:58.1136447Z # Subtest: expose only read-only search tool
+2026-12-04T03:24:58.1174129Z ok 3 - expose only read-only search tool
+2026-12-04T03:24:58.1205713Z   ---
+2026-12-04T03:24:58.1234655Z   duration_ms: 3.141837
+2026-12-04T03:24:58.1257099Z   type: 'test'
+2026-12-04T03:24:58.1291450Z   ...
+2026-12-04T03:24:58.1292769Z # Subtest: reject invalid tool name
+2026-12-04T03:24:58.1325146Z ok 4 - reject invalid tool name
+2026-12-04T03:24:58.1341052Z   ---
+2026-12-04T03:24:58.1342117Z   duration_ms: 1.115615
+2026-12-04T03:24:58.1343199Z   type: 'test'
+2026-12-04T03:24:58.1344389Z   ...
+2026-12-04T03:24:58.1345711Z # Subtest: approved-only search also requires HTTPS and non-empty body
+2026-12-04T03:24:58.1347258Z ok 5 - approved-only search also requires HTTPS and non-empty body
+2026-12-04T03:24:58.1348409Z   ---
+2026-12-04T03:24:58.1349353Z   duration_ms: 1.572155
+2026-12-04T03:24:58.1350490Z   type: 'test'
+2026-12-04T03:24:58.1351583Z   ...
+2026-12-04T03:24:58.1352808Z # Subtest: evidence classification is conservative and metadata is retained
+2026-12-04T03:24:58.1354729Z ok 6 - evidence classification is conservative and metadata is retained
+2026-12-04T03:24:58.1355985Z   ---
+2026-12-04T03:24:58.1356943Z   duration_ms: 1.252557
+2026-12-04T03:24:58.1358703Z   type: 'test'
+2026-12-04T03:24:58.1360101Z   ...
+2026-12-04T03:24:58.1361011Z # Subtest: reject empty query
+2026-12-04T03:24:58.1361964Z ok 7 - reject empty query
+2026-12-04T03:24:58.1362852Z   ---
+2026-12-04T03:24:58.1363872Z   duration_ms: 0.866818
+2026-12-04T03:24:58.1364868Z   type: 'test'
+2026-12-04T03:24:58.1365719Z   ...
+2026-12-04T03:24:58.1366689Z # Subtest: reject foreign origin
+2026-12-04T03:24:58.1367701Z ok 8 - reject foreign origin
+2026-12-04T03:24:58.1368641Z   ---
+2026-12-04T03:24:58.1369461Z   duration_ms: 0.438295
+2026-12-04T03:24:58.1370343Z   type: 'test'
+2026-12-04T03:24:58.1371199Z   ...
+2026-12-04T03:24:58.1372152Z # Subtest: reject oversized request
+2026-12-04T03:24:58.1373257Z ok 9 - reject oversized request
+2026-12-04T03:24:58.1374326Z   ---
+2026-12-04T03:24:58.1375152Z   duration_ms: 0.401257
+2026-12-04T03:24:58.1376022Z   type: 'test'
+2026-12-04T03:24:58.1376839Z   ...
+2026-12-04T03:24:58.1378163Z # Subtest: PortWay preference Memory requires verified UID and explicit consent to save
+2026-12-04T03:24:58.1379930Z ok 10 - PortWay preference Memory requires verified UID and explicit consent to save
+2026-12-04T03:24:58.1381460Z   ---
+2026-12-04T03:24:58.1382357Z   duration_ms: 1.902738
+2026-12-04T03:24:58.1383231Z   type: 'test'
+2026-12-04T03:24:58.1384365Z   ...
+2026-12-04T03:24:58.1385666Z # Subtest: PortWay preference Memory saves only allowlisted preferences with 30-day TTL
+2026-12-04T03:24:58.1387342Z ok 11 - PortWay preference Memory saves only allowlisted preferences with 30-day TTL
+2026-12-04T03:24:58.1388421Z   ---
+2026-12-04T03:24:58.1389247Z   duration_ms: 1.205214
+2026-12-04T03:24:58.1390628Z   type: 'test'
+2026-12-04T03:24:58.1391508Z   ...
+2026-12-04T03:24:58.1392761Z # Subtest: PortWay preference Memory rejects arbitrary fields and isolates users
+2026-12-04T03:24:58.1394594Z ok 12 - PortWay preference Memory rejects arbitrary fields and isolates users
+2026-12-04T03:24:58.1395778Z   ---
+2026-12-04T03:24:58.1396535Z   duration_ms: 1.946961
+2026-12-04T03:24:58.1397319Z   type: 'test'
+2026-12-04T03:24:58.1398185Z   ...
+2026-12-04T03:24:58.1399280Z # Subtest: PortWay preference Memory deletes a user's key
+2026-12-04T03:24:58.1400453Z ok 13 - PortWay preference Memory deletes a user's key
+2026-12-04T03:24:58.1401544Z   ---
+2026-12-04T03:24:58.1402430Z   duration_ms: 0.588073
+2026-12-04T03:24:58.1403327Z   type: 'test'
+2026-12-04T03:24:58.1404351Z   ...
+2026-12-04T03:24:58.1405546Z # Subtest: PortWay preference Memory fails closed when KV is not bound
+2026-12-04T03:24:58.1407058Z ok 14 - PortWay preference Memory fails closed when KV is not bound
+2026-12-04T03:24:58.1408182Z   ---
+2026-12-04T03:24:58.1409045Z   duration_ms: 0.256869
+2026-12-04T03:24:58.1410040Z   type: 'test'
+2026-12-04T03:24:58.1410891Z   ...
+2026-12-04T03:24:58.2362887Z # Subtest: PortWay knowledge RAG rejects missing, malformed and non-object query bodies
+2026-12-04T03:24:58.2364943Z ok 15 - PortWay knowledge RAG rejects missing, malformed and non-object query bodies
+2026-12-04T03:24:58.2366057Z   ---
+2026-12-04T03:24:58.2367072Z   duration_ms: 32.312667
+2026-12-04T03:24:58.2367849Z   type: 'test'
+2026-12-04T03:24:58.2368599Z   ...
+2026-12-04T03:24:58.2577596Z # Subtest: RAG search filters approved, RAG-enabled HTTPS records inside exact workspace and zone
+2026-12-04T03:24:58.2580107Z ok 16 - RAG search filters approved, RAG-enabled HTTPS records inside exact workspace and zone
+2026-12-04T03:24:58.2581739Z   ---
+2026-12-04T03:24:58.2582711Z   duration_ms: 25.257326
+2026-12-04T03:24:58.2583912Z   type: 'test'
+2026-12-04T03:24:58.2584976Z   ...
+2026-12-04T03:24:58.2586543Z # Subtest: knowledge search fails closed without D1 or Access and rejects foreign origins
+2026-12-04T03:24:58.2588560Z ok 17 - knowledge search fails closed without D1 or Access and rejects foreign origins
+2026-12-04T03:24:58.2589951Z   ---
+2026-12-04T03:24:58.2590963Z   duration_ms: 1.691743
+2026-12-04T03:24:58.2591922Z   type: 'test'
+2026-12-04T03:24:58.2592826Z   ...
+2026-12-04T03:24:58.2624857Z # Subtest: research-assist uses verified workspace-zone RAG and preserves conservative evidence provenance
+2026-12-04T03:24:58.2628088Z ok 18 - research-assist uses verified workspace-zone RAG and preserves conservative evidence provenance
+2026-12-04T03:24:58.2629888Z   ---
+2026-12-04T03:24:58.2630887Z   duration_ms: 6.37329
+2026-12-04T03:24:58.2631954Z   type: 'test'
+2026-12-04T03:24:58.2632867Z   ...
+2026-12-04T03:24:58.2774036Z # Subtest: POST workspace creates workspace and owner membership from verified Access subject
+2026-12-04T03:24:58.2775814Z ok 19 - POST workspace creates workspace and owner membership from verified Access subject
+2026-12-04T03:24:58.2785583Z   ---
+2026-12-04T03:24:58.2787116Z   duration_ms: 43.025524
+2026-12-04T03:24:58.2788502Z   type: 'test'
+2026-12-04T03:24:58.2789591Z   ...
+2026-12-04T03:24:58.2791067Z # Subtest: rejects missing Access assertion and ignores spoofed identity headers
+2026-12-04T03:24:58.2792698Z ok 20 - rejects missing Access assertion and ignores spoofed identity headers
+2026-12-04T03:24:58.2794946Z   ---
+2026-12-04T03:24:58.2796032Z   duration_ms: 0.918629
+2026-12-04T03:24:58.2797061Z   type: 'test'
+2026-12-04T03:24:58.2798085Z   ...
+2026-12-04T03:24:58.2799301Z # Subtest: rejects malformed JSON and invalid workspace names
+2026-12-04T03:24:58.2800827Z ok 21 - rejects malformed JSON and invalid workspace names
+2026-12-04T03:24:58.2802023Z   ---
+2026-12-04T03:24:58.2802988Z   duration_ms: 9.423724
+2026-12-04T03:24:58.2804185Z   type: 'test'
+2026-12-04T03:24:58.2805098Z   ...
+2026-12-04T03:24:58.2806292Z # Subtest: returns a safe conflict when owner already has a workspace
+2026-12-04T03:24:58.2808304Z ok 22 - returns a safe conflict when owner already has a workspace
+2026-12-04T03:24:58.2809747Z   ---
+2026-12-04T03:24:58.2810935Z   duration_ms: 2.887482
+2026-12-04T03:24:58.2812095Z   type: 'test'
+2026-12-04T03:24:58.2813194Z   ...
+2026-12-04T03:24:58.2814556Z # Subtest: fails closed when staging D1 is unavailable
+2026-12-04T03:24:58.2816195Z ok 23 - fails closed when staging D1 is unavailable
+2026-12-04T03:24:58.2817581Z   ---
+2026-12-04T03:24:58.2818811Z   duration_ms: 2.811528
+2026-12-04T03:24:58.2819853Z   type: 'test'
+2026-12-04T03:24:58.2820732Z   ...
+2026-12-04T03:24:58.2822095Z # Subtest: case validation rejects unknown types and unsafe references
+2026-12-04T03:24:58.2824019Z ok 24 - case validation rejects unknown types and unsafe references
+2026-12-04T03:24:58.2825225Z   ---
+2026-12-04T03:24:58.2826124Z   duration_ms: 2.221138
+2026-12-04T03:24:58.2827063Z   type: 'test'
+2026-12-04T03:24:58.2827926Z   ...
+2026-12-04T03:24:58.2829021Z # Subtest: evidence validation requires HTTPS and valid SHA-256
+2026-12-04T03:24:58.2830391Z ok 25 - evidence validation requires HTTPS and valid SHA-256
+2026-12-04T03:24:58.2831416Z   ---
+2026-12-04T03:24:58.2832262Z   duration_ms: 0.54118
+2026-12-04T03:24:58.2833143Z   type: 'test'
+2026-12-04T03:24:58.2834239Z   ...
+2026-12-04T03:24:58.2835398Z # Subtest: independent check status cannot be self-assigned by sales role
+2026-12-04T03:24:58.2836924Z ok 26 - independent check status cannot be self-assigned by sales role
+2026-12-04T03:24:58.2838030Z   ---
+2026-12-04T03:24:58.2838834Z   duration_ms: 0.206577
+2026-12-04T03:24:58.2839720Z   type: 'test'
+2026-12-04T03:24:58.2840531Z   ...
+2026-12-04T03:24:58.2841450Z # Subtest: rejects missing Access identity
+2026-12-04T03:24:58.2842756Z ok 27 - rejects missing Access identity
+2026-12-04T03:24:58.2844204Z   ---
+2026-12-04T03:24:58.2845234Z   duration_ms: 25.727879
+2026-12-04T03:24:58.2846360Z   type: 'test'
+2026-12-04T03:24:58.2847255Z   ...
+2026-12-04T03:24:58.2848091Z # Subtest: tenant B workspace is denied before any data query
+2026-12-04T03:24:58.2849132Z ok 28 - tenant B workspace is denied before any data query
+2026-12-04T03:24:58.2850451Z   ---
+2026-12-04T03:24:58.2851281Z   duration_ms: 0.626752
+2026-12-04T03:24:58.2852152Z   type: 'test'
+2026-12-04T03:24:58.2853014Z   ...
+2026-12-04T03:24:58.2854243Z # Subtest: case list query is scoped by the verified workspace id
+2026-12-04T03:24:58.2855488Z ok 29 - case list query is scoped by the verified workspace id
+2026-12-04T03:24:58.2856478Z   ---
+2026-12-04T03:24:58.2857096Z   duration_ms: 1.373615
+2026-12-04T03:24:58.2857669Z   type: 'test'
+2026-12-04T03:24:58.2858178Z   ...
+2026-12-04T03:24:58.2858776Z # Subtest: viewer cannot create a trade case
+2026-12-04T03:24:58.2859536Z ok 30 - viewer cannot create a trade case
+2026-12-04T03:24:58.2860129Z   ---
+2026-12-04T03:24:58.2860709Z   duration_ms: 3.653842
+2026-12-04T03:24:58.2861256Z   type: 'test'
+2026-12-04T03:24:58.2861844Z   ...
+2026-12-04T03:24:58.2862664Z # Subtest: case creation atomically writes case and audit event under one tenant
+2026-12-04T03:24:58.2864411Z ok 31 - case creation atomically writes case and audit event under one tenant
+2026-12-04T03:24:58.2865219Z   ---
+2026-12-04T03:24:58.2865746Z   duration_ms: 2.044501
+2026-12-04T03:24:58.2866305Z   type: 'test'
+2026-12-04T03:24:58.2866862Z   ...
+2026-12-04T03:24:58.2867644Z # Subtest: same workspace but unauthorized zone is denied before any data query
+2026-12-04T03:24:58.2868817Z ok 32 - same workspace but unauthorized zone is denied before any data query
+2026-12-04T03:24:58.2869538Z   ---
+2026-12-04T03:24:58.2870082Z   duration_ms: 0.867618
+2026-12-04T03:24:58.2870673Z   type: 'test'
+2026-12-04T03:24:58.2871191Z   ...
+2026-12-04T03:24:58.2871690Z 1..32
+2026-12-04T03:24:58.2872251Z # tests 32
+2026-12-04T03:24:58.2872772Z # suites 0
+2026-12-04T03:24:58.2873310Z # pass 32
+2026-12-04T03:24:58.2874025Z # fail 0
+2026-12-04T03:24:58.2874569Z # cancelled 0
+2026-12-04T03:24:58.2875116Z # skipped 0
+2026-12-04T03:24:58.2875664Z # todo 0
+2026-12-04T03:24:58.2876392Z # duration_ms 321.266155
+2026-12-04T03:24:58.2942644Z ##[group]Run python3 scripts/validate-trade-evidence-migration.py
+2026-12-04T03:24:58.2943499Z [36;1mpython3 scripts/validate-trade-evidence-migration.py[0m
+2026-12-04T03:24:58.2967384Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:24:58.2968043Z ##[endgroup]
+2026-12-04T03:24:58.3336230Z trade evidence migration schema, tenant foreign keys and constraints: PASS
+2026-12-04T03:24:58.3530487Z Post job cleanup.
+2026-12-04T03:24:58.4819908Z (node:2483) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:58.4821710Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:58.5126921Z Post job cleanup.
+2026-12-04T03:24:58.6036429Z [command]/usr/bin/git version
+2026-12-04T03:24:58.6065410Z git version 2.56.1
+2026-12-04T03:24:58.6101157Z Temporarily overriding HOME='/home/runner/work/_temp/9b992097-c62e-4a70-b809-f3604db697ec' before making global git config changes
+2026-12-04T03:24:58.6103217Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:58.6105219Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:58.6146916Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:58.6180671Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:58.6484674Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:58.6519927Z http.https://github.com/.extraheader
+2026-12-04T03:24:58.6535997Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:24:58.6630407Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:58.6996485Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:58.7074625Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:58.7498922Z Cleaning up orphan processes
+2026-12-04T03:24:58.7909099Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
+
+## SI security regression
+
+- Run: https://github.com/Minhnv90/PortWay-SI-policy/actions/runs/47258986359
+- Job ID: `144793441593`
+- Conclusion: SUCCESS
+
+`````text
+﻿2026-12-04T03:24:55.4159071Z Current runner version: '2.338.2'
+2026-12-04T03:24:55.4181561Z ##[group]Runner Image Provisioner
+2026-12-04T03:24:55.4182305Z Hosted Compute Agent
+2026-12-04T03:24:55.4182801Z Version: 20261111.635
+2026-12-04T03:24:55.4183325Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T03:24:55.4183961Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T03:24:55.4184543Z Worker ID: {bdc4d2e2-ec86-49ca-802c-65a14beb6555}
+2026-12-04T03:24:55.4185097Z Region: westus2
+2026-12-04T03:24:55.4185595Z Cloud: Azure
+2026-12-04T03:24:55.4186034Z ##[endgroup]
+2026-12-04T03:24:55.4187470Z ##[group]Operating System
+2026-12-04T03:24:55.4187985Z Ubuntu
+2026-12-04T03:24:55.4188399Z 26.04.1
+2026-12-04T03:24:55.4189037Z LTS
+2026-12-04T03:24:55.4189459Z ##[endgroup]
+2026-12-04T03:24:55.4189941Z ##[group]Runner Image
+2026-12-04T03:24:55.4190478Z Image: ubuntu-26.04
+2026-12-04T03:24:55.4190939Z Version: 20261122.9.1
+2026-12-04T03:24:55.4191999Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T03:24:55.4193245Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9
+2026-12-04T03:24:55.4194026Z ##[endgroup]
+2026-12-04T03:24:55.4194951Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T03:24:55.4196695Z Contents: read
+2026-12-04T03:24:55.4197197Z Metadata: read
+2026-12-04T03:24:55.4197787Z ##[endgroup]
+2026-12-04T03:24:55.4199648Z Secret source: Actions
+2026-12-04T03:24:55.4200489Z Cache mode: write
+2026-12-04T03:24:55.4201340Z Prepare workflow directory
+2026-12-04T03:24:55.4466191Z Prepare all required actions
+2026-12-04T03:24:55.4524454Z Getting action download info
+2026-12-04T03:24:55.7541174Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T03:24:55.8353059Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-04T03:24:56.0103181Z Complete job name: offline-tests
+2026-12-04T03:24:56.0821667Z ##[group]Run actions/checkout@v4
+2026-12-04T03:24:56.0822406Z with:
+2026-12-04T03:24:56.0822821Z   repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.0826178Z   token: ***
+2026-12-04T03:24:56.0826537Z   ssh-strict: true
+2026-12-04T03:24:56.0826895Z   ssh-user: git
+2026-12-04T03:24:56.0827261Z   persist-credentials: true
+2026-12-04T03:24:56.0827655Z   clean: true
+2026-12-04T03:24:56.0828020Z   sparse-checkout-cone-mode: true
+2026-12-04T03:24:56.0828577Z   fetch-depth: 1
+2026-12-04T03:24:56.0828929Z   fetch-tags: false
+2026-12-04T03:24:56.0829284Z   show-progress: true
+2026-12-04T03:24:56.0829643Z   lfs: false
+2026-12-04T03:24:56.0829975Z   submodules: false
+2026-12-04T03:24:56.0830336Z   set-safe-directory: true
+2026-12-04T03:24:56.0830740Z   allow-unsafe-pr-checkout: false
+2026-12-04T03:24:56.0831336Z ##[endgroup]
+2026-12-04T03:24:56.4041281Z Syncing repository: Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.4043416Z ##[group]Getting Git version info
+2026-12-04T03:24:56.4044247Z Working directory is '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:56.4045984Z [command]/usr/bin/git version
+2026-12-04T03:24:56.4046491Z git version 2.56.1
+2026-12-04T03:24:56.4053625Z ##[endgroup]
+2026-12-04T03:24:56.4074813Z Temporarily overriding HOME='/home/runner/work/_temp/6fa15425-fc7c-4c83-b240-08e2c9732368' before making global git config changes
+2026-12-04T03:24:56.4076680Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:56.4078405Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:56.4149431Z Deleting the contents of '/home/runner/work/PortWay-SI-policy/PortWay-SI-policy'
+2026-12-04T03:24:56.4152426Z ##[group]Initializing the repository
+2026-12-04T03:24:56.4157492Z [command]/usr/bin/git init /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:56.4753588Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T03:24:56.4755378Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T03:24:56.4757627Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T03:24:56.4758970Z hint: call:
+2026-12-04T03:24:56.4759747Z hint:
+2026-12-04T03:24:56.4760603Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T03:24:56.4761608Z hint:
+2026-12-04T03:24:56.4762549Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T03:24:56.4763970Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T03:24:56.4765160Z hint:
+2026-12-04T03:24:56.4765853Z hint: 	git branch -m <name>
+2026-12-04T03:24:56.4766616Z hint:
+2026-12-04T03:24:56.4767586Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T03:24:56.4773391Z Initialized empty Git repository in /home/runner/work/PortWay-SI-policy/PortWay-SI-policy/.git/
+2026-12-04T03:24:56.4785696Z [command]/usr/bin/git remote add origin https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.4858371Z ##[endgroup]
+2026-12-04T03:24:56.4859845Z ##[group]Disabling automatic garbage collection
+2026-12-04T03:24:56.4861006Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T03:24:56.4912852Z ##[endgroup]
+2026-12-04T03:24:56.4914321Z ##[group]Setting up auth
+2026-12-04T03:24:56.4919861Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:56.4998230Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:56.5465226Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:56.5499049Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:56.5752311Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:56.5785377Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:56.6042406Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T03:24:56.6098936Z ##[endgroup]
+2026-12-04T03:24:56.6106349Z ##[group]Fetching the repository
+2026-12-04T03:24:56.6107819Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0d7ec759648dddf313bde00552b3b1dfe5e44f4e:refs/remotes/pull/40/merge
+2026-12-04T03:24:56.9475806Z From https://github.com/Minhnv90/PortWay-SI-policy
+2026-12-04T03:24:56.9477195Z  * [new ref]         0d7ec759648dddf313bde00552b3b1dfe5e44f4e -> pull/40/merge
+2026-12-04T03:24:56.9480030Z ##[endgroup]
+2026-12-04T03:24:56.9481158Z ##[group]Determining the checkout info
+2026-12-04T03:24:56.9482475Z ##[endgroup]
+2026-12-04T03:24:56.9487598Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T03:24:56.9535277Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T03:24:56.9565081Z ##[group]Checking out the ref
+2026-12-04T03:24:56.9568259Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/40/merge
+2026-12-04T03:24:56.9769901Z Note: switching to 'refs/remotes/pull/40/merge'.
+2026-12-04T03:24:56.9771895Z 
+2026-12-04T03:24:56.9772607Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-04T03:24:56.9774037Z changes and commit them, and you can discard any commits you make in this
+2026-12-04T03:24:56.9775708Z state without impacting any branches by switching back to a branch.
+2026-12-04T03:24:56.9776679Z 
+2026-12-04T03:24:56.9777251Z If you want to create a new branch to retain commits you create, you may
+2026-12-04T03:24:56.9778339Z do so (now or later) by using -c with the switch command. Example:
+2026-12-04T03:24:56.9779456Z 
+2026-12-04T03:24:56.9779730Z   git switch -c <new-branch-name>
+2026-12-04T03:24:56.9780253Z 
+2026-12-04T03:24:56.9780629Z Or undo this operation with:
+2026-12-04T03:24:56.9781066Z 
+2026-12-04T03:24:56.9781290Z   git switch -
+2026-12-04T03:24:56.9781610Z 
+2026-12-04T03:24:56.9782147Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-04T03:24:56.9782964Z 
+2026-12-04T03:24:56.9783862Z HEAD is now at 0d7ec75 Merge 0ef2c31cb68052055d88ac9b44f260e2d08fc9ec into 53bb376ceda6cc81ffb322f216a695d2a8f977ca
+2026-12-04T03:24:56.9786627Z ##[endgroup]
+2026-12-04T03:24:56.9821192Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T03:24:56.9846155Z 0d7ec759648dddf313bde00552b3b1dfe5e44f4e
+2026-12-04T03:24:57.0148557Z ##[group]Run actions/setup-node@v4
+2026-12-04T03:24:57.0149169Z with:
+2026-12-04T03:24:57.0149545Z   node-version: 22
+2026-12-04T03:24:57.0149984Z   always-auth: false
+2026-12-04T03:24:57.0150449Z   check-latest: false
+2026-12-04T03:24:57.0158175Z   token: ***
+2026-12-04T03:24:57.0158735Z ##[endgroup]
+2026-12-04T03:24:57.1461249Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-04T03:24:57.1465321Z (node:2208) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:57.1467843Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:57.1469733Z ##[group]Environment details
+2026-12-04T03:24:57.5702986Z node: v22.23.5
+2026-12-04T03:24:57.5704482Z npm: 10.9.9
+2026-12-04T03:24:57.5705125Z yarn: 1.22.22
+2026-12-04T03:24:57.5706639Z ##[endgroup]
+2026-12-04T03:24:57.5879061Z ##[group]Run node --experimental-default-type=module --test tests/si-security-review.test.mjs
+2026-12-04T03:24:57.5881470Z [36;1mnode --experimental-default-type=module --test tests/si-security-review.test.mjs[0m
+2026-12-04T03:24:57.5924089Z shell: /usr/bin/bash -e {0}
+2026-12-04T03:24:57.5925076Z ##[endgroup]
+2026-12-04T03:24:57.6483691Z TAP version 13
+2026-12-04T03:24:57.7960108Z # (node:2246) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-04T03:24:57.7963170Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-04T03:24:57.8865926Z # Subtest: missing Pi token rejected
+2026-12-04T03:24:57.8870326Z ok 1 - missing Pi token rejected
+2026-12-04T03:24:57.8871883Z   ---
+2026-12-04T03:24:57.8872983Z   duration_ms: 30.537566
+2026-12-04T03:24:57.8874250Z   type: 'test'
+2026-12-04T03:24:57.8875317Z   ...
+2026-12-04T03:24:57.8880379Z # Subtest: invalid research body rejected
+2026-12-04T03:24:57.8883644Z ok 2 - invalid research body rejected
+2026-12-04T03:24:57.8884716Z   ---
+2026-12-04T03:24:57.8885516Z   duration_ms: 2.759997
+2026-12-04T03:24:57.8886398Z   type: 'test'
+2026-12-04T03:24:57.8974113Z   ...
+2026-12-04T03:24:57.8975599Z # Subtest: AI response and provider error
+2026-12-04T03:24:57.8977454Z ok 3 - AI response and provider error
+2026-12-04T03:24:57.8988183Z   ---
+2026-12-04T03:24:57.8989436Z   duration_ms: 11.768038
+2026-12-04T03:24:57.8990466Z   type: 'test'
+2026-12-04T03:24:57.8991249Z   ...
+2026-12-04T03:24:57.8992070Z # Subtest: untrusted origin rejected
+2026-12-04T03:24:57.8993149Z ok 4 - untrusted origin rejected
+2026-12-04T03:24:57.8994072Z   ---
+2026-12-04T03:24:57.8994831Z   duration_ms: 0.523617
+2026-12-04T03:24:57.8995847Z   type: 'test'
+2026-12-04T03:24:57.8996905Z   ...
+2026-12-04T03:24:57.8998316Z # Subtest: knowledge search rejects malformed JSON objects
+2026-12-04T03:24:57.9000446Z ok 5 - knowledge search rejects malformed JSON objects
+2026-12-04T03:24:57.9001977Z   ---
+2026-12-04T03:24:57.9003021Z   duration_ms: 2.037935
+2026-12-04T03:24:57.9003875Z   type: 'test'
+2026-12-04T03:24:57.9004715Z   ...
+2026-12-04T03:24:57.9042388Z # Subtest: RAG uses bound parameters and approved HTTPS nonempty source filters
+2026-12-04T03:24:57.9045239Z ok 6 - RAG uses bound parameters and approved HTTPS nonempty source filters
+2026-12-04T03:24:57.9047091Z   ---
+2026-12-04T03:24:57.9048098Z   duration_ms: 1.96719
+2026-12-04T03:24:57.9049817Z   type: 'test'
+2026-12-04T03:24:57.9050767Z   ...
+2026-12-04T03:24:57.9052120Z # Subtest: storage diagnostics read only and fail closed
+2026-12-04T03:24:57.9056718Z ok 7 - storage diagnostics read only and fail closed
+2026-12-04T03:24:57.9057817Z   ---
+2026-12-04T03:24:57.9058909Z   duration_ms: 1.876686
+2026-12-04T03:24:57.9059985Z   type: 'test'
+2026-12-04T03:24:57.9060947Z   ...
+2026-12-04T03:24:57.9062295Z # Subtest: PORTWAY memory isolation consent TTL and outage
+2026-12-04T03:24:57.9064177Z ok 8 - PORTWAY memory isolation consent TTL and outage
+2026-12-04T03:24:57.9065679Z   ---
+2026-12-04T03:24:57.9066634Z   duration_ms: 2.496085
+2026-12-04T03:24:57.9067705Z   type: 'test'
+2026-12-04T03:24:57.9068785Z   ...
+2026-12-04T03:24:57.9144557Z # Subtest: Chat only receives consented verified preferences
+2026-12-04T03:24:57.9147450Z ok 9 - Chat only receives consented verified preferences
+2026-12-04T03:24:57.9149576Z   ---
+2026-12-04T03:24:57.9150775Z   duration_ms: 8.698631
+2026-12-04T03:24:57.9151957Z   type: 'test'
+2026-12-04T03:24:57.9152910Z   ...
+2026-12-04T03:24:57.9154152Z # Subtest: GET diagnostics preflight permits authorization
+2026-12-04T03:24:57.9155812Z ok 10 - GET diagnostics preflight permits authorization
+2026-12-04T03:24:57.9157229Z   ---
+2026-12-04T03:24:57.9158162Z   duration_ms: 0.685677
+2026-12-04T03:24:57.9159337Z   type: 'test'
+2026-12-04T03:24:57.9160255Z   ...
+2026-12-04T03:24:57.9206274Z # PortWay knowledge review queue: {"due":1,"record_ids":["synthetic"]}
+2026-12-04T03:24:57.9213228Z # Subtest: MCP route authenticates and filters records within the verified workspace zone
+2026-12-04T03:24:57.9217025Z ok 11 - MCP route authenticates and filters records within the verified workspace zone
+2026-12-04T03:24:57.9219609Z   ---
+2026-12-04T03:24:57.9220937Z   duration_ms: 5.483689
+2026-12-04T03:24:57.9222369Z   type: 'test'
+2026-12-04T03:24:57.9223620Z   ...
+2026-12-04T03:24:57.9225132Z # Subtest: Cron review is bounded and read only
+2026-12-04T03:24:57.9227001Z ok 12 - Cron review is bounded and read only
+2026-12-04T03:24:57.9228777Z   ---
+2026-12-04T03:24:57.9230119Z   duration_ms: 0.711936
+2026-12-04T03:24:57.9231516Z   type: 'test'
+2026-12-04T03:24:57.9232814Z   ...
+2026-12-04T03:24:57.9234819Z # Subtest: ICT server date changes at 17:00 UTC, including month and year rollover
+2026-12-04T03:24:57.9237509Z ok 13 - ICT server date changes at 17:00 UTC, including month and year rollover
+2026-12-04T03:24:57.9239317Z   ---
+2026-12-04T03:24:57.9240330Z   duration_ms: 0.217322
+2026-12-04T03:24:57.9241628Z   type: 'test'
+2026-12-04T03:24:57.9242861Z   ...
+2026-12-04T03:24:57.9245331Z # (node:2246) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+2026-12-04T03:24:57.9422025Z # Subtest: Worker research prompt uses trusted server ICT date before curated/user data
+2026-12-04T03:24:57.9426150Z ok 14 - Worker research prompt uses trusted server ICT date before curated/user data
+2026-12-04T03:24:57.9429077Z   ---
+2026-12-04T03:24:57.9431684Z   duration_ms: 2.555754
+2026-12-04T03:24:57.9433246Z   type: 'test'
+2026-12-04T03:24:57.9434679Z   ...
+2026-12-04T03:24:57.9558873Z # Subtest: RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source
+2026-12-04T03:24:57.9562705Z ok 15 - RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source
+2026-12-04T03:24:57.9565162Z   ---
+2026-12-04T03:24:57.9566396Z   duration_ms: 28.867758
+2026-12-04T03:24:57.9567615Z   type: 'test'
+2026-12-04T03:24:57.9568735Z   ...
+2026-12-04T03:24:57.9571120Z # Subtest: Pi verification distinguishes explicit upstream rejection, outage, and invalid identity
+2026-12-04T03:24:57.9574737Z ok 16 - Pi verification distinguishes explicit upstream rejection, outage, and invalid identity
+2026-12-04T03:24:57.9577225Z   ---
+2026-12-04T03:24:57.9578650Z   duration_ms: 3.744448
+2026-12-04T03:24:57.9580045Z   type: 'test'
+2026-12-04T03:24:57.9581325Z   ...
+2026-12-04T03:24:57.9583366Z # Subtest: redirected Pi identity cannot read Memory or add preferences to chat
+2026-12-04T03:24:57.9586787Z ok 17 - redirected Pi identity cannot read Memory or add preferences to chat
+2026-12-04T03:24:57.9589078Z   ---
+2026-12-04T03:24:57.9590310Z   duration_ms: 0.401276
+2026-12-04T03:24:57.9591712Z   type: 'test'
+2026-12-04T03:24:57.9592965Z   ...
+2026-12-04T03:24:57.9738334Z 1..17
+2026-12-04T03:24:57.9739994Z # tests 17
+2026-12-04T03:24:57.9741278Z # suites 0
+2026-12-04T03:24:57.9742552Z # pass 17
+2026-12-04T03:24:57.9743824Z # fail 0
+2026-12-04T03:24:57.9745095Z # cancelled 0
+2026-12-04T03:24:57.9746439Z # skipped 0
+2026-12-04T03:24:57.9747731Z # todo 0
+2026-12-04T03:24:57.9749400Z # duration_ms 336.502587
+2026-12-04T03:24:57.9962472Z Post job cleanup.
+2026-12-04T03:24:58.1006978Z (node:2260) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-04T03:24:58.1010367Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-04T03:24:58.1332883Z Post job cleanup.
+2026-12-04T03:24:58.2107933Z [command]/usr/bin/git version
+2026-12-04T03:24:58.2141614Z git version 2.56.1
+2026-12-04T03:24:58.2174638Z Temporarily overriding HOME='/home/runner/work/_temp/615e13f4-6839-41bb-af92-c8cd3f42bdce' before making global git config changes
+2026-12-04T03:24:58.2178932Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T03:24:58.2182590Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/PortWay-SI-policy/PortWay-SI-policy
+2026-12-04T03:24:58.2227589Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T03:24:58.2269619Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T03:24:58.2663217Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T03:24:58.2690032Z http.https://github.com/.extraheader
+2026-12-04T03:24:58.2696066Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T03:24:58.2731488Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T03:24:58.3071643Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T03:24:58.3107988Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T03:24:58.3545488Z Cleaning up orphan processes
+2026-12-04T03:24:58.4084895Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+
+`````
