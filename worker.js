@@ -654,7 +654,14 @@ export default {
       try { return Response.json(await preferenceMemory(env,uid,input),{headers:h}); } catch { return Response.json({error:"Memory request failed"},{status:503,headers:h}); }
     }
     if (url.pathname === "/api/mcp") {
-      const response = await knowledgeMcp(request, env, searchKnowledge);
+      const identity = await verifyCloudflareAccess(request, env);
+      if (identity.kind !== "verified") return Response.json({error:"Verified enterprise identity required."},{status:identity.kind==="missing"||identity.kind==="rejected"?401:503,headers});
+      let scope;
+      try { scope = await resolveWorkspaceZone(env,identity.principal,safeText(url.searchParams.get("workspace_id"),128),safeText(url.searchParams.get("zone_key"),64)); }
+      catch { return Response.json({error:"Workspace/zone authorization unavailable."},{status:503,headers}); }
+      if (!scope) return Response.json({error:"Workspace or zone access denied."},{status:404,headers});
+      const scopedSearch = (database, query, limit) => searchKnowledge(database,query,limit,scope);
+      const response = await knowledgeMcp(request, env, scopedSearch);
       const h = new Headers(response.headers);
       for (const [key,value] of Object.entries(headers)) h.set(key,value);
       return new Response(response.body,{status:response.status,headers:h});
