@@ -124,7 +124,7 @@ test('RAG executes actual PORTWAY workspace-zone schema and returns only approve
     insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','WTO','approved',1,'unknown','2026-11-28');
     insert.run('blank','w1','zone-a','Mục trống','   ',...source,'WTO','approved',1,'unknown','2026-11-28');
     insert.run('generic','w1','zone-a','Port logistics','Thông tin logistics.','Logistics data','Other publisher','https://example.invalid/port','logistics','approved',1,'unknown','2026-11-28');
-    insert.run('foreign','w1','zone-b','Foreign logistics','WTO other zone',...source,'approved',1,'unknown','2026-11-28');
+    insert.run('foreign','w1','zone-b','Foreign logistics','WTO other zone',...source,'WTO','approved',1,'unknown','2026-11-28');
     const d1 = { prepare: sql => ({ bind: (...params) => ({
       all: async () => ({ results: db.prepare(sql).all(...params) }),
       first: async () => db.prepare(sql).get(...params) || null
