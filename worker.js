@@ -7,6 +7,7 @@ import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
 import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
 import { handleTradeEvidence } from "./modules/trade-evidence.mjs";
 import { resolveWorkspaceZone, piEnvironment, classifyAdviceRequest } from "./modules/portway-guardrails.mjs";
+import { transitionKnowledgeReview } from "./modules/knowledge-review.mjs";
 const localPortWayKnowledge = [
   {
     "id": "cmit-overview",
@@ -522,30 +523,19 @@ async function handleKnowledge(request, env, headers, url) {
     if (!env.KNOWLEDGE_REVIEWER_TOKEN || auth !== "Bearer " + env.KNOWLEDGE_REVIEWER_TOKEN ||
         env.KNOWLEDGE_REVIEWER_TOKEN === env.KNOWLEDGE_ADMIN_TOKEN) return Response.json({ error: "Independent reviewer authentication required." }, { status: 401, headers });
     if (!env.KNOWLEDGE_REVIEWER_ID || env.KNOWLEDGE_REVIEWER_ID === env.KNOWLEDGE_ADMIN_ID) return Response.json({ error: "Independent reviewer identity is not configured." }, { status: 503, headers });
-    if (!env.KNOWLEDGE_DB) return Response.json({ error: "Knowledge database is not configured." }, { status: 503, headers });
     let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
-    const id = safeText(body?.id,120), workspaceId = safeText(body?.workspace_id,128), zoneKey = safeText(body?.zone_key,64);
-    const action = safeText(body?.action,20), reason = safeText(body?.reason,1000);
-    if (!id || !workspaceId || !zoneKey || !["approve","reject","revoke"].includes(action)) return Response.json({ error: "id, workspace_id, zone_key and a valid action are required." }, { status: 400, headers });
-    const existing = await env.KNOWLEDGE_DB.prepare("SELECT id, created_by, approval_status FROM portway_knowledge WHERE id=? AND workspace_id=? AND zone_key=? LIMIT 1").bind(id,workspaceId,zoneKey).first();
-    if (!existing) return Response.json({ error: "Knowledge record not found in this workspace zone." }, { status: 404, headers });
-    if (existing.created_by && existing.created_by === env.KNOWLEDGE_REVIEWER_ID) return Response.json({ error: "Self-approval is prohibited." }, { status: 409, headers });
-    if (action === "approve" && existing.approval_status !== "needs_review") return Response.json({ error: "Only needs_review records can be approved." }, { status: 409, headers });
-    if (action !== "approve" && existing.approval_status !== "approved") return Response.json({ error: "Only approved records can be rejected/revoked." }, { status: 409, headers });
-    const approved = action === "approve";
-    const status = approved ? "approved" : "archived";
-    const ragEnabled = approved && body.rag_enabled === true ? 1 : 0;
-    const now = new Date().toISOString();
-    const statements = [
-      env.KNOWLEDGE_DB.prepare("UPDATE portway_knowledge SET approval_status=?, rag_enabled=?, approved_by=?, approved_at=?, review_action=?, reviewed_by=?, reviewed_at=?, review_reason=?, modified_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND zone_key=? AND approval_status=?")
-        .bind(status,ragEnabled,approved?env.KNOWLEDGE_REVIEWER_ID:null,approved?now:null,action,env.KNOWLEDGE_REVIEWER_ID,now,reason,id,workspaceId,zoneKey,existing.approval_status),
-      env.KNOWLEDGE_DB.prepare("INSERT INTO pw_knowledge_review_events (id,knowledge_id,workspace_id,zone_key,actor_id,action,reason) VALUES (?,?,?,?,?,?,?)")
-        .bind(crypto.randomUUID(),id,workspaceId,zoneKey,env.KNOWLEDGE_REVIEWER_ID,action,reason)
-    ];
     try {
-      const results = await env.KNOWLEDGE_DB.batch(statements);
-      if (Array.isArray(results) && results.some(result=>result?.success===false)) throw new Error("Review batch failed");
-      return Response.json({ reviewed: true, id, action, approval_status: status, rag_enabled: Boolean(ragEnabled) }, { headers });
+      const result = await transitionKnowledgeReview(env, {
+        id: body?.id, workspace_id: body?.workspace_id, zone_key: body?.zone_key,
+        reviewer_id: env.KNOWLEDGE_REVIEWER_ID, action: body?.action,
+        reason: body?.reason, rag_enabled: body?.rag_enabled === true
+      });
+      if (result.kind === "invalid") return Response.json({ error: "Invalid review request." }, { status: 400, headers });
+      if (result.kind === "not_found") return Response.json({ error: "Knowledge record not found in this workspace zone." }, { status: 404, headers });
+      if (result.kind === "self_approval") return Response.json({ error: "Self-approval is prohibited." }, { status: 409, headers });
+      if (result.kind === "conflict") return Response.json({ error: "Review transition conflict; refresh the record before retrying." }, { status: 409, headers });
+      if (result.kind !== "reviewed") return Response.json({ error: "Knowledge review service unavailable." }, { status: 503, headers });
+      return Response.json({ reviewed: true, ...result }, { headers });
     } catch { return Response.json({ error: "Review transition failed." }, { status: 503, headers }); }
   }
   return null;
