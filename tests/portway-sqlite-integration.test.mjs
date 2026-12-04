@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { normalizeZoneKey, resolveWorkspaceZone, piEnvironment, classifyAdviceRequest } from "../modules/portway-guardrails.mjs";
+import { handleTradeEvidence } from "../modules/trade-evidence.mjs";
 
 const root = new URL("../", import.meta.url);
 const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
@@ -64,4 +65,67 @@ test("investment, legal and RWA advice prompts are blocked while neutral researc
   assert.equal(classifyAdviceRequest("Hãy tư vấn pháp lý cho hợp đồng này").category,"legal_advice");
   assert.equal(classifyAdviceRequest("Tôi có nên đầu tư vào RWA này?").category,"rwa_advice");
   assert.equal(classifyAdviceRequest("Giải thích khái niệm RWA và các nguồn quy định công khai").blocked,false);
+});
+
+function sqliteD1(db) {
+  return {
+    prepare(sql) {
+      return {
+        sql, params: [],
+        bind(...params) {
+          return {
+            sql, params,
+            async run() { return { meta: db.prepare(sql).run(...params) }; },
+            async first() { return db.prepare(sql).get(...params) ?? null; },
+            async all() { return { results: db.prepare(sql).all(...params) }; }
+          };
+        }
+      };
+    },
+    async batch(items) {
+      db.exec("BEGIN");
+      try {
+        const results = items.map(item => db.prepare(item.sql).run(...item.params));
+        db.exec("COMMIT");
+        return results.map(() => ({ success: true }));
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    }
+  };
+}
+
+test("trade evidence Worker SQL executes on SQLite and cannot cross zones", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w-trade','Trade workspace','owner-a')").run();
+    db.prepare("INSERT INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES('w-trade','user-a','cloudflare_access','owner','active')").run();
+    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w-trade','zone-a','Zone A'),('w-trade','zone-b','Zone B')").run();
+    db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w-trade','zone-a','user-a','cloudflare_access','owner','active')").run();
+    const adapter = sqliteD1(db);
+    const env = { KNOWLEDGE_DB: adapter };
+    const deps = { verifyAccess: async()=>({kind:"verified",principal:{provider:"cloudflare_access",subject:"user-a"}}) };
+    const create = new Request("https://worker.example/api/trade/cases", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        workspace_id:"w-trade", zone_key:"zone-a", case_type:"shipment", case_reference:"SHIP-001",
+        evidence_items:[{evidence_type:"bill_of_lading",source_url:"https://example.com/bl"}]
+      })
+    });
+    const created = await handleTradeEvidence(create,env,{},deps);
+    assert.equal(created.status,201);
+    const createdBody=await created.json();
+    assert.equal(createdBody.evidence_count,1);
+    const allowed = await handleTradeEvidence(new Request("https://worker.example/api/trade/cases?workspace_id=w-trade&zone_key=zone-a"),env,{},deps);
+    assert.equal(allowed.status,200);
+    assert.equal((await allowed.json()).cases.length,1);
+    const denied = await handleTradeEvidence(new Request("https://worker.example/api/trade/cases?workspace_id=w-trade&zone_key=zone-b"),env,{},deps);
+    assert.equal(denied.status,404);
+    const evidence = db.prepare("SELECT workspace_id,zone_key,case_id FROM pw_trade_evidence").get();
+    assert.deepEqual({...evidence},{workspace_id:"w-trade",zone_key:"zone-a",case_id:createdBody.case.id});
+    const audit = db.prepare("SELECT workspace_id,zone_key,COUNT(*) AS n FROM pw_trade_audit_events GROUP BY workspace_id,zone_key").get();
+    assert.deepEqual({...audit},{workspace_id:"w-trade",zone_key:"zone-a",n:2});
+  } finally { db.close(); }
 });
