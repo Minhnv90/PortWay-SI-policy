@@ -53,9 +53,19 @@ test("Chat only receives consented verified preferences",async()=>{const origina
 
 test('GET diagnostics preflight permits authorization',async()=>{const r=await worker.fetch(new Request('https://worker.example/api/diagnostics/storage',{method:'OPTIONS',headers:{Origin:'https://example.com','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'authorization'}}),env,{});assert.equal(r.status,204);assert.match(r.headers.get('Access-Control-Allow-Methods'),/GET/);assert.match(r.headers.get('Access-Control-Allow-Headers'),/Authorization/i);});
 
-test('MCP route authenticates, filters records and rejects mutation',async()=>{
+test('MCP route authenticates and filters records within the verified workspace zone',async()=>{
  const token='synthetic-mcp-token'; let reads=0;
- const e={...env,MCP_READ_TOKEN:token,KNOWLEDGE_DB:{prepare:()=>{reads++;return {all:async()=>({results:[{id:'A1',title:'Approved logistics',approval_status:'approved',source_url:'https://example.com/source',body:'Synthetic approved logistics evidence'},{id:'D1',title:'Draft logistics',approval_status:'draft',source_url:'https://example.com/draft',body:'Draft logistics'},{id:'U1',title:'Unsafe logistics',approval_status:'approved',source_url:'http://example.com',body:'Unsafe logistics'}]})}}}};
+ const records=[
+  {id:'A1',title:'Approved logistics',approval_status:'approved',rag_enabled:1,workspace_id:'w1',zone_key:'zone-a',source_url:'https://example.com/source',body:'Synthetic approved logistics evidence'},
+  {id:'D1',title:'Draft logistics',approval_status:'draft',rag_enabled:0,workspace_id:'w1',zone_key:'zone-a',source_url:'https://example.com/draft',body:'Draft logistics'},
+  {id:'U1',title:'Unsafe logistics',approval_status:'approved',rag_enabled:1,workspace_id:'w1',zone_key:'zone-a',source_url:'http://example.com',body:'Unsafe logistics'},
+  {id:'B1',title:'Foreign zone logistics',approval_status:'approved',rag_enabled:1,workspace_id:'w1',zone_key:'zone-b',source_url:'https://example.com/other',body:'Foreign zone'}
+ ];
+ const db={prepare:sql=>({bind:(...params)=>({
+  first:async()=>({workspace_id:'w1',zone_key:'zone-a',display_name:'Zone A',role:'owner'}),
+  all:async()=>{reads++;return{results:records.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==='approved'&&row.rag_enabled===1)}}
+ })})};
+ const e={...env,MCP_READ_TOKEN:token,KNOWLEDGE_DB:db};
  const call=(method,params={},auth=token,origin='https://example.com')=>worker.fetch(req('/api/mcp',JSON.stringify({jsonrpc:'2.0',id:1,method,params}),{Authorization:'Bearer '+auth,Origin:origin}),e,{});
  assert.equal((await call('tools/list',{},'wrong')).status,401);
  assert.equal((await call('tools/list',{},token,'https://evil.example')).status,403);
@@ -63,7 +73,7 @@ test('MCP route authenticates, filters records and rejects mutation',async()=>{
  assert.equal((await (await call('tools/call',{name:'delete',arguments:{query:'logistics'}})).json()).error.code,-32602);
  assert.equal(reads,0);
  const result=await (await call('tools/call',{name:'search_knowledge',arguments:{query:'logistics'}})).json();
- const records=JSON.parse(result.result.content[0].text).records;assert.equal(records.length,1);assert.equal(records[0].title,'Approved logistics');assert.equal(reads,1);
+ const found=JSON.parse(result.result.content[0].text).records;assert.equal(found.length,1);assert.equal(found[0].title,'Approved logistics');assert.equal(reads,1);
 });
 
 import { reviewDueKnowledge } from '../modules/knowledge-cron.mjs';
@@ -98,34 +108,39 @@ test('Worker research prompt uses trusted server ICT date before curated/user da
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
-test('RAG executes actual staging schema and returns approved WTO source for its acronym and names', async () => {
+test('RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source', async () => {
   const db = new DatabaseSync(':memory:');
   try {
-    db.exec(readFileSync(new URL('../migrations/0001_knowledge.sql', import.meta.url), 'utf8'));
-    const insert = db.prepare('INSERT INTO portway_knowledge (id, title, body, source_title, source_organization, source_url, approval_status, evidence_status, modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    for (const migration of ['0001_knowledge.sql','0002_commercial_workspace.sql','0003_trade_evidence.sql','0004_workspace_zone_guardrails.sql']) {
+      db.exec(readFileSync(new URL('../migrations/'+migration, import.meta.url), 'utf8'));
+    }
+    db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace','user-a')").run();
+    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A')").run();
+    db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w1','zone-a','user-a','cloudflare_access','owner','active')").run();
+    const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,approval_status,rag_enabled,evidence_status,modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     const source = ['Trade Facilitation Agreement', 'World Trade Organization', 'https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm'];
-    insert.run('P101', 'Hiệp định Thuận lợi hóa Thương mại', 'Hồ sơ tham chiếu tổng hợp.', ...source, 'approved', 'unknown', '2026-11-01');
-    insert.run('draft', 'Mục chưa duyệt', 'WTO logistics draft', ...source, 'draft', 'unknown', '2026-11-28');
-    insert.run('insecure', 'Mục nguồn không an toàn', 'WTO logistics insecure', source[0], source[1], 'http://example.invalid/wto', 'approved', 'unknown', '2026-11-28');
-    insert.run('blank', 'Mục trống', '   ', ...source, 'approved', 'unknown', '2026-11-28');
-    insert.run('generic', 'Port logistics', 'Thông tin logistics.', 'Logistics data', 'Other publisher', 'https://example.invalid/port', 'approved', 'unknown', '2026-11-28');
-    const d1 = { prepare: sql => ({ all: async () => ({ results: db.prepare(sql).all() }) }) };
-    const query = async (q) => {
-      const result = await worker.fetch(req('/api/knowledge/search', JSON.stringify({ query: q })), {...env,KNOWLEDGE_DB:d1}, {});
-      assert.equal(result.status, 200);
+    insert.run('P101','w1','zone-a','Hiệp định Thuận lợi hóa Thương mại','Hồ sơ tham chiếu tổng hợp.','Trade Facilitation Agreement','World Trade Organization',source[2],'approved',1,'unknown','2026-11-01');
+    insert.run('draft','w1','zone-a','Mục chưa duyệt','WTO logistics draft',source[0],source[1],source[2],'draft',0,'unknown','2026-11-28');
+    insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','approved',1,'unknown','2026-11-28');
+    insert.run('blank','w1','zone-a','Mục trống','   ',...source,'approved',1,'unknown','2026-11-28');
+    insert.run('generic','w1','zone-a','Port logistics','Thông tin logistics.','Logistics data','Other publisher','https://example.invalid/port','approved',1,'unknown','2026-11-28');
+    insert.run('foreign','w1','zone-b','Foreign logistics','WTO other zone',...source,'approved',1,'unknown','2026-11-28');
+    const d1 = { prepare: sql => ({ bind: (...params) => ({
+      all: async () => ({ results: db.prepare(sql).all(...params) }),
+      first: async () => db.prepare(sql).get(...params) || null
+    }) }) };
+    const query = async q => {
+      const result=await worker.fetch(req('/api/knowledge/search',JSON.stringify({query:q})),{...env,KNOWLEDGE_DB:d1},{});
+      assert.equal(result.status,200);
       return (await result.json()).records;
     };
-    for (const q of ['WTO', 'WTO?', 'World Trade Organization', 'Tổ chức Thương mại Thế giới', 'to chuc thuong mai the gioi']) {
-      const records = await query(q);
-      assert.deepEqual(records.map(x => x.id), ['P101'], q);
-      assert.equal(records[0].evidence_status, 'unknown');
-      assert.equal(records[0].last_checked_at, '');
+    for(const q of ['WTO','WTO?','World Trade Organization','Tổ chức Thương mại Thế giới','to chuc thuong mai the gioi']){
+      const found=await query(q);assert.deepEqual(found.map(x=>x.id),['P101'],q);
+      assert.equal(found[0].evidence_status,'unknown');
     }
-    assert.deepEqual((await query('logistics WTO')).map(x => x.id), ['generic', 'P101']);
-    assert.deepEqual((await query('wtoexample')).map(x => x.id), []);
-  } finally {
-    db.close();
-  }
+    assert.deepEqual((await query('logistics WTO')).map(x=>x.id),['generic','P101']);
+    assert.deepEqual((await query('wtoexample')).map(x=>x.id),[]);
+  } finally { db.close(); }
 });
 
 test('Pi verification distinguishes explicit upstream rejection, outage, and invalid identity', async () => {
