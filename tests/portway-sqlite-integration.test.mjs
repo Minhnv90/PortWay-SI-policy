@@ -51,6 +51,8 @@ test("SQLite zone membership rejects cross-zone access even within the same work
     const principal={provider:"cloudflare_access",subject:"user-a"};
     assert.ok(await resolveWorkspaceZone({KNOWLEDGE_DB:adapter},principal,"w1","zone-a"));
     assert.equal(await resolveWorkspaceZone({KNOWLEDGE_DB:adapter},principal,"w1","zone-b"),null);
+    db.prepare("UPDATE pw_workspace_members SET status='revoked' WHERE workspace_id='w1' AND member_subject='user-a'").run();
+    assert.equal(await resolveWorkspaceZone({KNOWLEDGE_DB:adapter},principal,"w1","zone-a"),null);
   } finally { db.close(); }
 });
 
