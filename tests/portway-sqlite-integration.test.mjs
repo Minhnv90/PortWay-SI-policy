@@ -66,6 +66,7 @@ test("investment, legal and RWA advice prompts are blocked while neutral researc
   assert.equal(classifyAdviceRequest("Hãy tư vấn pháp lý cho hợp đồng này").category,"legal_advice");
   assert.equal(classifyAdviceRequest("Tôi có nên đầu tư vào RWA này?").category,"rwa_advice");
   assert.equal(classifyAdviceRequest("Giải thích khái niệm RWA và các nguồn quy định công khai").blocked,false);
+  assert.equal(classifyAdviceRequest("Tổng quan thị trường đầu tư logistics Việt Nam, nêu nguồn và rủi ro dữ liệu").blocked,false);
 });
 
 function sqliteD1(db) {
