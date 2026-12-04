@@ -141,7 +141,7 @@ test("trade evidence Worker SQL executes on SQLite and cannot cross zones", asyn
     assert.throws(()=>db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url) VALUES('bad-zone','w-trade','zone-unknown','Bad','Body','https://example.com')").run(),/unknown workspace zone/);
     const audit = db.prepare("SELECT workspace_id,zone_key,COUNT(*) AS n FROM pw_trade_audit_events GROUP BY workspace_id,zone_key").get();
     assert.deepEqual({...audit},{workspace_id:"w-trade",zone_key:"zone-a",n:2});
-    assert.throws(()=>db.prepare("UPDATE pw_trade_audit_events SET metadata='tampered'").run(),/trade audit is append-only/);
+    assert.throws(()=>db.prepare("UPDATE pw_trade_audit_events SET metadata_json='tampered'").run(),/trade audit is append-only/);
     assert.throws(()=>db.prepare("DELETE FROM pw_trade_audit_events").run(),/trade audit is append-only/);
   } finally { db.close(); }
 });
