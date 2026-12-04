@@ -1,0 +1,22 @@
+name: PORTWAY zone and Pi guardrails
+on:
+  push:
+    branches:
+      - fix/portway-zone-pi-env-guardrails-20261204
+  pull_request:
+    branches:
+      - staging/si-handover
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sqlite-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute PORTWAY SQLite integration suite
+        run: node --test tests/portway-sqlite-integration.test.mjs
