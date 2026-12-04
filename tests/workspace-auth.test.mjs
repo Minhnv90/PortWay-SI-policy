@@ -35,3 +35,20 @@ test("enforces role hierarchy", () => {
   assert.equal(roleAllows("admin", "analyst"), true);
   assert.equal(roleAllows("unknown", "viewer"), false);
 });
+
+
+test("rejects missing, malformed and non-Cloudflare principals", async () => {
+  const env = { KNOWLEDGE_DB: fakeDb(rows) };
+  await assert.rejects(listWorkspaceMemberships(env, null), /Workspace identity or database unavailable/);
+  await assert.rejects(listWorkspaceMemberships(env, { provider: "pi", subject: "sub-a" }), /Workspace identity or database unavailable/);
+  await assert.rejects(listWorkspaceMemberships(env, { provider: "cloudflare_access", subject: "" }), /Workspace identity or database unavailable/);
+  assert.equal(await resolveWorkspaceMembership(env, { provider: "cloudflare_access", subject: "sub-a" }, ""), null);
+  assert.equal(await resolveWorkspaceMembership(env, { provider: "cloudflare_access", subject: "sub-a" }, "x".repeat(129)), null);
+});
+
+test("does not expose memberships for revoked identities", async () => {
+  const revokedOnly = rows.filter(row => row.status === "revoked");
+  const env = { KNOWLEDGE_DB: fakeDb(revokedOnly) };
+  assert.deepEqual(await listWorkspaceMemberships(env, { provider: "cloudflare_access", subject: "sub-a" }), []);
+  assert.equal(await resolveWorkspaceMembership(env, { provider: "cloudflare_access", subject: "sub-a" }, "team-c"), null);
+});
