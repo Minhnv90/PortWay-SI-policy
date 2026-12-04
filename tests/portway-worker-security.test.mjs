@@ -76,6 +76,8 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     const config=await worker.fetch(request("/api/pi/config"),env,{});
     assert.equal(config.status,200);
     assert.deepEqual(await config.json(),{network:"testnet",sandbox:true});
+    const missingPiConfig=await worker.fetch(request("/api/pi/config"),{...env,PI_APP_NETWORK:undefined},{});
+    assert.equal(missingPiConfig.status,503);
 
     const wrongOrigin=await worker.fetch(new Request("https://portway-other.pinet.com/api/pi/config",{headers:{Origin:"https://portway-other.pinet.com"}}),env,{});
     assert.equal(wrongOrigin.status,403);
