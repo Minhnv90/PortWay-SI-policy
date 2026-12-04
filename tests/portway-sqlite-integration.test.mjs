@@ -88,7 +88,7 @@ function sqliteD1(db) {
       try {
         const results = items.map(item => db.prepare(item.sql).run(...item.params));
         db.exec("COMMIT");
-        return results.map(() => ({ success: true }));
+        return results.map(result => ({ success: true, meta: { changes: Number(result.changes || 0) } }));
       } catch (error) {
         db.exec("ROLLBACK");
         throw error;
