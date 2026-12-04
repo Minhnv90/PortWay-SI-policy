@@ -172,6 +172,26 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     const mainEnv={...env,PI_APP_NETWORK:"mainnet",PI_APP_ID:"portway-mainnet-app",PI_APP_ORIGIN:origin};
     const mainConfig=await worker.fetch(request("/api/pi/config"),mainEnv,{});
     assert.deepEqual(await mainConfig.json(),{network:"mainnet",sandbox:false});
+
+    const memoryData=new Map();
+    const memoryEnv={...env,MEMORY_KV:{
+      async get(key,format){const value=memoryData.get(key);return format==="json"&&value?JSON.parse(value):value??null;},
+      async put(key,value,options){assert.equal(options.expirationTtl,2592000);memoryData.set(key,value);},
+      async delete(key){memoryData.delete(key);}
+    }};
+    const saved=await worker.fetch(request("/api/memory",token,"POST",{
+      action:"save",consent:true,workspace_id:"w1",zone_key:"zone-a",preferences:{language:"vi"}
+    },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
+    assert.equal(saved.status,200);
+    assert.ok(memoryData.has("portway:preferences:v2:w1:zone-a:pi-user-1"));
+    const readOtherZone=await worker.fetch(request("/api/memory",token,"POST",{
+      action:"read",consent:true,workspace_id:"w1",zone_key:"zone-b"
+    },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
+    assert.equal(readOtherZone.status,404);
+    const readOwnZone=await worker.fetch(request("/api/memory",token,"POST",{
+      action:"read",consent:true,workspace_id:"w1",zone_key:"zone-a"
+    },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
+    assert.deepEqual((await readOwnZone.json()).preferences,{language:"vi"});
   }finally{
     globalThis.fetch=originalFetch;
     db.close();
