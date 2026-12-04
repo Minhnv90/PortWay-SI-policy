@@ -640,7 +640,7 @@ export default {
       const workspaceId = safeText(url.searchParams.get("workspace_id"),128);
       if (!workspaceId || !env.KNOWLEDGE_DB) return Response.json({ error: "workspace_id and workspace database are required." }, { status: 400, headers: h });
       try {
-        const result = await env.KNOWLEDGE_DB.prepare("SELECT z.zone_key, z.display_name FROM pw_workspace_zones z INNER JOIN pw_workspace_zone_members m ON m.workspace_id=z.workspace_id AND m.zone_key=z.zone_key WHERE z.workspace_id=? AND z.status='active' AND m.identity_provider=? AND m.member_subject=? AND m.status='active' ORDER BY z.zone_key LIMIT 100").bind(workspaceId,identity.principal.provider,identity.principal.subject).all();
+        const result = await env.KNOWLEDGE_DB.prepare("SELECT z.zone_key, z.display_name FROM pw_workspace_zones z INNER JOIN pw_workspace_zone_members m ON m.workspace_id=z.workspace_id AND m.zone_key=z.zone_key INNER JOIN pw_workspace_members wm ON wm.workspace_id=m.workspace_id AND wm.identity_provider=m.identity_provider AND wm.member_subject=m.member_subject WHERE z.workspace_id=? AND z.status='active' AND m.identity_provider=? AND m.member_subject=? AND m.status='active' AND wm.status='active' AND wm.role=m.role ORDER BY z.zone_key LIMIT 100").bind(workspaceId,identity.principal.provider,identity.principal.subject).all();
         return Response.json({ zones: result.results || [] }, { headers: h });
       } catch { return Response.json({ error: "Workspace zone directory unavailable. Apply the reviewed staging migration." }, { status: 503, headers: h }); }
     }
