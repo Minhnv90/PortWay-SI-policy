@@ -69,7 +69,7 @@ test("RAG search filters approved, RAG-enabled HTTPS records inside exact worksp
   assert.match(db.sql,/approval_status = 'approved'/);
   assert.match(db.sql,/rag_enabled = 1/);
   assert.deepEqual(db.binds,["w1","zone-a"]);
-})));
+}));
 
 test("knowledge search fails closed without D1 or Access and rejects foreign origins",async()=>{
   const noDb=await worker.fetch(request(JSON.stringify({query:"ports",workspace_id:"w1",zone_key:"zone-a"})),{ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience},{});
@@ -109,4 +109,4 @@ test("research-assist uses verified workspace-zone RAG and preserves conservativ
   assert.equal(payload.knowledge_sources[2].classification,"CHƯA XÁC NHẬN");
   assert.equal(payload.knowledge_sources[0].source_title,"Official notice");
   assert.equal(payload.knowledge_sources[0].last_checked_at,"2026-03-01");
-})));
+}));
