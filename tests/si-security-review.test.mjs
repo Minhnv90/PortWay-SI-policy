@@ -11,7 +11,7 @@ Object.assign(jwk,{kid:'security-review-key',alg:'RS256',use:'sig'});
 const b64=value=>Buffer.from(typeof value==='string'?value:JSON.stringify(value)).toString('base64url');
 const now=Math.floor(Date.now()/1000);
 const jwtHeader=b64({alg:'RS256',typ:'JWT',kid:jwk.kid});
-const jwtPayload=b64({iss:issuer,aud:audience,sub:'user-a',exp:now+3600,nbf:now-5,email:'user-a@example.com',email_verified:true});
+const jwtPayload=b64({iss:issuer,aud:audience,sub:'user-a',exp:now+86400*365,nbf:now-86400*60,email:'user-a@example.com',email_verified:true});
 const signingInput=jwtHeader+'.'+jwtPayload;
 const signature=await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(signingInput));
 const accessToken=signingInput+'.'+Buffer.from(signature).toString('base64url');
