@@ -88,6 +88,17 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal(zones.status,200);
     assert.deepEqual((await zones.json()).zones.map(zone=>zone.zone_key),["zone-a"]);
 
+    const createZone=await worker.fetch(request("/api/workspace/zones",token,"POST",{workspace_id:"w1",zone_key:"zone-c",display_name:"Zone C"}),env,{});
+    assert.equal(createZone.status,201);
+    const createdZone=await createZone.json();
+    assert.equal(createdZone.zone_key,"zone-c");
+    const zoneList=await worker.fetch(request("/api/workspace/zones?workspace_id=w1",token),env,{});
+    assert.deepEqual((await zoneList.json()).zones.map(zone=>zone.zone_key),["zone-a","zone-c"]);
+    const duplicateZone=await worker.fetch(request("/api/workspace/zones",token,"POST",{workspace_id:"w1",zone_key:"zone-c",display_name:"Duplicate"}),env,{});
+    assert.equal(duplicateZone.status,409);
+    const nonMember=await worker.fetch(request("/api/workspace/zones",await accessToken("user-b"),"POST",{workspace_id:"w1",zone_key:"zone-d",display_name:"Unauthorized"}),env,{});
+    assert.equal(nonMember.status,403);
+
     const blocked=await worker.fetch(request("/api/research-assist",token,"POST",{
       workspace_id:"w1",zone_key:"zone-a",question:"Tôi có nên đầu tư vào RWA này?",evidence:[]
     }),env,{});
