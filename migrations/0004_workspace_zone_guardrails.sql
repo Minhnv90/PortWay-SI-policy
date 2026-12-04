@@ -103,3 +103,90 @@ CREATE TRIGGER IF NOT EXISTS trg_pw_trade_evidence_same_zone_insert
 BEFORE INSERT ON pw_trade_evidence
 WHEN NOT EXISTS (SELECT 1 FROM pw_trade_cases c WHERE c.workspace_id=NEW.workspace_id AND c.id=NEW.case_id AND c.zone_key=NEW.zone_key)
 BEGIN SELECT RAISE(ABORT, 'workspace/zone mismatch: trade case'); END;
+
+-- Every tenant record must reference an active zone. Legacy knowledge is intentionally exempt.
+CREATE TRIGGER IF NOT EXISTS trg_pw_org_zone_insert
+BEFORE INSERT ON pw_organizations
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: organization'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_org_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_organizations
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: organization'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_lead_zone_insert
+BEFORE INSERT ON pw_lead_opportunities
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: lead'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_lead_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_lead_opportunities
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: lead'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_partner_zone_insert
+BEFORE INSERT ON pw_partner_reviews
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: partner review'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_partner_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_partner_reviews
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: partner review'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_route_zone_insert
+BEFORE INSERT ON pw_route_studies
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: route study'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_route_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_route_studies
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: route study'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_route_option_zone_insert
+BEFORE INSERT ON pw_route_options
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: route option'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_route_option_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_route_options
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: route option'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_batch_zone_insert
+BEFORE INSERT ON pw_shipment_batches
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: shipment batch'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_batch_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_shipment_batches
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: shipment batch'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_metrics_zone_insert
+BEFORE INSERT ON pw_shipment_metrics
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: shipment metrics'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_metrics_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_shipment_metrics
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: shipment metrics'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_trade_case_zone_insert
+BEFORE INSERT ON pw_trade_cases
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: trade case'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_trade_case_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_trade_cases
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: trade case'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_trade_evidence_zone_update
+BEFORE UPDATE OF workspace_id,zone_key,case_id ON pw_trade_evidence
+WHEN NOT EXISTS (SELECT 1 FROM pw_trade_cases c WHERE c.workspace_id=NEW.workspace_id AND c.id=NEW.case_id AND c.zone_key=NEW.zone_key)
+BEGIN SELECT RAISE(ABORT, 'workspace/zone mismatch: trade case'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_zone_insert
+BEFORE INSERT ON portway_knowledge
+WHEN NEW.workspace_id <> 'legacy_unassigned' AND NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: knowledge'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON portway_knowledge
+WHEN NEW.workspace_id <> 'legacy_unassigned' AND NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: knowledge'); END;
