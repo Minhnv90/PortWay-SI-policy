@@ -68,8 +68,8 @@ test("tenant B workspace is denied before any data query", async () => {
 
 test("case list query is scoped by the verified workspace id", async () => {
   const db = fakeDb();
-  const response = await handleTradeEvidence(request("/api/trade/cases?workspace_id=workspace-A"), { KNOWLEDGE_DB: db }, headers, {
-    verifyAccess: authOk, resolveMembership: membership
+  const response = await handleTradeEvidence(request("/api/trade/cases?workspace_id=workspace-A&zone_key=zone-a"), { KNOWLEDGE_DB: db }, headers, {
+    verifyAccess: authOk, resolveZone: membership
   });
   assert.equal(response.status, 200);
   assert.match(db.calls[0].sql, /WHERE workspace_id = \?/);
@@ -91,8 +91,8 @@ test("viewer cannot create a trade case", async () => {
 test("case creation atomically writes case and audit event under one tenant", async () => {
   const db = fakeDb();
   const response = await handleTradeEvidence(request("/api/trade/cases", "POST", {
-    workspace_id: "workspace-A", case_type: "shipment", case_reference: "CM-003", location: "Cai Mep"
-  }), { KNOWLEDGE_DB: db }, headers, { verifyAccess: authOk, resolveMembership: membership });
+    workspace_id: "workspace-A", zone_key: "zone-a", case_type: "shipment", case_reference: "CM-003", location: "Cai Mep"
+  }), { KNOWLEDGE_DB: db }, headers, { verifyAccess: authOk, resolveZone: membership });
   assert.equal(response.status, 201);
   assert.equal(db.calls.length, 1);
   assert.equal(db.calls[0].kind, "batch");
