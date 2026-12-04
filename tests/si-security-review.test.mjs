@@ -1,8 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
 import worker from '../worker.js';
-const env={ALLOWED_ORIGINS:'https://example.com',AI_MODEL:'mock',AI:{run:async()=>({response:'Test answer'})}};
-const req=(path,body,headers={})=>new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com',...headers},body});
+
+const issuer='https://test-team.cloudflareaccess.com';
+const audience='workspace-audience';
+const pair=await webcrypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+const jwk=await webcrypto.subtle.exportKey('jwk',pair.publicKey);
+Object.assign(jwk,{kid:'security-review-key',alg:'RS256',use:'sig'});
+const b64=value=>Buffer.from(typeof value==='string'?value:JSON.stringify(value)).toString('base64url');
+const now=Math.floor(Date.now()/1000);
+const jwtHeader=b64({alg:'RS256',typ:'JWT',kid:jwk.kid});
+const jwtPayload=b64({iss:issuer,aud:audience,sub:'user-a',exp:now+3600,nbf:now-5,email:'user-a@example.com',email_verified:true});
+const signingInput=jwtHeader+'.'+jwtPayload;
+const signature=await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(signingInput));
+const accessToken=signingInput+'.'+Buffer.from(signature).toString('base64url');
+const originalFetch=globalThis.fetch;
+globalThis.fetch=async(url,options)=>{
+  if(String(url)===issuer+'/cdn-cgi/access/certs')return Response.json({keys:[jwk]});
+  return originalFetch(url,options);
+};
+const scopedDb={
+  prepare(sql){return{bind(...params){return{
+    async first(){return sql.includes('pw_workspace_zones')&&params[0]==='w1'&&params[1]==='zone-a'&&params[2]==='cloudflare_access'&&params[3]==='user-a'?{workspace_id:'w1',zone_key:'zone-a',display_name:'Zone A',role:'owner'}:null;},
+    async all(){return{results:[]};}
+  }}}}
+};
+const env={ALLOWED_ORIGINS:'https://example.com',ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:scopedDb,PI_APP_NETWORK:'testnet',PI_APP_ID:'portway-test-app',PI_APP_ORIGIN:'https://example.com',AI_MODEL:'mock',AI:{run:async()=>({response:'Test answer'})}};
+const req=(path,body,headers={})=>{
+  let payload=body;
+  if((path.startsWith('/api/research-assist')||path.startsWith('/api/knowledge/search'))&&typeof body==='string'){
+    try{const parsed=JSON.parse(body);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)){parsed.workspace_id??='w1';parsed.zone_key??='zone-a';payload=JSON.stringify(parsed)}}catch{}
+  }
+  if(path==='/api/mcp')path='/api/mcp?workspace_id=w1&zone_key=zone-a';
+  return new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com','Cf-Access-Jwt-Assertion':accessToken,...headers},body:payload});
+};
 test('missing Pi token rejected',async()=>assert.equal((await worker.fetch(req('/api/pi/verify','{}'),env,{})).status,401));
 test('invalid research body rejected',async()=>{for(const body of ['null','[]','{','{}'])assert.equal((await worker.fetch(req('/api/research-assist',body),env,{})).status,400)});
 test('AI response and provider error',async()=>{const r=await worker.fetch(req('/api/research-assist',JSON.stringify({question:'Test logistics'})),env,{});assert.equal(r.status,200);assert.equal((await r.json()).answer,'Test answer');const bad={...env,AI:{run:async()=>{throw Error('mock failure')}}};assert.equal((await worker.fetch(req('/api/research-assist',JSON.stringify({question:'Test logistics'})),bad,{})).status,502)});
