@@ -205,3 +205,17 @@ BEGIN SELECT RAISE(ABORT, 'trade audit is append-only'); END;
 CREATE TRIGGER IF NOT EXISTS trg_pw_trade_audit_no_delete
 BEFORE DELETE ON pw_trade_audit_events
 BEGIN SELECT RAISE(ABORT, 'trade audit is append-only'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_trade_audit_zone_insert
+BEFORE INSERT ON pw_trade_audit_events
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: trade audit'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_trade_audit_zone_update
+BEFORE UPDATE OF workspace_id,zone_key ON pw_trade_audit_events
+WHEN NOT EXISTS (SELECT 1 FROM pw_workspace_zones z WHERE z.workspace_id=NEW.workspace_id AND z.zone_key=NEW.zone_key AND z.status='active')
+BEGIN SELECT RAISE(ABORT, 'unknown workspace zone: trade audit'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_review_event_scope
+BEFORE INSERT ON pw_knowledge_review_events
+WHEN NOT EXISTS (SELECT 1 FROM portway_knowledge k WHERE k.id=NEW.knowledge_id AND k.workspace_id=NEW.workspace_id AND k.zone_key=NEW.zone_key)
+BEGIN SELECT RAISE(ABORT, 'workspace/zone mismatch: knowledge review audit'); END;
