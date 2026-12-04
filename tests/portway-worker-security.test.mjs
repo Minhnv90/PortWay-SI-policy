@@ -128,6 +128,22 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
     assert.equal(approved.status,200);
     assert.equal((await approved.json()).rag_enabled,true);
+    const beforeResubmit=db.prepare("SELECT reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
+    const resubmitted=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep updated record",body:"Updated evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review"}
+    },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
+    assert.equal(resubmitted.status,200);
+    const afterResubmit=db.prepare("SELECT approval_status,rag_enabled,reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
+    assert.equal(afterResubmit.approval_status,"needs_review");
+    assert.equal(afterResubmit.rag_enabled,0);
+    assert.equal(afterResubmit.reviewed_by,beforeResubmit.reviewed_by);
+    assert.equal(afterResubmit.reviewed_at,beforeResubmit.reviewed_at);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
+    const reapproved=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Rechecked updated source"
+    },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
+    assert.equal(reapproved.status,200);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
 
     const searchA=await worker.fetch(request("/api/knowledge/search",token,"POST",{
       workspace_id:"w1",zone_key:"zone-a",query:"Cai Mep"
