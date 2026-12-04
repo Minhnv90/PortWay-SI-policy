@@ -219,3 +219,26 @@ CREATE TRIGGER IF NOT EXISTS trg_pw_knowledge_review_event_scope
 BEFORE INSERT ON pw_knowledge_review_events
 WHEN NOT EXISTS (SELECT 1 FROM portway_knowledge k WHERE k.id=NEW.knowledge_id AND k.workspace_id=NEW.workspace_id AND k.zone_key=NEW.zone_key)
 BEGIN SELECT RAISE(ABORT, 'workspace/zone mismatch: knowledge review audit'); END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_zone_member_workspace_insert
+BEFORE INSERT ON pw_workspace_zone_members
+WHEN NEW.status='active' AND NOT EXISTS (
+  SELECT 1 FROM pw_workspace_members wm
+  WHERE wm.workspace_id=NEW.workspace_id
+    AND wm.identity_provider=NEW.identity_provider
+    AND wm.member_subject=NEW.member_subject
+    AND wm.status='active'
+    AND wm.role=NEW.role
+)
+BEGIN SELECT RAISE(ABORT, 'active zone membership requires matching active workspace membership'); END;
+CREATE TRIGGER IF NOT EXISTS trg_pw_zone_member_workspace_update
+BEFORE UPDATE OF workspace_id,identity_provider,member_subject,role,status ON pw_workspace_zone_members
+WHEN NEW.status='active' AND NOT EXISTS (
+  SELECT 1 FROM pw_workspace_members wm
+  WHERE wm.workspace_id=NEW.workspace_id
+    AND wm.identity_provider=NEW.identity_provider
+    AND wm.member_subject=NEW.member_subject
+    AND wm.status='active'
+    AND wm.role=NEW.role
+)
+BEGIN SELECT RAISE(ABORT, 'active zone membership requires matching active workspace membership'); END;
