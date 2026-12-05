@@ -468,7 +468,7 @@ async function handleKnowledge(request, env, headers, url) {
     const identity = await verifyCloudflareAccess(request, env);
     if (identity.kind !== "verified") return Response.json({ error: "Verified enterprise workspace identity required." }, { status: identity.kind === "missing" || identity.kind === "rejected" ? 401 : 503, headers });
     let scope;
-    try { scope = await resolveWorkspaceZone(env, identity.principal, safeText(body.workspace_id,128), safeText(body.zone_key,64)); }
+    try { scope = await resolveWorkspaceZone(env, identity.principal, safeText(body.workspace_id,128), body.zone_key); }
     catch { return Response.json({ error: "Workspace/zone authorization unavailable." }, { status: 503, headers }); }
     if (!scope) return Response.json({ error: "Workspace or zone access denied." }, { status: 404, headers });
     const records = await searchKnowledge(env, query, 8, scope);
@@ -487,7 +487,7 @@ async function handleKnowledge(request, env, headers, url) {
     const title = safeText(record.title, 300);
     const content = safeText(record.body, 20000);
     const workspaceId = safeText(record.workspace_id,128);
-    const zoneKey = safeText(record.zone_key,64);
+    const zoneKey = normalizeZoneKey(record.zone_key);
     if (!id || !title || !content || !workspaceId || !zoneKey) return Response.json({ error: "id, workspace_id, zone_key, title and body are required." }, { status: 400, headers });
     const approval = safeText(record.approval_status || "needs_review", 30);
     if (approval === "approved") return Response.json({ error: "Direct approval is disabled. Save as needs_review and use the controlled review process." }, { status: 403, headers });
@@ -677,7 +677,7 @@ export default {
       const access = await verifyCloudflareAccess(request,env);
       if (access.kind !== "verified") return Response.json({error:"Verified enterprise identity required"},{status:access.kind==="missing"||access.kind==="rejected"?401:503,headers:h});
       let scope;
-      try { scope = await resolveWorkspaceZone(env,access.principal,safeText(input.workspace_id,128),safeText(input.zone_key,64)); }
+      try { scope = await resolveWorkspaceZone(env,access.principal,safeText(input.workspace_id,128),input.zone_key); }
       catch { return Response.json({error:"Workspace/zone authorization unavailable"},{status:503,headers:h}); }
       if (!scope) return Response.json({error:"Workspace or zone access denied"},{status:404,headers:h});
       try { return Response.json(await preferenceMemory(env,uid,{...input,workspace_id:scope.workspace_id,zone_key:scope.zone_key}),{headers:h}); } catch { return Response.json({error:"Memory request failed"},{status:503,headers:h}); }
@@ -686,7 +686,7 @@ export default {
       const identity = await verifyCloudflareAccess(request, env);
       if (identity.kind !== "verified") return Response.json({error:"Verified enterprise identity required."},{status:identity.kind==="missing"||identity.kind==="rejected"?401:503,headers});
       let scope;
-      try { scope = await resolveWorkspaceZone(env,identity.principal,safeText(url.searchParams.get("workspace_id"),128),safeText(url.searchParams.get("zone_key"),64)); }
+      try { scope = await resolveWorkspaceZone(env,identity.principal,safeText(url.searchParams.get("workspace_id"),128),url.searchParams.get("zone_key")); }
       catch { return Response.json({error:"Workspace/zone authorization unavailable."},{status:503,headers}); }
       if (!scope) return Response.json({error:"Workspace or zone access denied."},{status:404,headers});
       const scopedSearch = (database, query, limit) => searchKnowledge(database,query,limit,scope);
@@ -725,7 +725,7 @@ export default {
     const identity = await verifyCloudflareAccess(request, env);
     if (identity.kind !== "verified") return Response.json({ error: "Verified enterprise workspace identity required." }, { status: identity.kind === "missing" || identity.kind === "rejected" ? 401 : 503, headers });
     let workspaceScope;
-    try { workspaceScope = await resolveWorkspaceZone(env, identity.principal, safeText(body.workspace_id,128), safeText(body.zone_key,64)); }
+    try { workspaceScope = await resolveWorkspaceZone(env, identity.principal, safeText(body.workspace_id,128), body.zone_key); }
     catch { return Response.json({ error: "Workspace/zone authorization unavailable." }, { status: 503, headers }); }
     if (!workspaceScope) return Response.json({ error: "Workspace or zone access denied." }, { status: 404, headers });
     const advice = classifyAdviceRequest(question);
