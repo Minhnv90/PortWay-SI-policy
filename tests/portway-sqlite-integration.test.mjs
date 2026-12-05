@@ -60,6 +60,7 @@ test("zone keys trim outer whitespace, preserve case, and reject invalid or over
   assert.equal(normalizeZoneKey("  Zone_A-1  "),"Zone_A-1");
   assert.equal(normalizeZoneKey("zone-a"),"zone-a");
   assert.equal(normalizeZoneKey("ZONE-A"),"ZONE-A");
+  assert.equal(normalizeZoneKey("x".repeat(64)),"x".repeat(64));
   for (const value of ["", " ../zone", "a/b", "Zone A", "x".repeat(65), null, 1]) {
     assert.equal(normalizeZoneKey(value), null);
   }
@@ -173,6 +174,17 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
     assert.equal(revoked.rag_enabled,false);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE approval_status='approved' AND rag_enabled=1").get().n,0);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
+    assert.equal(db.prepare("SELECT approval_status FROM portway_knowledge WHERE id='k1'").get().approval_status,"revoked");
+    const actions=db.prepare("SELECT action FROM pw_knowledge_review_events WHERE knowledge_id='k1' ORDER BY rowid").all().map(row=>row.action);
+    assert.deepEqual(actions,["approved","revoked"]);
+    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+      .run("k-reject","w1","zone-a","Reject case","Evidence body","https://example.com/source","needs_review","admin-A");
+    const rejected=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k-reject",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-D",action:"reject",reason:"Source incomplete",reviewed_at:"2026-12-04T01:20:00.000Z"});
+    assert.equal(rejected.kind,"reviewed");
+    assert.equal(rejected.approval_status,"rejected");
+    assert.equal(rejected.rag_enabled,false);
+    assert.equal(db.prepare("SELECT approval_status FROM portway_knowledge WHERE id='k-reject'").get().approval_status,"rejected");
+    assert.equal(db.prepare("SELECT action FROM pw_knowledge_review_events WHERE knowledge_id='k-reject'").get().action,"rejected");
     assert.throws(()=>db.prepare("INSERT INTO pw_knowledge_review_events(id,knowledge_id,workspace_id,zone_key,actor_id,action,reason) VALUES('bad-scope','k1','w1','zone-b','reviewer-X','approved','wrong zone')").run(),/workspace\/zone mismatch/);
     assert.throws(()=>db.prepare("UPDATE pw_knowledge_review_events SET reason='tampered' WHERE knowledge_id='k1'").run(),/append-only/);
     assert.throws(()=>db.prepare("DELETE FROM pw_knowledge_review_events WHERE knowledge_id='k1'").run(),/append-only/);
