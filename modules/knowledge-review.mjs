@@ -1,8 +1,9 @@
+import { normalizeZoneKey } from "./portway-guardrails.mjs";
 const clean = (value, max = 1000) => typeof value === "string" ? value.trim().slice(0,max) : "";
 
 export async function transitionKnowledgeReview(env, input) {
   if (!env?.KNOWLEDGE_DB) return { kind: "unavailable" };
-  const id=clean(input?.id,120), workspaceId=clean(input?.workspace_id,128), zoneKey=clean(input?.zone_key,64);
+  const id=clean(input?.id,120), workspaceId=clean(input?.workspace_id,128), zoneKey=normalizeZoneKey(input?.zone_key);
   const reviewerId=clean(input?.reviewer_id,256), action=clean(input?.action,20), reason=clean(input?.reason,1000);
   if (!id || !workspaceId || !zoneKey || !reviewerId || !["approve","reject","revoke"].includes(action)) return { kind:"invalid" };
   const existing=await env.KNOWLEDGE_DB.prepare(
@@ -10,10 +11,10 @@ export async function transitionKnowledgeReview(env, input) {
   ).bind(id,workspaceId,zoneKey).first();
   if(!existing)return{kind:"not_found"};
   if(existing.created_by && existing.created_by===reviewerId)return{kind:"self_approval"};
-  if(action==="approve" && existing.approval_status!=="needs_review")return{kind:"conflict"};
-  if(action!=="approve" && existing.approval_status!=="approved")return{kind:"conflict"};
-  const approved=action==="approve";
-  const status=approved?"approved":"archived";
+  const fromStatus = { approve: "needs_review", reject: "needs_review", revoke: "approved" }[action];
+  const status = { approve: "approved", reject: "rejected", revoke: "revoked" }[action];
+  if (existing.approval_status !== fromStatus) return { kind: "conflict" };
+  const approved = action === "approve";
   const ragEnabled=approved && input.rag_enabled===true ? 1 : 0;
   const eventAction=action==="approve"?"approved":action==="reject"?"rejected":"revoked";
   const now=clean(input.reviewed_at,40)||new Date().toISOString();
