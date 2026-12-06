@@ -242,3 +242,34 @@ test("knowledge review rejects self-approval and serializes competing reviewers 
     rmSync(directory,{recursive:true,force:true});
   }
 });
+
+
+test("100-round two-connection CAS stress: one winner, one conflict, one audit event", async () => {
+  const directory=mkdtempSync(join(tmpdir(),"portway-review-stress-"));
+  const path=join(directory,"portway.sqlite");
+  const db1=new DatabaseSync(path);
+  let db2;
+  try {
+    db1.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=10000;");
+    for (const file of migrationPaths) db1.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    seedKnowledgeZone(db1);
+    db2=new DatabaseSync(path);
+    db2.exec("PRAGMA busy_timeout=10000;");
+    for (let round=1; round<=100; round++) {
+      const id="race-stress-"+round;
+      db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+        .run(id,"w1","zone-a","Race "+round,"Body","https://example.com","needs_review","admin");
+      const attempts=await Promise.all([
+        transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id,workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true}),
+        transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db2)},{id,workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"approve",rag_enabled:true})
+      ]);
+      assert.deepEqual(attempts.map(item=>item.kind).sort(),["conflict","reviewed"],"round "+round);
+      assert.equal(db1.prepare("SELECT version FROM portway_knowledge WHERE id=?").get(id).version,2,"version round "+round);
+      assert.equal(db1.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id=?").get(id).n,1,"audit round "+round);
+    }
+  } finally {
+    db2?.close();
+    db1.close();
+    rmSync(directory,{recursive:true,force:true});
+  }
+});
