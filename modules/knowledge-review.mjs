@@ -76,8 +76,7 @@ export async function transitionKnowledgeReview(env, input) {
     return { kind: "reviewed", id, action, approval_status: to_status,
       rag_enabled: Boolean(rag_enabled), reviewer_id, record_version: expected_version + 1,
       idempotent_replay: false };
-  } catch (error) {
-    console.error("PORTWAY review batch failed:", error?.message || "unknown");
+  } catch {
     // A duplicate transition ID or failed audit guard rolls back the whole D1 batch.
     try {
       const prior = await replay();
