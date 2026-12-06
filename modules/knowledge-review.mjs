@@ -85,7 +85,7 @@ export async function transitionKnowledgeReview(env, input) {
         : { kind: "conflict" };
       const current = await env.KNOWLEDGE_DB.prepare(
         "SELECT review_version, approval_status FROM portway_knowledge WHERE id = ? AND workspace_id = ? AND zone_key = ? LIMIT 1"
-      ).bind(workspace_id, id, zone_key).first();
+      ).bind(id, workspace_id, zone_key).first();
       if (current && (Number(current.review_version) !== expected_version || current.approval_status !== from_status)) return { kind: "conflict" };
     } catch { /* Keep the failure closed. */ }
     return { kind: "unavailable" };
