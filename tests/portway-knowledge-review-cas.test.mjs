@@ -15,6 +15,7 @@ function setup() {
   db.prepare("INSERT INTO portway_knowledge(id,title,body,workspace_id,zone_key,created_by,approval_status) VALUES('k1','Title','Body','w1','zone-a','submitter','needs_review')").run();
   const adapter = {
     prepare(sql) { return { bind(...params) { return {
+      sql, params,
       async first() { return db.prepare(sql).get(...params) || null; },
       async run() { const r=db.prepare(sql).run(...params); return {meta:{changes:Number(r.changes||0)}}; }
     }; } }; },
