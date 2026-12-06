@@ -7,14 +7,16 @@ import { join } from "node:path";
 import { resolve } from "node:path";
 import { normalizeZoneKey, resolveWorkspaceZone, piEnvironment, classifyAdviceRequest } from "../modules/portway-guardrails.mjs";
 import { handleTradeEvidence } from "../modules/trade-evidence.mjs";
-import { transitionKnowledgeReview } from "../modules/knowledge-review.mjs";
+import { transitionKnowledgeReview as transitionKnowledgeReviewRaw } from "../modules/knowledge-review.mjs";
+let reviewTestCounter=0;
+const transitionKnowledgeReview=(env,input)=>transitionKnowledgeReviewRaw(env,{expected_version:1,transition_id:"test_transition_"+(++reviewTestCounter),...input});
 
 const root = new URL("../", import.meta.url);
 function seedKnowledgeZone(db, workspaceId="w1", zoneKey="zone-a") {
   db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES(?,?,?)").run(workspaceId,"Workspace", "owner");
   db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES(?,?,?)").run(workspaceId,zoneKey,"Zone");
 }
-const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
+const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_ipdr_review_cas.sql"];
 
 test("all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults", () => {
   const db = new DatabaseSync(":memory:");
@@ -23,7 +25,7 @@ test("all PORTWAY migrations execute in order on real SQLite and preserve legacy
     const legacy = db.prepare("SELECT workspace_id, zone_key, approval_status, rag_enabled FROM portway_knowledge").all();
     assert.deepEqual(legacy, []);
     const columns = db.prepare("PRAGMA table_info(portway_knowledge)").all().map(row=>row.name);
-    for (const column of ["workspace_id","zone_key","rag_enabled","approved_by","approved_at","reviewed_by","reviewed_at"]) assert.ok(columns.includes(column));
+    for (const column of ["workspace_id","zone_key","rag_enabled","approved_by","approved_at","reviewed_by","reviewed_at","version","last_transition_id"]) assert.ok(columns.includes(column));
     const zoneTables = ["pw_organizations","pw_lead_opportunities","pw_partner_reviews","pw_route_studies","pw_route_options","pw_shipment_batches","pw_shipment_metrics","pw_trade_cases","pw_trade_evidence","pw_trade_audit_events"];
     for (const table of zoneTables) assert.ok(db.prepare("PRAGMA table_info("+table+")").all().some(row=>row.name==="zone_key"));
   } finally { db.close(); }
@@ -155,6 +157,24 @@ test("trade evidence Worker SQL executes on SQLite and cannot cross zones", asyn
 });
 
 
+
+test("knowledge review rejects missing or stale version and missing transition identity", async () => {
+  const db=new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
+    seedKnowledgeZone(db);
+    const adapter=sqliteD1(db);
+    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
+      .run("strict","w1","zone-a","Strict","Body","https://example.com","needs_review","author");
+    const missing=await transitionKnowledgeReviewRaw({KNOWLEDGE_DB:adapter},{id:"strict",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer",action:"approve",rag_enabled:true,reason:"checked"});
+    assert.equal(missing.kind,"invalid");
+    const stale=await transitionKnowledgeReviewRaw({KNOWLEDGE_DB:adapter},{id:"strict",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer",action:"approve",expected_version:2,transition_id:"stale_1",rag_enabled:true,reason:"checked"});
+    assert.equal(stale.kind,"conflict");
+    assert.equal(db.prepare("SELECT version FROM portway_knowledge WHERE id='strict'").get().version,1);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events").get().n,0);
+  } finally { db.close(); }
+});
+
 test("knowledge review lifecycle is atomic, audited, self-review protected and RAG gated", async () => {
   const db = new DatabaseSync(":memory:");
   try {
@@ -167,6 +187,8 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
     assert.equal(approved.kind,"reviewed");
     assert.equal(approved.approval_status,"approved");
     assert.equal(approved.rag_enabled,true);
+    assert.equal(approved.record_version,2);
+    assert.equal(db.prepare("SELECT version FROM portway_knowledge WHERE id=?").get("k1").version,2);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE workspace_id='w1' AND zone_key='zone-a' AND approval_status='approved' AND rag_enabled=1").get().n,1);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
     const revoked=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"revoke",reason:"Source invalidated",reviewed_at:"2026-12-04T01:10:00.000Z"});
