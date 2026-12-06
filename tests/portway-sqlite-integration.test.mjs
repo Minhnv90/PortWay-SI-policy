@@ -179,8 +179,8 @@ test("knowledge review rejects missing or stale version and missing transition i
     const oneChar=await transitionKnowledgeReviewRaw({KNOWLEDGE_DB:adapter},{id:"strict",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer",action:"approve",expected_version:1,transition_id:"x",rag_enabled:true,reason:"checked"});
     assert.equal(oneChar.kind,"reviewed");
     assert.equal(oneChar.record_version,2);
-    assert.equal(db.prepare("SELECT version FROM portway_knowledge WHERE id='strict'").get().version,1);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events").get().n,0);
+    assert.equal(db.prepare("SELECT version FROM portway_knowledge WHERE id='strict'").get().version,2);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events").get().n,1);
   } finally { db.close(); }
 });
 
