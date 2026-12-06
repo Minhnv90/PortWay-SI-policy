@@ -7,7 +7,7 @@ export async function transitionKnowledgeReview(env, input) {
   const id=clean(input?.id,120), workspaceId=clean(input?.workspace_id,128), zoneKey=normalizeZoneKey(input?.zone_key);
   const reviewerId=clean(input?.reviewer_id,256), action=clean(input?.action,20), reason=clean(input?.reason,1000);
   const expectedVersion=input?.expected_version;
-  const transitionId=clean(input?.transition_id,128);
+  const transitionId=typeof input?.transition_id==="string" ? input.transition_id.trim() : "";
   if (!id || !workspaceId || !zoneKey || !reviewerId || !["approve","reject","revoke"].includes(action) ||
       !Number.isSafeInteger(expectedVersion) || expectedVersion < 1 || !TRANSITION_PATTERN.test(transitionId)) return { kind:"invalid" };
 
