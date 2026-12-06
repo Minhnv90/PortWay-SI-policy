@@ -11,16 +11,19 @@ export async function transitionKnowledgeReview(env, input) {
   if (!id || !workspaceId || !zoneKey || !reviewerId || !["approve","reject","revoke"].includes(action) ||
       !Number.isSafeInteger(expectedVersion) || expectedVersion < 1 || !TRANSITION_PATTERN.test(transitionId)) return { kind:"invalid" };
 
-  // Resolve an exact replay before checking the current version. Replays are successful
-  // only when every immutable field matches the original event.
+  const approved = action === "approve";
+  const ragEnabled=approved && input.rag_enabled===true ? 1 : 0;
+  // Resolve an exact replay before checking the current version. The audit row
+  // persists every immutable transition field, including the RAG decision.
   const prior=await env.KNOWLEDGE_DB.prepare(
-    "SELECT knowledge_id,workspace_id,zone_key,actor_id,action,reason,record_version FROM pw_knowledge_review_events WHERE transition_id=? LIMIT 1"
+    "SELECT knowledge_id,workspace_id,zone_key,actor_id,action,reason,record_version,rag_enabled FROM pw_knowledge_review_events WHERE transition_id=? LIMIT 1"
   ).bind(transitionId).first();
   if(prior) {
     const matches=prior.knowledge_id===id && prior.workspace_id===workspaceId && prior.zone_key===zoneKey &&
       prior.actor_id===reviewerId && prior.action===(action==="approve"?"approved":action==="reject"?"rejected":"revoked") &&
-      prior.reason===reason && Number(prior.record_version)===expectedVersion+1;
-    return matches ? {kind:"reviewed",id,action,approval_status:action==="approve"?"approved":action==="reject"?"rejected":"revoked",record_version:expectedVersion+1,idempotent_replay:true}
+      prior.reason===reason && Number(prior.record_version)===expectedVersion+1 &&
+      Number(prior.rag_enabled)===ragEnabled;
+    return matches ? {kind:"reviewed",id,action,approval_status:action==="approve"?"approved":action==="reject"?"rejected":"revoked",record_version:expectedVersion+1,rag_enabled:Boolean(ragEnabled),idempotent_replay:true}
       : {kind:"conflict"};
   }
 
@@ -33,8 +36,6 @@ export async function transitionKnowledgeReview(env, input) {
   const fromStatus = { approve: "needs_review", reject: "needs_review", revoke: "approved" }[action];
   const status = { approve: "approved", reject: "rejected", revoke: "revoked" }[action];
   if (existing.approval_status !== fromStatus) return { kind: "conflict" };
-  const approved = action === "approve";
-  const ragEnabled=approved && input.rag_enabled===true ? 1 : 0;
   const eventAction=action==="approve"?"approved":action==="reject"?"rejected":"revoked";
   const now=clean(input.reviewed_at,40)||new Date().toISOString();
   const nextVersion=expectedVersion+1;
@@ -43,8 +44,8 @@ export async function transitionKnowledgeReview(env, input) {
       "UPDATE portway_knowledge SET approval_status=?,rag_enabled=?,approved_by=?,approved_at=?,review_action=?,reviewed_by=?,reviewed_at=?,review_reason=?,version=?,last_transition_id=?,modified_at=CURRENT_TIMESTAMP WHERE id=? AND workspace_id=? AND zone_key=? AND approval_status=? AND version=?"
     ).bind(status,ragEnabled,approved?reviewerId:null,approved?now:null,action,reviewerId,now,reason,nextVersion,transitionId,id,workspaceId,zoneKey,existing.approval_status,expectedVersion),
     env.KNOWLEDGE_DB.prepare(
-      "INSERT INTO pw_knowledge_review_events (id,knowledge_id,workspace_id,zone_key,actor_id,action,reason,transition_id,record_version) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM portway_knowledge WHERE id=? AND workspace_id=? AND zone_key=? AND reviewed_by=? AND reviewed_at=? AND review_action=? AND version=? AND last_transition_id=?)"
-    ).bind(crypto.randomUUID(),id,workspaceId,zoneKey,reviewerId,eventAction,reason,transitionId,nextVersion,id,workspaceId,zoneKey,reviewerId,now,action,nextVersion,transitionId)
+      "INSERT INTO pw_knowledge_review_events (id,knowledge_id,workspace_id,zone_key,actor_id,action,reason,transition_id,record_version,rag_enabled) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM portway_knowledge WHERE id=? AND workspace_id=? AND zone_key=? AND reviewed_by=? AND reviewed_at=? AND review_action=? AND version=? AND last_transition_id=?)"
+    ).bind(crypto.randomUUID(),id,workspaceId,zoneKey,reviewerId,eventAction,reason,transitionId,nextVersion,ragEnabled,id,workspaceId,zoneKey,reviewerId,now,action,nextVersion,transitionId)
   ];
   const results=await env.KNOWLEDGE_DB.batch(statements);
   const changed=Number(results?.[0]?.meta?.changes ?? results?.[0]?.changes ?? 0);
