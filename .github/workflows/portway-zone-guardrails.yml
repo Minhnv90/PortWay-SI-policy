@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - fix/portway-zone-pi-env-guardrails-20261204
+      - fix/portway-review-cas-audit-v1
   pull_request:
     branches:
       - staging/si-handover
@@ -19,4 +20,4 @@ jobs:
         with:
           node-version: '22'
       - name: Execute PORTWAY SQLite integration suite
-        run: node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs tests/frontend-api-base-safety.test.mjs
+        run: node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/portway-knowledge-review-cas.test.mjs tests/si-security-review.test.mjs tests/frontend-api-base-safety.test.mjs

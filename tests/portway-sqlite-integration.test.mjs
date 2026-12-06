@@ -14,7 +14,7 @@ function seedKnowledgeZone(db, workspaceId="w1", zoneKey="zone-a") {
   db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES(?,?,?)").run(workspaceId,"Workspace", "owner");
   db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES(?,?,?)").run(workspaceId,zoneKey,"Zone");
 }
-const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
+const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_knowledge_review_cas.sql"];
 
 test("all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults", () => {
   const db = new DatabaseSync(":memory:");
@@ -163,13 +163,13 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
     const adapter=sqliteD1(db);
     db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("k1","w1","zone-a","Knowledge","Evidence body","https://example.com/source","needs_review","admin-A");
-    const approved=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reason:"Primary source checked",reviewed_at:"2026-12-04T01:00:00.000Z"});
+    const approved=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reason:"Primary source checked",expected_version:1,transition_id:"int-k1-v1",reviewed_at:"2026-12-04T01:00:00.000Z"});
     assert.equal(approved.kind,"reviewed");
     assert.equal(approved.approval_status,"approved");
     assert.equal(approved.rag_enabled,true);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE workspace_id='w1' AND zone_key='zone-a' AND approval_status='approved' AND rag_enabled=1").get().n,1);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
-    const revoked=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"revoke",reason:"Source invalidated",reviewed_at:"2026-12-04T01:10:00.000Z"});
+    const revoked=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"revoke",reason:"Source invalidated",expected_version:2,transition_id:"int-k1-v2",reviewed_at:"2026-12-04T01:10:00.000Z"});
     assert.equal(revoked.kind,"reviewed");
     assert.equal(revoked.rag_enabled,false);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE approval_status='approved' AND rag_enabled=1").get().n,0);
@@ -179,7 +179,7 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
     assert.deepEqual(actions,["approved","revoked"]);
     db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("k-reject","w1","zone-a","Reject case","Evidence body","https://example.com/source","needs_review","admin-A");
-    const rejected=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k-reject",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-D",action:"reject",reason:"Source incomplete",reviewed_at:"2026-12-04T01:20:00.000Z"});
+    const rejected=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k-reject",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-D",action:"reject",reason:"Source incomplete",expected_version:1,transition_id:"int-kreject-v1",reviewed_at:"2026-12-04T01:20:00.000Z"});
     assert.equal(rejected.kind,"reviewed");
     assert.equal(rejected.approval_status,"rejected");
     assert.equal(rejected.rag_enabled,false);
@@ -202,15 +202,15 @@ test("knowledge review rejects self-approval and serializes competing reviewers 
     seedKnowledgeZone(db1);
     db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("self","w1","zone-a","Self","Body","https://example.com","needs_review","reviewer-A");
-    const self=await transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"self",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-A",action:"approve",rag_enabled:true});
+    const self=await transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"self",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-A",action:"approve",rag_enabled:true,expected_version:1,transition_id:"int-self-v1"});
     assert.equal(self.kind,"self_approval");
     db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("race","w1","zone-a","Race","Body","https://example.com","needs_review","admin-A");
     db2=new DatabaseSync(path);
     db2.exec("PRAGMA busy_timeout=5000;");
     const attempts=await Promise.all([
-      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:00.000Z"}),
-      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db2)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"approve",rag_enabled:true,reviewed_at:"2026-12-04T02:00:01.000Z"})
+      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,expected_version:1,transition_id:"int-race-b",reviewed_at:"2026-12-04T02:00:00.000Z"}),
+      transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db2)},{id:"race",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"approve",rag_enabled:true,expected_version:1,transition_id:"int-race-c",reviewed_at:"2026-12-04T02:00:01.000Z"})
     ]);
     assert.deepEqual(attempts.map(item=>item.kind).sort(),["conflict","reviewed"]);
     assert.equal(db1.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='race'").get().n,1);
