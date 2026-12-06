@@ -191,7 +191,7 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
     assert.equal(db.prepare("SELECT version FROM portway_knowledge WHERE id=?").get("k1").version,2);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE workspace_id='w1' AND zone_key='zone-a' AND approval_status='approved' AND rag_enabled=1").get().n,1);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
-    const revoked=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"revoke",reason:"Source invalidated",reviewed_at:"2026-12-04T01:10:00.000Z"});
+    const revoked=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"revoke",expected_version:2,transition_id:"revoke_k1_v2",reason:"Source invalidated",reviewed_at:"2026-12-04T01:10:00.000Z"});
     assert.equal(revoked.kind,"reviewed");
     assert.equal(revoked.rag_enabled,false);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE approval_status='approved' AND rag_enabled=1").get().n,0);
