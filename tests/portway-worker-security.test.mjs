@@ -125,6 +125,12 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     const stored=db.prepare("SELECT approval_status,rag_enabled,created_by FROM portway_knowledge WHERE id='k1'").get();
     assert.deepEqual({...stored},{approval_status:"needs_review",rag_enabled:0,created_by:"ingester-A"});
 
+    const missingReviewVersion=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Missing version",transition_id:"missing-version"
+    },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
+    assert.equal(missingReviewVersion.status,400);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,0);
+
     const approved=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
       id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Checked source",expected_version:1,transition_id:"pw-k1-v1"
     },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
