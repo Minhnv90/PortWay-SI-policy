@@ -26,6 +26,10 @@ test("all PORTWAY migrations execute in order on real SQLite and preserve legacy
     assert.deepEqual(legacy, []);
     const columns = db.prepare("PRAGMA table_info(portway_knowledge)").all().map(row=>row.name);
     for (const column of ["workspace_id","zone_key","rag_enabled","approved_by","approved_at","reviewed_by","reviewed_at","version","last_transition_id"]) assert.ok(columns.includes(column));
+    const eventColumns = db.prepare("PRAGMA table_info(pw_knowledge_review_events)").all().map(row=>row.name);
+    assert.ok(eventColumns.includes("transition_id"));
+    assert.ok(eventColumns.includes("record_version"));
+    assert.ok(eventColumns.includes("rag_enabled"));
     const zoneTables = ["pw_organizations","pw_lead_opportunities","pw_partner_reviews","pw_route_studies","pw_route_options","pw_shipment_batches","pw_shipment_metrics","pw_trade_cases","pw_trade_evidence","pw_trade_audit_events"];
     for (const table of zoneTables) assert.ok(db.prepare("PRAGMA table_info("+table+")").all().some(row=>row.name==="zone_key"));
   } finally { db.close(); }
@@ -183,13 +187,21 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
     const adapter=sqliteD1(db);
     db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("k1","w1","zone-a","Knowledge","Evidence body","https://example.com/source","needs_review","admin-A");
-    const approved=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reason:"Primary source checked",reviewed_at:"2026-12-04T01:00:00.000Z"});
+    const approvalRequest={id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",rag_enabled:true,reason:"Primary source checked",expected_version:1,transition_id:"approve_k1_v1",reviewed_at:"2026-12-04T01:00:00.000Z"};
+    const approved=await transitionKnowledgeReviewRaw({KNOWLEDGE_DB:adapter},approvalRequest);
     assert.equal(approved.kind,"reviewed");
     assert.equal(approved.approval_status,"approved");
     assert.equal(approved.rag_enabled,true);
     assert.equal(approved.record_version,2);
     assert.equal(db.prepare("SELECT version FROM portway_knowledge WHERE id=?").get("k1").version,2);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge WHERE workspace_id='w1' AND zone_key='zone-a' AND approval_status='approved' AND rag_enabled=1").get().n,1);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
+    assert.equal(db.prepare("SELECT rag_enabled FROM pw_knowledge_review_events WHERE transition_id='approve_k1_v1'").get().rag_enabled,1);
+    const exactReplay=await transitionKnowledgeReviewRaw({KNOWLEDGE_DB:adapter},approvalRequest);
+    assert.equal(exactReplay.kind,"reviewed");
+    assert.equal(exactReplay.idempotent_replay,true);
+    const changedRagReplay=await transitionKnowledgeReviewRaw({KNOWLEDGE_DB:adapter},{...approvalRequest,rag_enabled:false});
+    assert.equal(changedRagReplay.kind,"conflict");
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
     const revoked=await transitionKnowledgeReview({KNOWLEDGE_DB:adapter},{id:"k1",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-C",action:"revoke",expected_version:2,transition_id:"revoke_k1_v2",reason:"Source invalidated",reviewed_at:"2026-12-04T01:10:00.000Z"});
     assert.equal(revoked.kind,"reviewed");
