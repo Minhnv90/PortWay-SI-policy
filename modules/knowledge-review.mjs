@@ -83,6 +83,10 @@ export async function transitionKnowledgeReview(env, input) {
       if (prior) return eventMatches(prior, eventInput)
         ? { kind: "reviewed", id, action, approval_status: to_status, rag_enabled: Boolean(rag_enabled), reviewer_id, record_version: prior.record_version, idempotent_replay: true }
         : { kind: "conflict" };
+      const current = await env.KNOWLEDGE_DB.prepare(
+        "SELECT review_version, approval_status FROM portway_knowledge WHERE id = ? AND workspace_id = ? AND zone_key = ? LIMIT 1"
+      ).bind(workspace_id, id, zone_key).first();
+      if (current && (Number(current.review_version) !== expected_version || current.approval_status !== from_status)) return { kind: "conflict" };
     } catch { /* Keep the failure closed. */ }
     return { kind: "unavailable" };
   }
