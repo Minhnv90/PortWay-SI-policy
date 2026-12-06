@@ -530,7 +530,8 @@ async function handleKnowledge(request, env, headers, url) {
       const result = await transitionKnowledgeReview(env, {
         id: body?.id, workspace_id: body?.workspace_id, zone_key: body?.zone_key,
         reviewer_id: env.KNOWLEDGE_REVIEWER_ID, action: body?.action,
-        reason: body?.reason, rag_enabled: body?.rag_enabled === true
+        reason: body?.reason, rag_enabled: body?.rag_enabled === true,
+        expected_version: body?.expected_version, transition_id: body?.transition_id
       });
       if (result.kind === "invalid") return Response.json({ error: "Invalid review request." }, { status: 400, headers });
       if (result.kind === "not_found") return Response.json({ error: "Knowledge record not found in this workspace zone." }, { status: 404, headers });
