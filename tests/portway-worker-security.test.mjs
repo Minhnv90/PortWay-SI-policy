@@ -38,7 +38,7 @@ function d1(db){
     }
   };
 }
-const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
+const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_ipdr_review_cas.sql"];
 function setupDb(){
   const db=new DatabaseSync(":memory:");
   for(const file of migrations)db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
@@ -125,8 +125,10 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     const stored=db.prepare("SELECT approval_status,rag_enabled,created_by FROM portway_knowledge WHERE id='k1'").get();
     assert.deepEqual({...stored},{approval_status:"needs_review",rag_enabled:0,created_by:"ingester-A"});
 
+    const versionBeforeApproval=db.prepare("SELECT version FROM portway_knowledge WHERE id='k1'").get()?.version;
+    assert.equal(Number.isSafeInteger(versionBeforeApproval),true);
     const approved=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
-      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Checked source"
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Checked source",expected_version:versionBeforeApproval,transition_id:"review-approve-k1-v1"
     },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
     assert.equal(approved.status,200);
     assert.equal((await approved.json()).rag_enabled,true);
@@ -141,8 +143,11 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal(afterResubmit.reviewed_by,beforeResubmit.reviewed_by);
     assert.equal(afterResubmit.reviewed_at,beforeResubmit.reviewed_at);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
+    const versionBeforeReapproval=db.prepare("SELECT version FROM portway_knowledge WHERE id='k1'").get()?.version;
+    assert.equal(Number.isSafeInteger(versionBeforeReapproval),true);
+    assert.ok(versionBeforeReapproval>versionBeforeApproval);
     const reapproved=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
-      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Rechecked updated source"
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Rechecked updated source",expected_version:versionBeforeReapproval,transition_id:"review-approve-k1-v2"
     },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
     assert.equal(reapproved.status,200);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
