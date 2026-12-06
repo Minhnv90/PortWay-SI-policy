@@ -38,7 +38,7 @@ function d1(db){
     }
   };
 }
-const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql"];
+const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_ipdr_review_cas.sql"];
 function setupDb(){
   const db=new DatabaseSync(":memory:");
   for(const file of migrations)db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
