@@ -84,3 +84,24 @@ test("concurrent identical requests produce one transition and one audit event",
   assert.equal(db.prepare("SELECT review_version FROM portway_knowledge WHERE id='k1'").get().review_version,2);
  } finally { db.close(); }
 });
+
+test("rejects overlong transition IDs instead of truncating them into valid IDs",async()=>{
+ const {db,env}=setup();
+ try {
+  const tooLong="x".repeat(129);
+  const result=await transitionKnowledgeReview(env,req({transition_id:tooLong}));
+  assert.equal(result.kind,"invalid");
+  assert.equal(db.prepare("SELECT approval_status FROM portway_knowledge WHERE id='k1'").get().approval_status,"needs_review");
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM pw_knowledge_review_events").get().n,0);
+ } finally { db.close(); }
+});
+
+test("rejects maximum safe expected_version because increment would be unsafe",async()=>{
+ const {db,env}=setup();
+ try {
+  const result=await transitionKnowledgeReview(env,req({expected_version:Number.MAX_SAFE_INTEGER}));
+  assert.equal(result.kind,"invalid");
+  assert.equal(db.prepare("SELECT approval_status FROM portway_knowledge WHERE id='k1'").get().approval_status,"needs_review");
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM pw_knowledge_review_events").get().n,0);
+ } finally { db.close(); }
+});
