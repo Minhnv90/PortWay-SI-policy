@@ -4,6 +4,7 @@ on:
     branches:
       - fix/portway-zone-pi-env-guardrails-20261204
       - fix/portway-review-cas-audit-v1
+      - fix/portway-cas-validation-guard-20261207
   pull_request:
     branches:
       - staging/si-handover
