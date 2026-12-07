@@ -23,11 +23,15 @@ export async function transitionKnowledgeReview(env, input) {
   const action = clean(input?.action, 20);
   const reason = clean(input?.reason, 1000);
   const expected_version = input?.expected_version;
-  const transition_id = clean(input?.transition_id, 128);
+  // Validate the original identifier before any bounded normalization. Truncating
+  // first would let an overlong identifier alias a valid 128-character identifier.
+  const transition_id = typeof input?.transition_id === "string" ? input.transition_id.trim() : "";
   if (!id || !workspace_id || !zone_key || !reviewer_id ||
       !["approve", "reject", "revoke"].includes(action) ||
       !Number.isSafeInteger(expected_version) || expected_version < 1 ||
-      !/^[A-Za-z0-9_-]{1,128}$/.test(transition_id)) return { kind: "invalid" };
+      expected_version >= Number.MAX_SAFE_INTEGER ||
+      transition_id.length < 1 || transition_id.length > 128 ||
+      !/^[A-Za-z0-9_-]+$/.test(transition_id)) return { kind: "invalid" };
 
   const from_status = { approve: "needs_review", reject: "needs_review", revoke: "approved" }[action];
   const to_status = { approve: "approved", reject: "rejected", revoke: "revoked" }[action];
