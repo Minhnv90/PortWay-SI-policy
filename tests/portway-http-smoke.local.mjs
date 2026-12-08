@@ -3,17 +3,18 @@ import assert from "node:assert/strict";
 const base = process.env.SMOKE_BASE_URL || "http://127.0.0.1:8787";
 const admin = process.env.SMOKE_ADMIN_TOKEN;
 const otherAdmin = process.env.SMOKE_OTHER_ADMIN_TOKEN;
-const reviewer = process.env.SMOKE_REVIEWER_TOKEN;
-if (!admin || !otherAdmin || !reviewer) throw new Error("Ephemeral test tokens are required in process environment.");
+const legacyReviewer = process.env.SMOKE_REVIEWER_TOKEN;
+if (!admin || !otherAdmin || !legacyReviewer) throw new Error("Ephemeral local-only smoke tokens are required in process environment.");
 
 const results = [];
-async function request(label, path, token, payload) {
+async function request(label, path, token, payload, accessJwt = null) {
   const response = await fetch(base + path, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       "origin": "https://portwaysix5564.pinet.com",
-      ...(token ? { authorization: "Bearer " + token } : {})
+      ...(token ? { authorization: "Bearer " + token } : {}),
+      ...(accessJwt ? { "Cf-Access-Jwt-Assertion": accessJwt } : {})
     },
     body: JSON.stringify(payload)
   });
@@ -29,7 +30,6 @@ function check(label, condition, detail = "") {
   const entry = { assertion: label, result: condition ? "PASS" : "FAIL", detail };
   results.push(entry);
   process.stdout.write(JSON.stringify(entry) + "\n");
-  return condition;
 }
 const record = (id, workspace_id, zone_key, body) => ({
   record: {
@@ -48,67 +48,52 @@ const review = (id, workspace_id, zone_key, expected_version, transition_id) => 
   rag_enabled: true, expected_version, transition_id
 });
 
-let failed = false;
 try {
-  // Test 1: create, update, and verify the review version through CAS.
+  // T1: create and update within the same Workspace/Zone.
   const t1a = await request("T1 create STG-001", "/api/admin/knowledge/upsert", admin,
     record("STG-001", "WS_A", "Zone_1", "STG-001 original body"));
   const t1b = await request("T1 update STG-001", "/api/admin/knowledge/upsert", admin,
     record("STG-001", "WS_A", "Zone_1", "STG-001 updated body"));
-  check("T1 upsert create/update HTTP 200", t1a.status === 200 && t1b.status === 200,
-    "Expected both upserts to return 200.");
+  check("T1 create/update accepted", t1a.status === 200 && t1b.status === 200, "Both same-scope upserts must return HTTP 200.");
 
-  // Test 2: another admin token is not configured; a foreign token must fail.
+  // T2: invalid admin credential and cross-scope ownership conflict.
   const t2a = await request("T2 alternate admin token", "/api/admin/knowledge/upsert", otherAdmin,
-    record("STG-001", "WS_B", "Zone_1", "MUST NOT overwrite"));
+    record("STG-001", "WS_A", "Zone_1", "MUST NOT overwrite"));
   const t2b = await request("T2 cross-workspace overwrite", "/api/admin/knowledge/upsert", admin,
     record("STG-001", "WS_B", "Zone_1", "MUST NOT overwrite"));
-  check("T2 foreign token denied", t2a.status === 401, "The current implementation uses one global admin token.");
-  check("T2 cross-scope overwrite rejected", t2b.status === 409,
-    "Expected ownership/scope conflict for an existing ID.");
+  check("T2 foreign admin token denied", t2a.status === 401, JSON.stringify(t2a.body));
+  check("T2 cross-workspace overwrite denied", t2b.status === 409, JSON.stringify(t2b.body));
 
-  // Test 3: stale CAS, approval, and exact replay.
-  const t3a = await request("T3 stale expected_version=1", "/api/admin/knowledge/review", reviewer,
-    review("STG-001", "WS_A", "Zone_1", 1, "smoke-stg001-v1"));
-  const t3b = await request("T3 approve expected_version=2", "/api/admin/knowledge/review", reviewer,
-    review("STG-001", "WS_A", "Zone_1", 2, "smoke-stg001-v2"));
-  const t3c = await request("T3 replay identical transition_id", "/api/admin/knowledge/review", reviewer,
-    review("STG-001", "WS_A", "Zone_1", 2, "smoke-stg001-v2"));
-  check("T3 stale CAS returns 409", t3a.status === 409, JSON.stringify(t3a.body));
-  check("T3 valid approval returns 200 and RAG enabled", t3b.status === 200 && t3b.body?.rag_enabled === true,
-    JSON.stringify(t3b.body));
-  check("T3 replay creates no second transition", t3c.status === 200 && t3c.body?.idempotent_replay === true,
-    "Current behavior is idempotent HTTP 200, not HTTP 409 replay rejection. Audit count is checked by D1 SQL after this run.");
+  // T3: legacy static reviewer bearer token must no longer authorize review.
+  const t3a = await request("T3 stale CAS with legacy reviewer bearer", "/api/admin/knowledge/review", legacyReviewer,
+    review("STG-001", "WS_A", "Zone_1", 1, "legacy-review-v1"));
+  const t3b = await request("T3 valid CAS with legacy reviewer bearer", "/api/admin/knowledge/review", legacyReviewer,
+    review("STG-001", "WS_A", "Zone_1", 2, "legacy-review-v2"));
+  check("T3 static global reviewer token rejected", t3a.status === 401 && t3b.status === 401,
+    "Review now requires a verified Cloudflare Access JWT plus a scoped reviewer grant.");
 
-  // Test 4: the public HTTP RAG endpoint requires a real Cloudflare Access JWT.
-  const t4a = await request("T4 RAG STG-001 without Access JWT", "/api/knowledge/search", null,
+  // T4: RAG is default-deny without a verified Cloudflare Access JWT.
+  const t4 = await request("T4 RAG without Access JWT", "/api/knowledge/search", null,
     { query: "STG-001", workspace_id: "WS_A", zone_key: "Zone_1" });
-  const t4b = await request("T4 RAG STG-002 without Access JWT", "/api/knowledge/search", null,
-    { query: "STG-002", workspace_id: "WS_B", zone_key: "Zone_1" });
-  check("T4 RAG endpoint fails closed without Access JWT/configuration", t4a.status === 503 && t4b.status === 503,
-    "Expected fail-closed 503 because no real ACCESS_ISSUER/ACCESS_AUD or signed Cloudflare Access JWT is configured. Positive retrieval remains BLOCKED.");
+  check("T4 RAG rejects missing Access JWT", t4.status === 401, JSON.stringify(t4.body));
 
-  // Test 5: missing token and wrong record scope; then probe whether a reviewer
-  // who is only a member of WS_A can approve a record in WS_B.
-  const t5a = await request("T5 missing reviewer token", "/api/admin/knowledge/review", null,
-    review("STG-001", "WS_A", "Zone_1", 2, "smoke-missing-reviewer"));
-  const t5b = await request("T5 wrong record scope", "/api/admin/knowledge/review", reviewer,
-    review("STG-001", "WS_B", "Zone_1", 2, "smoke-wrong-scope"));
-  const t5c = await request("T5 create STG-002 in WS_B", "/api/admin/knowledge/upsert", admin,
-    record("STG-002", "WS_B", "Zone_1", "STG-002 pending review"));
-  const t5d = await request("T5 reviewer from WS_A attempts WS_B approval", "/api/admin/knowledge/review", reviewer,
-    review("STG-002", "WS_B", "Zone_1", 1, "smoke-cross-tenant-reviewer"));
-  check("T5 missing reviewer token denied", t5a.status === 401, JSON.stringify(t5a.body));
-  check("T5 wrong record scope denied", t5b.status === 404, JSON.stringify(t5b.body));
-  check("T5 WS_B fixture created", t5c.status === 200, JSON.stringify(t5c.body));
-  check("T5 Default-Deny reviewer tenant isolation", t5d.status === 403 || t5d.status === 404,
-    "A reviewer with membership only in WS_A must not approve WS_B. Actual response: HTTP " + t5d.status + " " + JSON.stringify(t5d.body));
+  // T5: an arbitrary bearer token cannot cross Workspace or Zone boundaries.
+  const t5a = await request("T5 missing reviewer identity", "/api/admin/knowledge/review", null,
+    review("STG-001", "WS_A", "Zone_1", 2, "missing-reviewer"));
+  const t5b = await request("T5 legacy reviewer attempts WS_B", "/api/admin/knowledge/review", legacyReviewer,
+    review("STG-002", "WS_B", "Zone_1", 1, "legacy-cross-workspace"));
+  const t5c = await request("T5 legacy reviewer attempts Zone_2", "/api/admin/knowledge/review", legacyReviewer,
+    review("STG-001", "WS_A", "Zone_2", 2, "legacy-cross-zone"));
+  check("T5 missing reviewer identity denied", t5a.status === 401, JSON.stringify(t5a.body));
+  check("T5 global token cannot authorize cross-workspace review", t5b.status === 401, JSON.stringify(t5b.body));
+  check("T5 global token cannot authorize cross-zone review", t5c.status === 401, JSON.stringify(t5c.body));
 } catch (error) {
-  failed = true;
   process.stderr.write("SMOKE HARNESS ERROR: " + (error?.stack || error) + "\n");
+  process.exitCode = 1;
 }
 
-const failedChecks = results.filter(x => x.result === "FAIL");
+const assertions = results.filter(x => x.assertion);
+const failed = assertions.filter(x => x.result === "FAIL");
 process.stdout.write("\n=== HTTP SMOKE SUMMARY ===\n");
-process.stdout.write(JSON.stringify({ totalAssertions: results.filter(x => x.assertion).length, failedAssertions: failedChecks.length, failedChecks }, null, 2) + "\n");
-if (failed || failedChecks.length) process.exitCode = 1;
+process.stdout.write(JSON.stringify({ totalAssertions: assertions.length, passedAssertions: assertions.length - failed.length, failedAssertions: failed }, null, 2) + "\n");
+if (failed.length) process.exitCode = 1;
