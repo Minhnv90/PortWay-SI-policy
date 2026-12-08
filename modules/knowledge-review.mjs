@@ -44,7 +44,7 @@ export async function transitionKnowledgeReview(env, input) {
     from_status, to_status, event_action, reason, rag_enabled };
 
   const replay = async () => env.KNOWLEDGE_DB.prepare(
-    "SELECT knowledge_id, workspace_id, zone_key, transition_id, record_version, from_status, to_status, actor_id, action, reason, rag_enabled FROM pw_knowledge_review_events WHERE transition_id = ?"
+    "SELECT knowledge_id, workspace_id, zone_key, transition_id, record_version, review_version, reviewer_id, from_status, to_status, actor_id, action, reason, rag_enabled FROM pw_knowledge_review_events WHERE transition_id = ?"
   ).bind(transition_id).first();
 
   try {
