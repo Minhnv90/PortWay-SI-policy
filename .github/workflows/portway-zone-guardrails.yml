@@ -20,8 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Execute PORTWAY SQLite integration suite
-        run: node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/portway-knowledge-review-cas.test.mjs tests/si-security-review.test.mjs tests/frontend-api-base-safety.test.mjs
+      - name: Execute PORTWAY SQLite and reviewer tenant authorization suites
+        run: node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/portway-knowledge-review-cas.test.mjs tests/portway-reviewer-tenant-auth.test.mjs tests/si-security-review.test.mjs tests/frontend-api-base-safety.test.mjs
       - name: Validate ordered migrations with Wrangler D1 local
         shell: bash
         run: |
@@ -31,8 +31,9 @@ jobs:
             migrations/0002_commercial_workspace.sql \
             migrations/0003_trade_evidence.sql \
             migrations/0004_workspace_zone_guardrails.sql \
-            migrations/0005_knowledge_review_cas.sql
+            migrations/0005_knowledge_review_cas.sql \
+            migrations/0006_workspace_zone_reviewers.sql
           do
             npx --yes wrangler@4 d1 execute portway-si-staging --local --file "$migration"
           done
-          npx --yes wrangler@4 d1 execute portway-si-staging --local --command "SELECT name FROM sqlite_master WHERE type='trigger' AND name='trg_portway_knowledge_ownership_immutable';"
+          npx --yes wrangler@4 d1 execute portway-si-staging --local --command "SELECT name FROM sqlite_master WHERE type='trigger' AND name='trg_portway_knowledge_ownership_immutable'; SELECT name FROM sqlite_master WHERE type='table' AND name='pw_workspace_zone_reviewers'; SELECT name FROM pragma_table_info('pw_knowledge_review_events') WHERE name IN ('reviewer_id','review_version');"
