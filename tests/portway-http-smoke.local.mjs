@@ -85,8 +85,8 @@ try {
     { query: "STG-001", workspace_id: "WS_A", zone_key: "Zone_1" });
   const t4b = await request("T4 RAG STG-002 without Access JWT", "/api/knowledge/search", null,
     { query: "STG-002", workspace_id: "WS_B", zone_key: "Zone_1" });
-  check("T4 RAG endpoint fails closed without Access JWT", t4a.status === 401 && t4b.status === 401,
-    "Positive RAG retrieval cannot be tested without a valid signed Cloudflare Access JWT; no bypass is added.");
+  check("T4 RAG endpoint fails closed without Access JWT/configuration", t4a.status === 503 && t4b.status === 503,
+    "Expected fail-closed 503 because no real ACCESS_ISSUER/ACCESS_AUD or signed Cloudflare Access JWT is configured. Positive retrieval remains BLOCKED.");
 
   // Test 5: missing token and wrong record scope; then probe whether a reviewer
   // who is only a member of WS_A can approve a record in WS_B.
