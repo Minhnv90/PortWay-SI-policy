@@ -300,14 +300,29 @@ test("T2.01/T2.03 rejects stale reviewer approval after admin content update and
   } finally { db.close(); }
 });
 
+test("upsert preserves original created_by provenance on same-scope updates", async () => {
+  const db=new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+    seedTwoWorkspaceZones(db);
+    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,created_by) VALUES(?,?,?,?,?,?,?)")
+      .run("creator-proof","w1","zone-a","Original","Original body","https://example.com/source","original-author");
+    const response=await upsertKnowledge(db,knowledgeRecord("creator-proof","w1","zone-a","Updated body"));
+    assert.equal(response.status,200);
+    assert.equal(db.prepare("SELECT created_by FROM portway_knowledge WHERE id='creator-proof'").get().created_by,"original-author");
+  } finally { db.close(); }
+});
+
 test("database trigger blocks direct Workspace or Zone ownership changes", () => {
   const db=new DatabaseSync(":memory:");
   try {
     for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
     seedTwoWorkspaceZones(db);
     db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body) VALUES('guard','w1','zone-a','Guard','Original')").run();
+    db.prepare("UPDATE portway_knowledge SET created_by='original-author' WHERE id='guard'").run();
     assert.throws(()=>db.prepare("UPDATE portway_knowledge SET workspace_id='w2' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
     assert.throws(()=>db.prepare("UPDATE portway_knowledge SET zone_key='zone-b' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
+    assert.throws(()=>db.prepare("UPDATE portway_knowledge SET created_by='forged-author' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
     assert.deepEqual({...db.prepare("SELECT workspace_id,zone_key FROM portway_knowledge WHERE id='guard'").get()},
       {workspace_id:"w1",zone_key:"zone-a"});
   } finally { db.close(); }
