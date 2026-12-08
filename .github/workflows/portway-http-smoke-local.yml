@@ -37,7 +37,7 @@ jobs:
             echo "SMOKE_OTHER_ADMIN_TOKEN=$OTHER_ADMIN"
             echo "SMOKE_REVIEWER_TOKEN=$REVIEWER"
           } >> "$GITHUB_ENV"
-      - name: Apply all five migrations to Wrangler D1 Local only
+      - name: Apply all six migrations to Wrangler D1 Local only
         shell: bash
         run: |
           set -euo pipefail
@@ -47,7 +47,8 @@ jobs:
             migrations/0002_commercial_workspace.sql \
             migrations/0003_trade_evidence.sql \
             migrations/0004_workspace_zone_guardrails.sql \
-            migrations/0005_knowledge_review_cas.sql
+            migrations/0005_knowledge_review_cas.sql \
+            migrations/0006_workspace_zone_reviewers.sql
           do
             echo "===== D1 LOCAL MIGRATION: $migration =====" | tee -a artifacts/d1-local.log
             npx --yes wrangler@4 d1 execute portway-si-staging --local --file "$migration" 2>&1 | tee -a artifacts/d1-local.log
@@ -64,6 +65,8 @@ jobs:
               ('WS_B','Zone_1','Smoke Zone 1');
             INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status)
               VALUES('WS_A','Zone_1','reviewer-A','cloudflare_access','analyst','active');
+            INSERT INTO pw_workspace_zone_reviewers(workspace_id,zone_key,identity_provider,member_subject,role,status,granted_by)
+              VALUES('WS_A','Zone_1','cloudflare_access','reviewer-A','reviewer','active','owner-a');
           " 2>&1 | tee -a artifacts/d1-local.log
       - name: Start Wrangler Worker locally with ephemeral test tokens
         shell: bash
@@ -73,8 +76,8 @@ jobs:
           npx --yes wrangler@4 dev --local --ip 127.0.0.1 --port 8787 \
             --var "KNOWLEDGE_ADMIN_TOKEN:$SMOKE_ADMIN_TOKEN" \
             --var "KNOWLEDGE_ADMIN_ID:admin-A" \
-            --var "KNOWLEDGE_REVIEWER_TOKEN:$SMOKE_REVIEWER_TOKEN" \
-            --var "KNOWLEDGE_REVIEWER_ID:reviewer-A" \
+            --var "ACCESS_ISSUER:https://portway-test.cloudflareaccess.com" \
+            --var "ACCESS_AUD:portway-local-smoke-audience" \
             --log-level info > artifacts/wrangler-worker.log 2>&1 &
           echo $! > artifacts/wrangler-worker.pid
           for attempt in $(seq 1 60); do
@@ -103,12 +106,12 @@ jobs:
           npx --yes wrangler@4 d1 execute portway-si-staging --local --command "
             SELECT id,workspace_id,zone_key,created_by,review_version,approval_status,rag_enabled,body
               FROM portway_knowledge WHERE id IN ('STG-001','STG-002') ORDER BY id;
-            SELECT transition_id,knowledge_id,actor_id,action,record_version,COUNT(*) AS duplicate_count
+            SELECT transition_id,knowledge_id,actor_id,reviewer_id,workspace_id,zone_key,action,review_version,record_version,COUNT(*) AS duplicate_count
               FROM pw_knowledge_review_events
              WHERE knowledge_id IN ('STG-001','STG-002')
-             GROUP BY transition_id,knowledge_id,actor_id,action,record_version;
+             GROUP BY transition_id,knowledge_id,actor_id,reviewer_id,workspace_id,zone_key,action,review_version,record_version;
             SELECT workspace_id,zone_key,member_subject,role,status
-              FROM pw_workspace_zone_members ORDER BY workspace_id,zone_key,member_subject;
+              FROM pw_workspace_zone_reviewers ORDER BY workspace_id,zone_key,member_subject;
           " 2>&1 | tee artifacts/d1-local-after.log
           set -e
       - name: Stop local Worker
