@@ -536,10 +536,15 @@ export async function handleKnowledge(request, env, headers, url) {
   }
 
   if (url.pathname === "/api/admin/knowledge/review" && request.method === "POST") {
-    const auth = request.headers.get("Authorization") || "";
-    if (!env.KNOWLEDGE_REVIEWER_TOKEN || auth !== "Bearer " + env.KNOWLEDGE_REVIEWER_TOKEN ||
-        env.KNOWLEDGE_REVIEWER_TOKEN === env.KNOWLEDGE_ADMIN_TOKEN) return Response.json({ error: "Independent reviewer authentication required." }, { status: 401, headers });
-    if (!env.KNOWLEDGE_REVIEWER_ID || env.KNOWLEDGE_REVIEWER_ID === env.KNOWLEDGE_ADMIN_ID) return Response.json({ error: "Independent reviewer identity is not configured." }, { status: 503, headers });
+    const identity = await verifyCloudflareAccess(request, env);
+    if (identity.kind !== "verified") {
+      const status = identity.kind === "missing" || identity.kind === "rejected" ? 401 : 503;
+      return Response.json({ error: "Verified Cloudflare Access reviewer identity required." }, { status, headers });
+    }
+    const reviewer = identity.principal;
+    if (reviewer?.provider !== "cloudflare_access" || typeof reviewer.subject !== "string" || !reviewer.subject.trim()) {
+      return Response.json({ error: "Verified reviewer subject is unavailable." }, { status: 403, headers });
+    }
     let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
     try {
       if (!Number.isSafeInteger(body?.expected_version) || body.expected_version < 1 ||
@@ -548,11 +553,12 @@ export async function handleKnowledge(request, env, headers, url) {
       }
       const result = await transitionKnowledgeReview(env, {
         id: body?.id, workspace_id: body?.workspace_id, zone_key: body?.zone_key,
-        reviewer_id: env.KNOWLEDGE_REVIEWER_ID, action: body?.action,
+        reviewer_id: reviewer.subject, reviewer_provider: reviewer.provider, action: body?.action,
         reason: body?.reason, rag_enabled: body?.rag_enabled === true,
         expected_version: body.expected_version, transition_id: body.transition_id
       });
       if (result.kind === "invalid") return Response.json({ error: "Invalid review request." }, { status: 400, headers });
+      if (result.kind === "forbidden") return Response.json({ error: "Reviewer is not authorized for this active Workspace and Zone." }, { status: 403, headers });
       if (result.kind === "not_found") return Response.json({ error: "Knowledge record not found in this workspace zone." }, { status: 404, headers });
       if (result.kind === "self_approval") return Response.json({ error: "Self-approval is prohibited." }, { status: 409, headers });
       if (result.kind === "conflict") return Response.json({ error: "Review transition conflict; refresh the record before retrying." }, { status: 409, headers });
