@@ -237,8 +237,8 @@ async function upsertKnowledge(db, record) {
 }
 function seedTwoWorkspaceZones(db) {
   seedKnowledgeZone(db,"w1","zone-a");
-  seedKnowledgeZone(db,"w2","zone-a");
-  db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-b','Zone B')").run();
+  db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w2','Workspace 2','owner-w2')").run();
+  db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w2','zone-a','Zone A'),('w1','zone-b','Zone B')").run();
 }
 const knowledgeRecord = (id, workspace_id="w1", zone_key="zone-a", body="Original body") => ({
   id, workspace_id, zone_key, title:"Knowledge", body, source_url:"https://example.com/source"
