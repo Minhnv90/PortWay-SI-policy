@@ -318,8 +318,7 @@ test("database trigger blocks direct Workspace or Zone ownership changes", () =>
   try {
     for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
     seedTwoWorkspaceZones(db);
-    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body) VALUES('guard','w1','zone-a','Guard','Original')").run();
-    db.prepare("UPDATE portway_knowledge SET created_by='original-author' WHERE id='guard'").run();
+    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,created_by) VALUES('guard','w1','zone-a','Guard','Original','original-author')").run();
     assert.throws(()=>db.prepare("UPDATE portway_knowledge SET workspace_id='w2' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
     assert.throws(()=>db.prepare("UPDATE portway_knowledge SET zone_key='zone-b' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
     assert.throws(()=>db.prepare("UPDATE portway_knowledge SET created_by='forged-author' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
