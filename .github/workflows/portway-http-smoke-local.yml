@@ -123,3 +123,11 @@ jobs:
           name: portway-pr43-local-http-smoke-logs
           path: artifacts/
           if-no-files-found: warn
+      - name: Fail workflow when any required smoke assertion fails
+        if: always()
+        shell: bash
+        run: |
+          if [ -f artifacts/http-smoke.exit-code ] && [ "$(cat artifacts/http-smoke.exit-code)" -ne 0 ]; then
+            echo "One or more required HTTP smoke assertions failed. See uploaded raw logs."
+            exit 1
+          fi
