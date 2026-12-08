@@ -8,7 +8,7 @@ AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 binding = "AI"
 [[d1_databases]]
 binding = "KNOWLEDGE_DB"
-database_name = "portway-si-knowledge-staging"
+database_name = "portway-si-staging"
 database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"
 
 [[kv_namespaces]]
