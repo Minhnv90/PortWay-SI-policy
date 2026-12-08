@@ -15,7 +15,13 @@ function seedKnowledgeZone(db, workspaceId="w1", zoneKey="zone-a") {
   db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES(?,?,?)").run(workspaceId,"Workspace", "owner");
   db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES(?,?,?)").run(workspaceId,zoneKey,"Zone");
 }
-const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_knowledge_review_cas.sql"];
+function seedReviewer(db, workspaceId, zoneKey, subject, provider="cloudflare_access") {
+  db.prepare("INSERT OR IGNORE INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES(?,?,?,'analyst','active')")
+    .run(workspaceId,subject,provider);
+  db.prepare("INSERT OR IGNORE INTO pw_workspace_zone_reviewers(workspace_id,zone_key,identity_provider,member_subject,role,status,granted_by) VALUES(?,?,?,?,'reviewer','active','owner')")
+    .run(workspaceId,zoneKey,provider,subject);
+}
+const migrationPaths = ["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_knowledge_review_cas.sql","0006_workspace_zone_reviewers.sql"];
 
 test("all PORTWAY migrations execute in order on real SQLite and preserve legacy RAG-off defaults", () => {
   const db = new DatabaseSync(":memory:");
@@ -161,6 +167,7 @@ test("knowledge review lifecycle is atomic, audited, self-review protected and R
   try {
     for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
     seedKnowledgeZone(db);
+    for (const reviewer of ["reviewer-B","reviewer-C","reviewer-D"]) seedReviewer(db,"w1","zone-a",reviewer);
     const adapter=sqliteD1(db);
     db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("k1","w1","zone-a","Knowledge","Evidence body","https://example.com/source","needs_review","admin-A");
@@ -201,6 +208,7 @@ test("knowledge review rejects self-approval and serializes competing reviewers 
     db1.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;");
     for (const file of migrationPaths) db1.exec(readFileSync(new URL("../migrations/"+file, import.meta.url), "utf8"));
     seedKnowledgeZone(db1);
+    for (const reviewer of ["reviewer-A","reviewer-B","reviewer-C"]) seedReviewer(db1,"w1","zone-a",reviewer);
     db1.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body,source_url,approval_status,created_by) VALUES(?,?,?,?,?,?,?,?)")
       .run("self","w1","zone-a","Self","Body","https://example.com","needs_review","reviewer-A");
     const self=await transitionKnowledgeReview({KNOWLEDGE_DB:sqliteD1(db1)},{id:"self",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-A",action:"approve",rag_enabled:true,expected_version:1,transition_id:"int-self-v1"});
