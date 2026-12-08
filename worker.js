@@ -510,7 +510,7 @@ export async function handleKnowledge(request, env, headers, url) {
       return safeText(record[field], field === "body" ? 20000 : 4000);
     });
     const placeholders = fields.map(() => "?").join(",");
-    const updates = fields.filter(field => !["id","workspace_id","zone_key","reviewed_by","reviewed_at","review_reason"].includes(field))
+    const updates = fields.filter(field => !["id","workspace_id","zone_key","created_by","reviewed_by","reviewed_at","review_reason"].includes(field))
       .map(field => field + "=excluded." + field).join(",");
     const contentChanged = ["title","body","source_url","source_title","source_organization","published_at","effective_at","evidence_status"]
       .filter(field => fields.includes(field))
