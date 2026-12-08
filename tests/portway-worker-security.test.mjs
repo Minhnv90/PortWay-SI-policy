@@ -148,12 +148,12 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal(afterResubmit.reviewed_at,beforeResubmit.reviewed_at);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
     const reapproved=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
-      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Rechecked updated source",expected_version:2,transition_id:"pw-k1-v2"
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Rechecked updated source",expected_version:3,transition_id:"pw-k1-v2"
     },{Authorization:"Bearer reviewer-secret-not-for-client"}),env,{});
     assert.equal(reapproved.status,200);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
     const auditRows=db.prepare("SELECT from_status,to_status,record_version,transition_id FROM pw_knowledge_review_events WHERE knowledge_id='k1' ORDER BY record_version").all();
-    assert.deepEqual(auditRows.map(row=>({from_status:row.from_status,to_status:row.to_status,record_version:row.record_version,transition_id:row.transition_id})),[{from_status:"needs_review",to_status:"approved",record_version:2,transition_id:"pw-k1-v1"},{from_status:"needs_review",to_status:"approved",record_version:3,transition_id:"pw-k1-v2"}]);
+    assert.deepEqual(auditRows.map(row=>({from_status:row.from_status,to_status:row.to_status,record_version:row.record_version,transition_id:row.transition_id})),[{from_status:"needs_review",to_status:"approved",record_version:2,transition_id:"pw-k1-v1"},{from_status:"needs_review",to_status:"approved",record_version:4,transition_id:"pw-k1-v2"}]);
 
     const searchA=await worker.fetch(request("/api/knowledge/search",token,"POST",{
       workspace_id:"w1",zone_key:"zone-a",query:"Cai Mep"
