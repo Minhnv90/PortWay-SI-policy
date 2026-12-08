@@ -127,6 +127,30 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     const stored=db.prepare("SELECT approval_status,rag_enabled,created_by FROM portway_knowledge WHERE id='k1'").get();
     assert.deepEqual({...stored},{approval_status:"needs_review",rag_enabled:0,created_by:"ingester-A"});
 
+    // Reviewer-B is assigned only to w1/zone-a. Cross-zone and cross-workspace requests must fail closed.
+    db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w2','Workspace Two','owner-w2')").run();
+    db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w2','zone-a','Zone A')").run();
+    db.prepare("INSERT INTO portway_knowledge(id,title,body,workspace_id,zone_key,created_by,approval_status) VALUES('k-zone-b','Zone B record','Evidence','w1','zone-b','ingester-A','needs_review')").run();
+    db.prepare("INSERT INTO portway_knowledge(id,title,body,workspace_id,zone_key,created_by,approval_status) VALUES('k-workspace-b','Workspace B record','Evidence','w2','zone-a','ingester-A','needs_review')").run();
+
+    const crossZoneReview=await worker.fetch(request("/api/admin/knowledge/review",reviewerToken,"POST",{
+      id:"k-zone-b",workspace_id:"w1",zone_key:"zone-b",action:"approve",rag_enabled:true,reason:"Cross-zone attempt",expected_version:1,transition_id:"cross-zone-denied"
+    }),env,{});
+    assert.equal(crossZoneReview.status,403);
+    const crossWorkspaceReview=await worker.fetch(request("/api/admin/knowledge/review",reviewerToken,"POST",{
+      id:"k-workspace-b",workspace_id:"w2",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Cross-workspace attempt",expected_version:1,transition_id:"cross-workspace-denied"
+    }),env,{});
+    assert.equal(crossWorkspaceReview.status,403);
+    const ownerWithoutReviewerGrant=await worker.fetch(request("/api/admin/knowledge/review",token,"POST",{
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Owner without reviewer grant",expected_version:1,transition_id:"owner-not-reviewer"
+    }),env,{});
+    assert.equal(ownerWithoutReviewerGrant.status,403);
+    const legacyGlobalToken=await worker.fetch(request("/api/admin/knowledge/review",null,"POST",{
+      id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Legacy token denied",expected_version:1,transition_id:"legacy-token-denied"
+    },{Authorization:"Bearer legacy-reviewer-token"}),env,{});
+    assert.equal(legacyGlobalToken.status,401);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id IN ('k1','k-zone-b','k-workspace-b')").get().n,0);
+
     const missingReviewVersion=await worker.fetch(request("/api/admin/knowledge/review",reviewerToken,"POST",{
       id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Missing version",transition_id:"missing-version"
     }),env,{});
