@@ -337,3 +337,57 @@ test("database trigger blocks direct Workspace or Zone ownership changes", () =>
       {workspace_id:"w1",zone_key:"zone-a"});
   } finally { db.close(); }
 });
+
+
+test("Reviewer authorization defaults to deny across Workspace and Zone and audits exact reviewer scope", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/" + file, import.meta.url), "utf8"));
+    seedTwoWorkspaceZones(db);
+    seedReviewer(db, "w1", "zone-a", "reviewer-A");
+    for (const [id, workspace, zone] of [
+      ["review-w1-zone-a", "w1", "zone-a"],
+      ["review-w1-zone-b", "w1", "zone-b"],
+      ["review-w2-zone-a", "w2", "zone-a"]
+    ]) {
+      db.prepare("INSERT INTO portway_knowledge(id,title,body,workspace_id,zone_key,created_by,approval_status) VALUES(?,?,?,?,?,?,?)")
+        .run(id, "Reviewer scope test", "Synthetic evidence", workspace, zone, "admin-A", "needs_review");
+    }
+    const env = { KNOWLEDGE_DB: sqliteD1(db) };
+    const base = {
+      reviewer_id: "reviewer-A", reviewer_provider: "cloudflare_access",
+      action: "approve", rag_enabled: true, reason: "Scope-specific review",
+      expected_version: 1
+    };
+    const crossWorkspace = await transitionKnowledgeReview(env, {
+      ...base, id: "review-w2-zone-a", workspace_id: "w2", zone_key: "zone-a", transition_id: "cross-workspace"
+    });
+    assert.equal(crossWorkspace.kind, "forbidden");
+    const crossZone = await transitionKnowledgeReview(env, {
+      ...base, id: "review-w1-zone-b", workspace_id: "w1", zone_key: "zone-b", transition_id: "cross-zone"
+    });
+    assert.equal(crossZone.kind, "forbidden");
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events").get().n, 0);
+
+    const allowed = await transitionKnowledgeReview(env, {
+      ...base, id: "review-w1-zone-a", workspace_id: "w1", zone_key: "zone-a", transition_id: "allowed-zone-a"
+    });
+    assert.equal(allowed.kind, "reviewed");
+    assert.equal(allowed.reviewer_id, "reviewer-A");
+    const audit = db.prepare("SELECT reviewer_id,workspace_id,zone_key,review_version,action FROM pw_knowledge_review_events WHERE knowledge_id='review-w1-zone-a'").get();
+    assert.deepEqual({ ...audit }, {
+      reviewer_id: "reviewer-A", workspace_id: "w1", zone_key: "zone-a", review_version: 2, action: "approved"
+    });
+
+    db.prepare("UPDATE pw_workspace_members SET status='suspended' WHERE workspace_id='w1' AND member_subject='reviewer-A'").run();
+    const suspended = await transitionKnowledgeReview(env, {
+      ...base, id: "review-w1-zone-a", workspace_id: "w1", zone_key: "zone-a",
+      action: "revoke", expected_version: 2, transition_id: "after-suspension"
+    });
+    assert.equal(suspended.kind, "forbidden");
+    assert.equal(db.prepare("SELECT approval_status FROM portway_knowledge WHERE id='review-w1-zone-a'").get().approval_status, "approved");
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events").get().n, 1);
+  } finally {
+    db.close();
+  }
+});
