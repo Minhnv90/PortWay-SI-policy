@@ -47,5 +47,29 @@ BEGIN
   SELECT RAISE(ABORT, 'active reviewer requires active workspace membership');
 END;
 
+CREATE TRIGGER IF NOT EXISTS trg_pw_zone_reviewer_requires_active_zone_insert
+BEFORE INSERT ON pw_workspace_zone_reviewers
+WHEN NEW.status = 'active' AND NOT EXISTS (
+  SELECT 1 FROM pw_workspace_zones z
+  WHERE z.workspace_id = NEW.workspace_id
+    AND z.zone_key = NEW.zone_key
+    AND z.status = 'active'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'active reviewer requires active zone');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_pw_zone_reviewer_requires_active_zone_update
+BEFORE UPDATE OF workspace_id, zone_key, status ON pw_workspace_zone_reviewers
+WHEN NEW.status = 'active' AND NOT EXISTS (
+  SELECT 1 FROM pw_workspace_zones z
+  WHERE z.workspace_id = NEW.workspace_id
+    AND z.zone_key = NEW.zone_key
+    AND z.status = 'active'
+)
+BEGIN
+  SELECT RAISE(ABORT, 'active reviewer requires active zone');
+END;
+
 ALTER TABLE pw_knowledge_review_events ADD COLUMN reviewer_id TEXT;
 ALTER TABLE pw_knowledge_review_events ADD COLUMN review_version INTEGER;
