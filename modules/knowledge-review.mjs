@@ -77,10 +77,11 @@ export async function transitionKnowledgeReview(env, input) {
     const now = clean(input.reviewed_at, 40) || new Date().toISOString();
     const eventId = crypto.randomUUID();
     const update = env.KNOWLEDGE_DB.prepare(
-      "UPDATE portway_knowledge SET approval_status = ?, rag_enabled = ?, approved_by = ?, approved_at = ?, review_action = ?, reviewed_by = ?, reviewed_at = ?, review_reason = ?, review_version = review_version + 1, last_review_transition_id = ?, modified_at = CURRENT_TIMESTAMP WHERE id = ? AND workspace_id = ? AND zone_key = ? AND approval_status = ? AND review_version = ?"
+      "UPDATE portway_knowledge SET approval_status = ?, rag_enabled = ?, approved_by = ?, approved_at = ?, review_action = ?, reviewed_by = ?, reviewed_at = ?, review_reason = ?, review_version = review_version + 1, last_review_transition_id = ?, modified_at = CURRENT_TIMESTAMP WHERE id = ? AND workspace_id = ? AND zone_key = ? AND approval_status = ? AND review_version = ? AND EXISTS (SELECT 1 FROM pw_workspace_members wm INNER JOIN pw_workspace_zones z ON z.workspace_id = wm.workspace_id INNER JOIN pw_workspace_zone_reviewers zr ON zr.workspace_id = wm.workspace_id AND zr.zone_key = z.zone_key AND zr.identity_provider = wm.identity_provider AND zr.member_subject = wm.member_subject WHERE wm.workspace_id = ? AND wm.identity_provider = ? AND wm.member_subject = ? AND wm.status = 'active' AND z.zone_key = ? AND z.status = 'active' AND zr.role = 'reviewer' AND zr.status = 'active')"
     ).bind(to_status, rag_enabled, action === "approve" ? reviewer_id : null,
       action === "approve" ? now : null, action, reviewer_id, now, reason, transition_id,
-      id, workspace_id, zone_key, from_status, expected_version);
+      id, workspace_id, zone_key, from_status, expected_version,
+      workspace_id, reviewer_provider, reviewer_id, zone_key);
     const insert = env.KNOWLEDGE_DB.prepare(
       "INSERT INTO pw_knowledge_review_events (id, knowledge_id, workspace_id, zone_key, actor_id, reviewer_id, review_version, action, reason, from_status, to_status, record_version, transition_id, rag_enabled) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM portway_knowledge WHERE id = ? AND workspace_id = ? AND zone_key = ? AND review_version = ? AND last_review_transition_id = ? AND approval_status = ?)"
     ).bind(eventId, id, workspace_id, zone_key, reviewer_id, reviewer_id, expected_version + 1,
