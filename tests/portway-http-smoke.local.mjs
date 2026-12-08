@@ -12,6 +12,7 @@ async function request(label, path, token, payload) {
     method: "POST",
     headers: {
       "content-type": "application/json",
+      "origin": "https://portwaysix5564.pinet.com",
       ...(token ? { authorization: "Bearer " + token } : {})
     },
     body: JSON.stringify(payload)
