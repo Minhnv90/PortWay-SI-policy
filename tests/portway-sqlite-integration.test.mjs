@@ -8,6 +8,7 @@ import { resolve } from "node:path";
 import { normalizeZoneKey, resolveWorkspaceZone, piEnvironment, classifyAdviceRequest } from "../modules/portway-guardrails.mjs";
 import { handleTradeEvidence } from "../modules/trade-evidence.mjs";
 import { transitionKnowledgeReview } from "../modules/knowledge-review.mjs";
+import { handleKnowledge } from "../worker.js";
 
 const root = new URL("../", import.meta.url);
 function seedKnowledgeZone(db, workspaceId="w1", zoneKey="zone-a") {
@@ -219,4 +220,95 @@ test("knowledge review rejects self-approval and serializes competing reviewers 
     db1.close();
     rmSync(directory,{recursive:true,force:true});
   }
+});
+
+
+function knowledgeRequest(record) {
+  return new Request("https://worker.example/api/admin/knowledge/upsert", {
+    method:"POST", headers:{Authorization:"Bearer admin-token","Content-Type":"application/json"},
+    body:JSON.stringify({record})
+  });
+}
+function knowledgeEnv(db) {
+  return { KNOWLEDGE_DB:sqliteD1(db), KNOWLEDGE_ADMIN_TOKEN:"admin-token", KNOWLEDGE_ADMIN_ID:"admin-A" };
+}
+async function upsertKnowledge(db, record) {
+  return handleKnowledge(knowledgeRequest(record),knowledgeEnv(db),{},new URL("https://worker.example/api/admin/knowledge/upsert"));
+}
+function seedTwoWorkspaceZones(db) {
+  seedKnowledgeZone(db,"w1","zone-a");
+  seedKnowledgeZone(db,"w2","zone-a");
+  db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-b','Zone B')").run();
+}
+const knowledgeRecord = (id, workspace_id="w1", zone_key="zone-a", body="Original body") => ({
+  id, workspace_id, zone_key, title:"Knowledge", body, source_url:"https://example.com/source"
+});
+
+test("T1.01 rejects an ID overwrite across workspaces with 409 and preserves the original record", async () => {
+  const db=new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+    seedTwoWorkspaceZones(db);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K001"))).status,200);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K001","w2","zone-a","Attacker overwrite"))).status,409);
+    assert.deepEqual({...db.prepare("SELECT workspace_id,zone_key,body,review_version FROM portway_knowledge WHERE id='K001'").get()},
+      {workspace_id:"w1",zone_key:"zone-a",body:"Original body",review_version:1});
+  } finally { db.close(); }
+});
+
+test("T1.02 rejects moving an existing ID across zones with 409 and preserves the original record", async () => {
+  const db=new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+    seedTwoWorkspaceZones(db);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K002"))).status,200);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K002","w1","zone-b","Moved content"))).status,409);
+    assert.deepEqual({...db.prepare("SELECT workspace_id,zone_key,body,review_version FROM portway_knowledge WHERE id='K002'").get()},
+      {workspace_id:"w1",zone_key:"zone-a",body:"Original body",review_version:1});
+  } finally { db.close(); }
+});
+
+test("T1.03 allows same-workspace same-zone updates and increments review_version", async () => {
+  const db=new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+    seedTwoWorkspaceZones(db);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K001"))).status,200);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K001","w1","zone-a","Updated body"))).status,200);
+    assert.deepEqual({...db.prepare("SELECT body,review_version,approval_status,rag_enabled FROM portway_knowledge WHERE id='K001'").get()},
+      {body:"Updated body",review_version:2,approval_status:"needs_review",rag_enabled:0});
+  } finally { db.close(); }
+});
+
+test("T2.01/T2.03 rejects stale reviewer approval after admin content update and keeps RAG disabled", async () => {
+  const db=new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+    seedTwoWorkspaceZones(db);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K001"))).status,200);
+    const reviewerRead=db.prepare("SELECT review_version FROM portway_knowledge WHERE id='K001'").get();
+    assert.equal(reviewerRead.review_version,1);
+    assert.equal((await upsertKnowledge(db,knowledgeRecord("K001","w1","zone-a","Admin updated v2"))).status,200);
+    const stale=await transitionKnowledgeReview(knowledgeEnv(db),{
+      id:"K001",workspace_id:"w1",zone_key:"zone-a",reviewer_id:"reviewer-B",action:"approve",
+      rag_enabled:true,reason:"Stale approval attempt",expected_version:reviewerRead.review_version,transition_id:"stale-K001-v1"
+    });
+    assert.equal(stale.kind,"conflict");
+    assert.equal(db.prepare("SELECT review_version FROM portway_knowledge WHERE id='K001'").get().review_version,2);
+    assert.equal(db.prepare("SELECT rag_enabled FROM portway_knowledge WHERE id='K001'").get().rag_enabled,0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='K001' AND action='approved'").get().n,0);
+  } finally { db.close(); }
+});
+
+test("database trigger blocks direct Workspace or Zone ownership changes", () => {
+  const db=new DatabaseSync(":memory:");
+  try {
+    for (const file of migrationPaths) db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
+    seedTwoWorkspaceZones(db);
+    db.prepare("INSERT INTO portway_knowledge(id,workspace_id,zone_key,title,body) VALUES('guard','w1','zone-a','Guard','Original')").run();
+    assert.throws(()=>db.prepare("UPDATE portway_knowledge SET workspace_id='w2' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
+    assert.throws(()=>db.prepare("UPDATE portway_knowledge SET zone_key='zone-b' WHERE id='guard'").run(),/OWNERSHIP_VIOLATION/);
+    assert.deepEqual({...db.prepare("SELECT workspace_id,zone_key FROM portway_knowledge WHERE id='guard'").get()},
+      {workspace_id:"w1",zone_key:"zone-a"});
+  } finally { db.close(); }
 });

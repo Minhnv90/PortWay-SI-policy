@@ -5,6 +5,13 @@ ALTER TABLE portway_knowledge
 ALTER TABLE portway_knowledge
   ADD COLUMN last_review_transition_id TEXT;
 
+CREATE TRIGGER IF NOT EXISTS trg_portway_knowledge_ownership_immutable
+BEFORE UPDATE ON portway_knowledge
+WHEN NEW.workspace_id IS NOT OLD.workspace_id OR NEW.zone_key IS NOT OLD.zone_key
+BEGIN
+  SELECT RAISE(ABORT, 'OWNERSHIP_VIOLATION');
+END;
+
 ALTER TABLE pw_knowledge_review_events ADD COLUMN from_status TEXT;
 ALTER TABLE pw_knowledge_review_events ADD COLUMN to_status TEXT;
 ALTER TABLE pw_knowledge_review_events ADD COLUMN record_version INTEGER;

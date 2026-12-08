@@ -458,7 +458,7 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
   return scored.slice(0, Math.max(1, Math.min(8, limit))).map(item => item.record);
 }
 
-async function handleKnowledge(request, env, headers, url) {
+export async function handleKnowledge(request, env, headers, url) {
   if (url.pathname === "/api/knowledge/search" && request.method === "POST") {
     if (!env.KNOWLEDGE_DB) return Response.json({ error: "Knowledge database is not configured." }, { status: 503, headers });
     let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
@@ -510,14 +510,29 @@ async function handleKnowledge(request, env, headers, url) {
       return safeText(record[field], field === "body" ? 20000 : 4000);
     });
     const placeholders = fields.map(() => "?").join(",");
-    const updates = fields.filter(field => !["id","reviewed_by","reviewed_at","review_reason"].includes(field))
+    const updates = fields.filter(field => !["id","workspace_id","zone_key","reviewed_by","reviewed_at","review_reason"].includes(field))
       .map(field => field + "=excluded." + field).join(",");
+    const contentChanged = ["title","body","source_url","source_title","source_organization","published_at","effective_at","evidence_status"]
+      .filter(field => fields.includes(field))
+      .map(field => "portway_knowledge." + field + " IS NOT excluded." + field).join(" OR ");
+    const versionUpdate = contentChanged
+      ? ", review_version=CASE WHEN " + contentChanged + " THEN portway_knowledge.review_version + 1 ELSE portway_knowledge.review_version END"
+      : "";
     const sql = "INSERT INTO " + KNOWLEDGE_TABLE + " (" + fields.join(",") + ") VALUES (" + placeholders + ") ON CONFLICT(id) DO UPDATE SET " + updates +
-      ", approval_status='needs_review', rag_enabled=0, approved_by=NULL, approved_at=NULL, review_action='submitted', modified_at=CURRENT_TIMESTAMP";
+      versionUpdate + ", approval_status='needs_review', rag_enabled=0, approved_by=NULL, approved_at=NULL, review_action='submitted', modified_at=CURRENT_TIMESTAMP" +
+      " WHERE portway_knowledge.workspace_id = excluded.workspace_id AND portway_knowledge.zone_key = excluded.zone_key";
     try {
-      await env.KNOWLEDGE_DB.prepare(sql).bind(...values).run();
+      const result = await env.KNOWLEDGE_DB.prepare(sql).bind(...values).run();
+      if (Number(result?.meta?.changes ?? 0) === 0) {
+        return Response.json({ error: "Knowledge ID already belongs to a different workspace or zone." }, { status: 409, headers });
+      }
       return Response.json({ saved: true, id, workspace_id: workspaceId, zone_key: zoneKey, approval_status: "needs_review", rag_enabled: false }, { headers });
-    } catch { return Response.json({ error: "Knowledge ingestion failed. Verify the reviewed staging migration." }, { status: 503, headers }); }
+    } catch (error) {
+      if (String(error?.message || error).includes("OWNERSHIP_VIOLATION")) {
+        return Response.json({ error: "Knowledge ownership cannot be changed." }, { status: 409, headers });
+      }
+      return Response.json({ error: "Knowledge ingestion failed. Verify the reviewed staging migration." }, { status: 503, headers });
+    }
   }
 
   if (url.pathname === "/api/admin/knowledge/review" && request.method === "POST") {
