@@ -27,3 +27,10 @@ test("PORTWAY live Worker bridge fails closed when selected scope or Access asse
   assert.match(api, /Cf-Access-Jwt-Assertion/);
   assert.match(api, /workspace_id: workspaceId, zone_key: zoneKey/);
 });
+
+test("PORTWAY chat scope is transient and documented as owner-verified staging integration", () => {
+  assert.doesNotMatch(source, /localStorage[^\n]*(workspace|zone)|(workspace|zone)[^\n]*localStorage/i);
+  const audit = readFileSync(new URL("../../AI_DATA_ENGINEERING_AUDIT_2026-12-09.md", import.meta.url), "utf8");
+  assert.match(audit, /Chat Workspace\/Zone selection update/);
+  assert.match(audit, /owner-authenticated runtime acceptance/);
+});
