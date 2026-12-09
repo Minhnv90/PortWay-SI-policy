@@ -50,3 +50,32 @@ The secret-hygiene check scans tracked working-tree files for high-confidence pr
 ## Acceptance
 
 **LOCAL AUTOMATED CI: PASS (6/6; 100/100 loop; secret hygiene 3/3 + scan PASS). REMOTE STAGING / END-TO-END ACCEPTANCE: BLOCKED.** PR #48 remains Draft and unmerged. No live Cloudflare D1/KV, Access, Memory or Cron acceptance is claimed.
+
+
+## Six-domain security acceptance matrix (CI evidence vs owner acceptance)
+
+Status vocabulary: PASS = directly evidenced by the cited automated test only; NOT VERIFIED = no direct evidence for target environment; BLOCKED = owner decision/permission required. No row below certifies remote runtime.
+
+| Domain | CI/source evidence | Staging/owner status |
+|---|---|---|
+| Network | Worker security regression/build only | NOT VERIFIED — inspect DNS/TLS, domain routes, webhook origin restrictions, firewall/WAF and staging separation |
+| Secure coding | P0, CAS/replay and 100/100 offline regression | PASS for exercised cases only; broader runtime review NOT VERIFIED |
+| Identity & authorization | Synthetic Access JWT/security fixtures and D1 tenant constraints | NOT VERIFIED — validate real Cloudflare Access reviewer identity, role and workspace/zone boundaries |
+| Web security | Origin/Pi network policy and worker security CI | PASS for exercised cases only; live sessions/CORS/abuse/prompt-injection NOT VERIFIED |
+| Cloud & DevSecOps | Frontend/OpenNext package, D1 schema tests, secret scan | PASS for CI scope only; real D1/KV/Secrets/backup/Cron NOT VERIFIED |
+| Risk reporting | Audit report, run IDs, SHA and evidence caveats | PASS for report artifact; legal review, restore drill and incident response NOT VERIFIED |
+
+### Owner acceptance checklist — PHASE 6
+
+| Control | Status | Required proof |
+|---|---|---|
+| GitHub/Cloudflare/admin email MFA + recovery | BLOCKED | Owner demonstrates MFA enabled and recovery stored safely; never share recovery codes |
+| Password ownership / no shared owner account | BLOCKED | Owner confirms private password manager and named individual accounts |
+| API token least privilege / per-app separation | BLOCKED | Separate staging tokens per SI, least-privilege resource scopes, expiry/rotation; never paste token values |
+| Cloudflare Secrets storage | NOT VERIFIED | Owner confirms secret names/bindings in dashboard without exposing values |
+| Git history / Actions secrets / external log review | NOT VERIFIED | Separate history/provider audit scan; current scanner covers tracked working files only |
+| HEALTH vs PORTWAY D1/KV/Worker/Secrets isolation | NOT VERIFIED | Dashboard evidence of distinct resource IDs, bindings and environments |
+| Backup / restore | NOT VERIFIED | Owner-approved staging restore drill and recovery evidence |
+| Merge / production deploy approval | BLOCKED | Explicit owner decision after all required gates pass |
+
+Do not treat an RFQ evidence token or a KYB/KYC result as proof of legal ownership, authority or transferable rights. No real tenant/business records should be imported before authorization and privacy review.
