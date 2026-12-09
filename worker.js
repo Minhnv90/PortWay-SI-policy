@@ -1,7 +1,7 @@
 import { portwayDateICT } from "./frontend/lib/portway/as-of.mjs";
 import { reviewDueKnowledge } from "./modules/knowledge-cron.mjs";
 import { knowledgeMcp } from "./modules/knowledge-mcp.mjs";
-import { preferenceMemory, memoryContext } from "./modules/memory.mjs";
+import { preferenceMemory, memoryContext, memoryIdentity } from "./modules/memory.mjs";
 import { verifyPiIdentity } from "./modules/pi-auth.mjs";
 import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
 import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
@@ -700,7 +700,7 @@ export default {
       try { scope = await resolveWorkspaceZone(env,access.principal,safeText(input.workspace_id,128),input.zone_key); }
       catch { return Response.json({error:"Workspace/zone authorization unavailable"},{status:503,headers:h}); }
       if (!scope) return Response.json({error:"Workspace or zone access denied"},{status:404,headers:h});
-      const identityKey = String(access.principal.provider)+":"+String(access.principal.subject);
+      const identityKey = memoryIdentity(access.principal);
       try { return Response.json(await preferenceMemory(env,identityKey,{...input,workspace_id:scope.workspace_id,zone_key:scope.zone_key}),{headers:h}); } catch { return Response.json({error:"Memory request failed"},{status:503,headers:h}); }
     }
     if (url.pathname === "/api/mcp") {
