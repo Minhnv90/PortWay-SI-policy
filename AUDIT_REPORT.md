@@ -1,6 +1,7 @@
 # PORTWAY SI — Autonomous QA & Security Handoff
 
 - Audit date: 2026-12-09 (Asia/Ho_Chi_Minh)
+- Latest QA branch head: `bb5d1978e9a911a60a80a73014b49887f92d881c`
 - QA branch: `chore/auto-qa-hardening-2026-12-09`
 - Draft PR: https://github.com/Minhnv90/PortWay-SI-policy/pull/48
 - Latest QA branch commit before this report: `5703538d4fdd60a84f8a7bd0bc6f3ae455b5280e`
@@ -79,3 +80,18 @@ Status vocabulary: PASS = directly evidenced by the cited automated test only; N
 | Merge / production deploy approval | BLOCKED | Explicit owner decision after all required gates pass |
 
 Do not treat an RFQ evidence token or a KYB/KYC result as proof of legal ownership, authority or transferable rights. No real tenant/business records should be imported before authorization and privacy review.
+
+
+## Registry design artifact — not implementation
+
+- Proposed schema and governance design: `docs/PORTS_AIRPORTS_LEGAL_REGISTRY_DESIGN.md` (commit `bb5d1978e9a911a60a80a73014b49887f92d881c`).
+- Covers D1-compatible illustrative tables: ports_registry, airports_registry, nearest_airports, port_legal_documents, terminal_certificates; lifecycle/trust separation; evidence provenance; fail-closed RFQ gate; acceptance tests and NOT VERIFIED decisions.
+- No D1 migration, seed data, runtime handler, RFQ code or port VERIFIED record was created. UN/LOCODE placeholder is explicitly not an assigned code; verify official datasets before seeding.
+
+## Independent review handoff
+
+- Review target: QA branch diff against PR base `fix/portway-pr43-deploy-readiness-20261208`; inspect PR #48 and commit history, do not merge.
+- Security reviewer (Claude): challenge tenant authorization on every registry/evidence reference, CAS and replay semantics, reviewer authorization, evidence-set versioning, revocation/expiry invalidation, audit immutability, conditional document applicability and secret-scan limits.
+- Red-team reviewer (Grok): attempt cross-tenant document/certificate/airport IDOR, forged VERIFIED/RFQ client flags, stale approval after resubmission, expired/revoked evidence, duplicate/mismatched replay, concurrent CAS writes, prompt injection in source documents and webhook/CORS abuse.
+- Evidence runs: security `48236226376`; P0/schema/tenant `48236226341`; handover `48236226386`; frontend `48236226348`; OpenNext build only `48236226390`; 100-loop `48236226353`. Secret hygiene 3/3 + tracked-file scan are included in the security run.
+- External review has NOT been performed by this assistant. No Claude/Grok execution or approval is claimed.
