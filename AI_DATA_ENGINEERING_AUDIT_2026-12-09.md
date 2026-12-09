@@ -21,7 +21,7 @@
 
 ## 2. Important integration findings
 
-1. The Next.js chat path is not the same as the Worker RAG path. By default it uses the AI SDK Gateway and local curated context. The optional Worker branch in `frontend/app/api/chat/route.ts` currently targets `/api/chat`, while the Worker exposes `/api/research-assist`; its hard-coded hostname also does not match the staging Worker name in `wrangler.staging.toml`. It also omits the required Cloudflare Access assertion and workspace/zone fields. Keep this optional path disabled until the identity and workspace scope are designed and tested.
+1. The Next.js chat path is not the same as the Worker RAG path. By default it uses the AI SDK Gateway and local curated context. The optional Worker bridge was corrected in this PR branch to target `/api/research-assist`, use a separately controlled `PORTWAY_WORKER_CHAT_ORIGIN`, and forward the Cloudflare Access assertion plus `workspace_id` and `zone_key`. It fails closed if identity or scope is missing. The chat UI does not yet supply workspace/zone context, so keep this bridge disabled until that UX and authenticated end-to-end flow are implemented and tested.
 2. The same-origin proxy `proxyPortwayWorker` requires `PORTWAY_API_ORIGIN` and forwards the Cloudflare Access assertion. The frontend runtime value is an owner-side configuration dependency and is not verified by source CI.
 3. PR #49 adds Next.js proxy routes for the CRM/RFQ endpoints. The frontend panels will not reach the backend until `PORTWAY_API_ORIGIN` points to the correct staging Worker and the browser request carries a valid Cloudflare Access assertion.
 4. PR #49 is still DRAFT. Its CRM/RFQ migration is source-only; no remote D1 migration has been run.
