@@ -8,6 +8,8 @@ import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
 import { handleTradeEvidence } from "./modules/trade-evidence.mjs";
 import { resolveWorkspaceZone, piEnvironment, classifyAdviceRequest, normalizeZoneKey } from "./modules/portway-guardrails.mjs";
 import { transitionKnowledgeReview } from "./modules/knowledge-review.mjs";
+import { handleWorkspaceCrm } from "./modules/workspace-crm.mjs";
+import { handleRfq } from "./modules/rfq-api.mjs";
 const localPortWayKnowledge = [
   {
     "id": "cmit-overview",
@@ -670,6 +672,10 @@ export default {
         return Response.json({ zones: result.results || [] }, { headers: h });
       } catch { return Response.json({ error: "Workspace zone directory unavailable. Apply the reviewed staging migration." }, { status: 503, headers: h }); }
     }
+    const workspaceCrmResponse = await handleWorkspaceCrm(request, env, url, headers);
+    if (workspaceCrmResponse) return workspaceCrmResponse;
+    const rfqResponse = await handleRfq(request, env, url, headers);
+    if (rfqResponse) return rfqResponse;
     if (request.method === "GET" && url.pathname === "/api/port-weather") return handlePortWeather(url, headers, ctx);
     if (request.method === "GET" && url.pathname === "/api/diagnostics/storage") {
       if (!env.MCP_READ_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.MCP_READ_TOKEN) return Response.json({error:"Authentication required"},{status:401,headers:{...headers,"Cache-Control":"no-store"}});
