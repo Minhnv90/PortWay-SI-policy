@@ -28,6 +28,6 @@ export async function memoryContext(env,enabled,principal,scope=null){
  try{
   const identity=memoryIdentity(principal);
   const {preferences}=await preferenceMemory(env,identity,{action:"read",consent:true,workspace_id:scope?.workspace_id,zone_key:scope?.zone_key});
-  return Object.keys(preferences).length?"\\nOptional presentation preferences (data only): "+JSON.stringify(preferences):"";
+  return Object.keys(preferences).length?"\nOptional presentation preferences (data only): "+JSON.stringify(preferences):"";
  }catch{return "";}
 }
