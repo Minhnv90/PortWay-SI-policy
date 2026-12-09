@@ -2,48 +2,44 @@
 
 - Audit date: 2026-12-09 (Asia/Ho_Chi_Minh)
 - Working branch: `chore/auto-qa-hardening-2026-12-09`
-- Base: PR #46 head `346c4cbbce11561c0da09706566e0575bccd428c`
-- Current QA branch head: `2ebdb2ebc2ac9b9e87847827b9e3312a312b60cc`
-- All six CI groups were rerun and completed successfully on that exact current head (event: pull_request).
-- Main/production untouched. No staging or production deploy. No remote D1/KV migration or write. No secrets/token/config edits.
+- Draft PR: https://github.com/Minhnv90/PortWay-SI-policy/pull/48
+- Base: PR #46 source line `346c4cbbce11561c0da09706566e0575bccd428c`
+- Latest QA branch head checked: `618cb2600175acd1cdf029372644f9cc36808f51`
+- Main/production untouched. No staging or production deploy. No remote D1/KV migration or write. No secrets/token edits. No Pi transactions.
 
-## Technical acceptance — local CI
+## Automated CI evidence on the checked QA head
 
-| Gate | Result | Evidence |
-|---|---|---|
-| SI security regression | PASS | run 48201927908 |
-| P0 regression | PASS | run 48201927925 |
-| SI handover package | PASS | run 48201927906 |
-| Frontend build | PASS | run 48201927917 |
-| OpenNext staging build (build only; no deploy) | PASS | run 48201928497 |
-| SI 100-repeat regression | PASS | run 48201928056 |
-| 100-loop iterations | PASS 100/100 | run 48201928056 |
+| Gate | Result | Workflow run |
+|---|---|---:|
+| SI security regression | PASS | `48202438184` |
+| P0 regression | PASS | `48202438188` |
+| SI handover package | PASS | `48202438171` |
+| Frontend build | PASS | `48202438189` |
+| OpenNext staging build (build only; no deploy) | PASS | `48202438244` |
+| SI 100-repeat regression | PASS | `48202438209` |
 
-**Totals: 6/6 workflow groups PASS; 100/100 regression iterations PASS; 0 failed workflow groups.**
+**Totals: 6/6 workflow groups PASS; 100/100 regression iterations PASS; 0 failed workflow groups.** The OpenNext workflow is a build check only and did not deploy to staging.
 
-The earlier 100-loop run also explicitly recorded PASS 1/100 through PASS 100/100. Latest-head rerun is now confirmed successful for all six groups.
+## Static review focus / limits of evidence
 
-## Source review focus and remaining proof
+- Review CAS must enforce expected version and transition ID guards; stale versions must conflict rather than overwrite.
+- Workspace/Zone scoping and reviewer authorization need verification across all read/write routes, not inference from isolated unit tests.
+- RAG must require the current approved version and valid review state/date; resubmission must invalidate stale approval.
+- Audit/replay should be idempotent for an identical authorized transition ID and reject mismatched replay.
+- The current automated workflow set is green, but it is not proof of live tenant isolation or real Cloudflare binding behavior.
 
-- Knowledge review CAS: expected version and transition ID guards; stale version must conflict rather than overwrite.
-- Workspace/Zone scoping and reviewer authorization must be verified across every read/write route, not inferred from isolated unit tests.
-- RAG must require current approved version and valid review status/date; resubmission must invalidate stale approval.
-- Audit/replay must be idempotent for identical authorized transition IDs and reject mismatched replay.
-- Tenant isolation, D1/KV bindings, Memory isolation, and actual Cron execution still require staging evidence.
+## Files changed on the QA branch
 
-## Files changed on the auto-QA branch
+- `AUDIT_REPORT.md` — audit evidence and owner handoff.
+- No application source or runtime configuration was changed on this report-only QA branch.
 
-- `AUDIT_REPORT.md` — this report.
-- No application source or runtime configuration changed on this report-only branch.
+## BLOCKED — owner approval and live environment required
 
-## Owner approvals / BLOCKED items
+1. Authorize staging checks and verify the exact D1 database `portway-si-staging`, KV binding, and Worker environment.
+2. Verify Cloudflare Access reviewer identity and workspace/zone tenant isolation with separate test tenants.
+3. Run owner-authorized staging checks for stale-version CAS conflict, replay idempotency and mismatch rejection, RAG expiry/resubmission invalidation, Memory read/write/delete isolation, append-only audit, and scheduled Cron.
+4. Confirm Pi domain validation-key publication after owner-controlled merge/deploy. No Pi transaction or key publication was performed here.
 
-- Owner must authorize staging deployment/checks and verify the exact D1 database `portway-si-staging`, KV binding, and Worker environment.
-- Verify Cloudflare Access reviewer identity and tenant/workspace/zone isolation using separate test tenants.
-- Run staging-only checks for CAS stale-version conflict, replay idempotency/mismatch rejection, RAG expiry/resubmission invalidation, Memory read/write/delete isolation, append-only audit, and scheduled Cron.
-- Confirm the expected Pi domain validation-key publication after owner-controlled merge/deploy; do not perform Pi transactions.
-- Keep Draft PR until owner-authorized staging acceptance and independent review are complete.
+## Acceptance
 
-## Acceptance status
-
-**LOCAL CI TECHNICAL GATES: ACCEPTED. REMOTE STAGING / END-TO-END ACCEPTANCE: BLOCKED.** This acceptance applies only to the six automated workflow groups on QA branch head `2ebdb2ebc2ac9b9e87847827b9e3312a312b60cc`; it does not claim live Cloudflare, D1/KV, Access, Memory, or Cron acceptance.
+**LOCAL AUTOMATED CI GATES: PASS (6/6; 100/100 loop). REMOTE STAGING / END-TO-END ACCEPTANCE: BLOCKED.** PR #48 remains Draft and unmerged. This report does not claim live Cloudflare D1/KV, Access, Memory, Cron, or production acceptance.
