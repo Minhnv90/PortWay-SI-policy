@@ -3,17 +3,39 @@ on:
   push:
     branches:
       - staging/si-handover
+      - chore/auto-qa-hardening-2026-12-09
+    paths:
+      - 'worker.js'
+      - 'modules/**'
+      - 'migrations/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - '.github/workflows/si-security-review.yml'
   pull_request:
+    paths:
+      - 'worker.js'
+      - 'modules/**'
+      - 'migrations/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - '.github/workflows/si-security-review.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   offline-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --experimental-default-type=module --test tests/si-security-review.test.mjs
+      - name: Secret hygiene regression
+        run: |
+          node --test tests/secret-hygiene.test.mjs
+          node scripts/secret-hygiene.mjs
+      - name: Existing SI security regression
+        run: node --experimental-default-type=module --test tests/si-security-review.test.mjs
+      - name: Worker security regression
+        run: node --experimental-default-type=module --test tests/portway-worker-security.test.mjs
