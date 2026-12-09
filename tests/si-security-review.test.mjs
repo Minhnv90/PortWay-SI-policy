@@ -46,10 +46,10 @@ test('RAG uses bound parameters and approved HTTPS nonempty source filters',asyn
 
 test('storage diagnostics read only and fail closed',async()=>{const request=(token='test-read-token')=>new Request('https://worker.example/api/diagnostics/storage',{headers:{Origin:'https://example.com',Authorization:'Bearer '+token}});const protectedEnv={...env,MCP_READ_TOKEN:'test-read-token'};const db={prepare:()=>({first:async()=>({total:2})})};const kv={get:async()=>null,put:async()=>assert.fail('Unexpected write'),delete:async()=>assert.fail('Unexpected delete')};assert.equal((await worker.fetch(request('wrong'),{...protectedEnv,KNOWLEDGE_DB:{prepare:()=>assert.fail('Unauthorized read')}},{})).status,401);assert.equal((await worker.fetch(request(),env,{})).status,401);const good=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:kv},{});assert.equal(good.status,200);assert.equal((await good.json()).rag_eligible,2);const missing=await worker.fetch(request(),protectedEnv,{});assert.equal(missing.status,503);const failed=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:{get:async()=>{throw Error('outage')}}},{});assert.equal(failed.status,503);});
 
-import {preferenceMemory,memoryContext} from "../modules/memory.mjs";
-test("PORTWAY memory isolation consent TTL and outage",async()=>{const data=new Map();const env={MEMORY_KV:{get:async k=>data.get(k),put:async(k,v,o)=>{assert.equal(o.expirationTtl,2592000);data.set(k,JSON.parse(v));},delete:async k=>data.delete(k)}};await assert.rejects(preferenceMemory(env,"a",{action:"save",preferences:{language:"vi"}}));await preferenceMemory(env,"a",{action:"save",consent:true,preferences:{language:"vi"}});assert.deepEqual((await preferenceMemory(env,"b",{action:"read",consent:true})).preferences,{});await preferenceMemory(env,"a",{action:"save",consent:true,preferences:{language:"en"},workspace_id:"w1",zone_key:"zone-a"});assert.deepEqual((await preferenceMemory(env,"a",{action:"read",consent:true,workspace_id:"w1",zone_key:"zone-b"})).preferences,{});assert.deepEqual((await preferenceMemory(env,"a",{action:"read",consent:true,workspace_id:"w1",zone_key:"zone-a"})).preferences,{language:"en"});await assert.rejects(preferenceMemory(env,"a",{action:"save",consent:true,preferences:{secret:"x"}}));const req=new Request("https://example.com",{headers:{Authorization:"Bearer example-token-long-enough"}});const identity=async()=>Response.json({uid:"a"});assert.match(await memoryContext(req,env,true,identity),/language/);assert.equal(await memoryContext(req,env,false,identity),"");assert.equal(await memoryContext(req,env,true,async()=>{throw Error("offline")}),"");assert.equal(await memoryContext(req,env,true,async()=>new Response("",{status:401})),"");assert.equal(await memoryContext(req,{MEMORY_KV:{get:async()=>{throw Error("offline")}}},true,identity),"");await preferenceMemory(env,"a",{action:"delete"});assert.equal(await memoryContext(req,env,true,identity),"");});
+import {preferenceMemory,memoryContext,memoryIdentity} from "../modules/memory.mjs";
+test("PORTWAY Memory uses Web2 identity, explicit consent, scoped TTL and outage handling",async()=>{const data=new Map();const kv={get:async k=>data.get(k),put:async(k,v,o)=>{assert.equal(o.expirationTtl,2592000);data.set(k,JSON.parse(v));},delete:async k=>data.delete(k)};const principal={provider:"cloudflare_access",subject:"user-a"},identity=memoryIdentity(principal),scope={workspace_id:"w1",zone_key:"zone-a"};await assert.rejects(preferenceMemory({MEMORY_KV:kv},identity,{...scope,action:"save",preferences:{language:"vi"}}));await preferenceMemory({MEMORY_KV:kv},identity,{...scope,action:"save",consent:true,preferences:{language:"vi"}});assert.deepEqual((await preferenceMemory({MEMORY_KV:kv},memoryIdentity({provider:"cloudflare_access",subject:"user-b"}),{...scope,action:"read",consent:true})).preferences,{});assert.deepEqual((await preferenceMemory({MEMORY_KV:kv},identity,{workspace_id:"w1",zone_key:"zone-b",action:"read",consent:true})).preferences,{});assert.deepEqual((await preferenceMemory({MEMORY_KV:kv},identity,{...scope,action:"read",consent:true})).preferences,{language:"vi"});await assert.rejects(preferenceMemory({MEMORY_KV:kv},identity,{...scope,action:"save",consent:true,preferences:{secret:"x"}}));assert.match(await memoryContext({MEMORY_KV:kv},true,principal,scope),/language/);assert.equal(await memoryContext({MEMORY_KV:kv},false,principal,scope),"");assert.equal(await memoryContext({MEMORY_KV:{get:async()=>{throw Error("offline")}}},true,principal,scope),"");await preferenceMemory({MEMORY_KV:kv},identity,{...scope,action:"delete"});assert.equal(await memoryContext({MEMORY_KV:kv},true,principal,scope),"");});
 
-test("Chat only receives consented verified preferences",async()=>{const original=globalThis.fetch;let identityCalls=0,reads=0,prompt="";try{globalThis.fetch=async()=>{identityCalls++;return Response.json({uid:"test-user"});};const e={...env,MEMORY_KV:{get:async k=>{reads++;assert.equal(k,"portway:preferences:v2:w1:zone-a:test-user");return {language:"en"};}},AI:{run:async(m,p)=>{prompt=p.messages[0].content;return {response:"OK"};}}};const chat=async(consent,token=true)=>worker.fetch(req("/api/research-assist",JSON.stringify({question:"Logistics",memoryConsent:consent}),token?{Authorization:"Bearer synthetic-token-long-enough"}:{}),e,{});assert.equal((await chat(false)).status,200);assert.equal(identityCalls,0);assert.equal(reads,0);assert.doesNotMatch(prompt,/"language":"en"/);assert.equal((await chat(true,false)).status,200);assert.equal(reads,0);assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.match(prompt,/"language":"en"/);globalThis.fetch=async()=>new Response("",{status:401});assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.doesNotMatch(prompt,/"language":"en"/);}finally{globalThis.fetch=original;}});
+test("Chat receives preferences only after consent under verified Cloudflare Access identity",async()=>{let reads=0,prompt="";const e={...env,MEMORY_KV:{get:async k=>{reads++;assert.equal(k,"portway:preferences:v3:w1:zone-a:cloudflare_access%3Auser-a");return {language:"en"};},put:async()=>{},delete:async()=>{}},AI:{run:async(m,p)=>{prompt=p.messages[0].content;return {response:"OK"};}}};const chat=async(consent,withAccess=true)=>worker.fetch(req("/api/research-assist",JSON.stringify({question:"Logistics",memoryConsent:consent}),withAccess?{}:{"Cf-Access-Jwt-Assertion":""}),e,{});assert.equal((await chat(false)).status,200);assert.equal(reads,0);assert.doesNotMatch(prompt,/"language":"en"/);assert.equal((await chat(true,false)).status,401);assert.equal(reads,0);assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.match(prompt,/"language":"en"/);});
 
 test('GET diagnostics preflight permits authorization',async()=>{const r=await worker.fetch(new Request('https://worker.example/api/diagnostics/storage',{method:'OPTIONS',headers:{Origin:'https://example.com','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'authorization'}}),env,{});assert.equal(r.status,204);assert.match(r.headers.get('Access-Control-Allow-Methods'),/GET/);assert.match(r.headers.get('Access-Control-Allow-Headers'),/Authorization/i);});
 
@@ -188,26 +188,21 @@ test('Pi verification distinguishes explicit upstream rejection, outage, and inv
 });
 
 
-test('redirected Pi identity cannot read Memory or add preferences to chat', async () => {
+test('Pi is optional and Pi upstream redirects cannot block Web2 Memory', async () => {
   const original = globalThis.fetch;
-  let upstreamCalls = 0;
-  let kvCalls = 0;
-  const headers = {Authorization:'Bearer synthetic-opaque-not-real'};
-  const e = {...env, MEMORY_KV:{get:async()=>{kvCalls++;throw Error('unexpected KV read');}}};
+  let piCalls = 0, kvCalls = 0;
+  const e = {...env, MEMORY_KV:{get:async key=>{kvCalls++;assert.match(key,/cloudflare_access%3Auser-a/);return {language:"vi"};},put:async()=>{},delete:async()=>{}}};
   try {
     globalThis.fetch = async (url, options) => {
-      assert.equal(url, 'https://api.minepi.com/v2/me');
-      assert.equal(options.redirect, 'manual');
-      upstreamCalls++;
-      return new Response('', {status:307, headers:{Location:'https://redirect.test/private'}});
+      if (String(url) === issuer + '/cdn-cgi/access/certs') return Response.json({keys:[jwk]});
+      if (String(url) === 'https://api.minepi.com/v2/me') { piCalls++; return new Response('', {status:307,headers:{Location:'https://redirect.test/private'}}); }
+      throw new Error('Unexpected outbound request');
     };
-    const read = await worker.fetch(req('/api/memory', '{"action":"read","consent":true}', headers),e,{});
-    assert.equal(read.status, 502);
-    assert.equal(read.headers.get('cache-control'), 'no-store');
-    assert.equal(await memoryContext(req('/api/research-assist','{}',headers),e,true), '');
-    assert.equal(upstreamCalls,2);
-    assert.equal(kvCalls,0);
-  } finally {
-    globalThis.fetch = original;
-  }
+    const read = await worker.fetch(req('/api/memory', '{"action":"read","consent":true}'),e,{});
+    assert.equal(read.status,200);
+    assert.equal(read.headers.get('cache-control'),'no-store');
+    assert.deepEqual((await read.json()).preferences,{language:'vi'});
+    assert.equal(piCalls,0);
+    assert.equal(kvCalls,1);
+  } finally { globalThis.fetch = original; }
 });
