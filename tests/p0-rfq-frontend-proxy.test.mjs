@@ -33,3 +33,13 @@ test("Worker dispatch includes the CRM and RFQ handlers", () => {
   assert.match(source, /handleWorkspaceCrm/);
   assert.match(source, /handleRfq/);
 });
+
+test("optional chat-to-Worker bridge targets the RAG route and requires Access plus workspace-zone scope", () => {
+  const source = readFileSync(new URL("../frontend/app/api/chat/route.ts", import.meta.url), "utf8");
+  assert.match(source, /PORTWAY_WORKER_CHAT_ORIGIN/);
+  assert.match(source, /\/api\/research-assist/);
+  assert.match(source, /Cf-Access-Jwt-Assertion/);
+  assert.match(source, /workspace_id/);
+  assert.match(source, /zone_key/);
+  assert.doesNotMatch(source, /portway-si-policy-staging/);
+});
