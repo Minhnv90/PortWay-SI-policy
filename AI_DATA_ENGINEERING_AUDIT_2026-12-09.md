@@ -76,3 +76,9 @@ Python is useful for source ingestion, data cleaning, validation, entity resolut
 ## 8. Acceptance boundary
 
 The current PR CI validates source and local SQLite behavior only. It does not prove the frontend environment variable, Cloudflare Access identity, deployed Worker revision, live D1/KV, Cron, AI inference or authenticated CRM/RFQ workflows. No merge, production deployment, remote D1 mutation or secret change is authorized by this report.
+
+## 9. Chat Workspace/Zone selection update (2026-12-09)
+
+The staging frontend now loads the authenticated user's Workspace memberships and permitted active Zones through same-origin Cloudflare Access proxy routes. The chat footer lets the user select a Workspace and Zone, and normal chat requests carry `workspace_id` and `zone_key` to the server route. The optional Worker RAG bridge continues to fail closed unless the server-side `PORTWAY_WORKER_CHAT_ORIGIN` is configured, the Access assertion is present, and the selected scope is provided. No Workspace/Zone selection is persisted to browser storage.
+
+Automated P0 tests assert the selector/proxy contract and missing-scope / missing-identity failure behavior. This does not prove the live Access session, Staging Worker origin, remote D1 membership records, or authenticated runtime path; those remain owner-controlled Staging acceptance items.
