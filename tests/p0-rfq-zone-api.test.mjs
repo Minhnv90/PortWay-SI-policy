@@ -17,7 +17,7 @@ test("RFQ rejects missing Cloudflare Access identity before database access", as
 
 test("RFQ requires explicit workspace and zone scope", async () => withIdentity(async () => {
   const db = fakeDb();
-  const response = await call(get("/api/rfqs?workspace_id=workspace-a"), db);
+  const response = await call(get("/api/rfqs?workspace_id=workspace-a", await token()), db);
   assert.equal(response.status, 400);
   assert.equal(db.calls.length, 0);
 }));
