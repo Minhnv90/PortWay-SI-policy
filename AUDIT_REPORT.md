@@ -1,22 +1,22 @@
 # PORTWAY SI — Autonomous QA & Security Handoff
 
 - Audit date: 2026-12-09 (Asia/Ho_Chi_Minh)
-- Latest QA branch head: `bb5d1978e9a911a60a80a73014b49887f92d881c`
+- Latest QA branch head: `fad99a823db8d85befb0a84250d9dd3f6a6f383b`
 - QA branch: `chore/auto-qa-hardening-2026-12-09`
 - Draft PR: https://github.com/Minhnv90/PortWay-SI-policy/pull/48
-- Latest QA branch commit before this report: `5703538d4fdd60a84f8a7bd0bc6f3ae455b5280e`
+- Latest QA branch commit before this report: `fad99a823db8d85befb0a84250d9dd3f6a6f383b`
 - No application runtime configuration or production branch was changed. No staging/production deploy, remote D1/KV write/migration, secrets/token edit or Pi transaction.
 
 ## Automated CI evidence on latest QA branch commit
 
 | Gate | Result | Workflow run |
 |---|---:|---:|
-| SI security regression incl. secret hygiene + worker security | PASS | `48236226376` |
-| P0 regression + D1 schema/tenant constraints | PASS | `48236226341` |
-| SI handover package | PASS | `48236226386` |
-| Frontend source/type-check/build | PASS | `48236226348` |
-| OpenNext staging package/build validation (no deploy) | PASS | `48236226390` |
-| SI 100-repeat regression | PASS, 100/100 | `48236226353` |
+| SI security regression incl. secret hygiene + Worker security (latest Web2 Memory code) | PASS | `48242555238` |
+| P0 regression + D1 schema/tenant constraints | PASS | `48242555311` |
+| SI handover package | PASS | `48242555264` |
+| Frontend source/type-check/build | PASS | `48242555230` |
+| OpenNext staging package/build validation (no deploy) | PASS | `48242555259` |
+| SI 100-repeat regression (latest test suite) | PASS, 100/100 | `48242555400` |
 
 **Totals: 6/6 workflow groups PASS; 100/100 offline regression iterations PASS; secret hygiene unit tests 3/3 PASS and tracked-file scan PASS.** OpenNext was package/build validation only, not a deployment.
 
@@ -31,14 +31,24 @@ The secret-hygiene check scans tracked working-tree files for high-confidence pr
 - Existing security suite covers worker origin/Pi network policy, Cloudflare Access JWT behavior, storage diagnostics read-only behavior and Memory consent/TTL/isolation using synthetic fixtures.
 - Real Cloudflare bindings, scheduled Cron and live multi-tenant isolation remain outside CI evidence.
 
+## Web2 Memory architecture update (2026-12-09)
+
+Owner-confirmed architecture: Cloudflare Access is PORTWAY enterprise users' primary Web2 authentication. Pi, SidraChain and InterLink Labs are optional account links, not login dependencies.
+
+- `modules/memory.mjs`: Memory identity is derived from verified `provider + subject`; scoped keys use a v3 namespace with workspace/zone isolation; unscoped keys use v1. Allowlisted preferences only; explicit consent for read/save; 30-day TTL; delete remains available.
+- `worker.js`: `/api/memory` verifies Cloudflare Access and no longer requires Pi identity or Pi upstream availability. Chat context uses the verified Web2 principal and resolved workspace/zone scope, only with explicit memory consent.
+- Tests updated for Web2 identity, consent, TTL, isolation and Pi-optional behavior. A legacy Worker test still expected the old Pi-keyed v2 key; CI caught it on run `48242087656`. The assertion was corrected and latest security run `48242555238` plus PR run passed.
+- Existing legacy Pi-keyed v2 Memory entries are intentionally untouched; no migration, deletion or cross-account reassignment has been performed. A separate owner-approved migration plan is required if old preferences must be retained.
+- The Web2 Memory change has automated regression coverage only. Live Cloudflare Access, remote KV and multi-tenant staging acceptance remain NOT VERIFIED.
+
 ## Files changed on QA branch
 
 - `.github/workflows/si-security-review.yml` — secret hygiene + existing worker security CI gates.
 - `scripts/secret-hygiene.mjs` — tracked-file high-confidence credential detector.
 - `tests/secret-hygiene.test.mjs` — detector tests.
-- `tests/portway-worker-security.test.mjs` — explicit annotation of synthetic test-only credentials.
+- `tests/portway-worker-security.test.mjs` — synthetic fixture annotation and Web2 Memory key assertion.
+- `modules/memory.mjs`, `worker.js`, `tests/p0-memory.test.mjs`, `tests/si-security-review.test.mjs` — Web2 Memory refactor and regression coverage.
 - `AUDIT_REPORT.md` — this report.
-- No runtime application code was modified by this security hardening cycle.
 
 ## BLOCKED — owner approval
 
@@ -48,9 +58,16 @@ The secret-hygiene check scans tracked working-tree files for high-confidence pr
 4. Owner must independently review GitHub/Cloudflare MFA, recovery methods, collaborator permissions, Actions secrets, Cloudflare API token scope/rotation and any credential history exposure. AI did not inspect or change secret values.
 5. Pi domain validation-key publication is owner-controlled and was not performed.
 
+## Deployment procedure inventory
+
+- The repository's staging-deployment skill explicitly requires an owner-confirmed exact command, target Worker, bindings and rollback; if unknown, status must remain PENDING.
+- `scripts/build-frontend-staging.sh` invokes `wrangler deploy --dry-run --config wrangler.jsonc` for the generated OpenNext frontend package. This is dry-run validation only, not an API Worker deployment.
+- The runbook documents `npx wrangler d1 execute portway-si-staging --remote --file=./migrations/0003_trade_evidence.sql`; this is a remote database mutation and was NOT run.
+- No verified API Worker publish command or authorized staging release workflow was found in the inventoried workflow/script set. Exact API deploy command, target, rollback and owner authorization remain PENDING. Do not infer a command from the Worker name or Wrangler config.
+
 ## Acceptance
 
-**LOCAL AUTOMATED CI: PASS (6/6; 100/100 loop; secret hygiene 3/3 + scan PASS). REMOTE STAGING / END-TO-END ACCEPTANCE: BLOCKED.** PR #48 remains Draft and unmerged. No live Cloudflare D1/KV, Access, Memory or Cron acceptance is claimed.
+**LOCAL AUTOMATED CI: PASS (6/6 latest PR workflow groups; 100/100 loop; secret hygiene 3/3 + tracked-file scan PASS). REMOTE STAGING / END-TO-END ACCEPTANCE: BLOCKED.** PR #48 remains Draft and unmerged. No live Cloudflare D1/KV, Access, Memory or Cron acceptance is claimed. The Web2 Memory source change is covered by the latest security regression and 100-repeat test suite.
 
 
 ## Six-domain security acceptance matrix (CI evidence vs owner acceptance)
