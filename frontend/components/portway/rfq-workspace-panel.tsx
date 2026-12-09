@@ -100,7 +100,7 @@ export function RfqWorkspacePanel() {
       const data=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(data.error||"Không duyệt được RFQ.");
       setNotice("Đã ghi nhận phê duyệt nội bộ. Không có email hay yêu cầu nào được gửi ra ngoài.");
-      await loadRfqs(workspaceId);
+      await loadRfqs(workspaceId,zoneKey);
     }catch(e){setError(e instanceof Error?e.message:"Không thể phê duyệt.");}
     finally{setBusy(false);}
   }
