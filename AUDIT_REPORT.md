@@ -4,19 +4,19 @@
 - Working branch: `chore/auto-qa-hardening-2026-12-09`
 - Base: PR #46 head `346c4cbbce11561c0da09706566e0575bccd428c`
 - Latest audited baseline commit: `346c4cbbce11561c0da09706566e0575bccd428c`
-- New branch commit: populated by the commit that adds this report; see PR head SHA.
+- Auto-QA branch head tested: `85a45eab03adef349e9b967784fe6db5edee2fdc` (report-only commit; PR head SHA).
 - Main/production untouched. No staging or production deploy. No remote D1/KV migration or write. No secrets/token/config edits.
 
 ## Test evidence and counts
 
 | Scope | PASS | FAIL | BLOCKED / pending |
 |---|---:|---:|---:|
-| PR #46 baseline GitHub Actions workflow groups | 6 workflows | 0 | 0 |
-| 100-loop offline regression (run 48084262367) | 100/100 iterations | 0 | 0 |
-| New auto-QA branch CI | 0 confirmed | 0 confirmed | Pending GitHub Actions run |
+| New auto-QA branch GitHub Actions (head `85a45eab03adef349e9b967784fe6db5edee2fdc`) | 6 workflows | 0 | 0 |
+| New branch 100-loop offline regression (run 48201596395) | 100/100 iterations | 0 | 0 |
+| New auto-QA branch CI | 6 workflow groups | 0 | 0 |
 | Remote staging acceptance | — | — | BLOCKED: owner-controlled Cloudflare infrastructure |
 
-Baseline workflows recorded at PR #46 head:
+New branch workflows recorded at PR #48 head (runs 48201596433, 48201596345, 48201596268, 48201596259, 48201596255, 48201596395):
 - SI security regression — PASS
 - P0 regression — PASS
 - SI handover package — PASS
@@ -24,7 +24,7 @@ Baseline workflows recorded at PR #46 head:
 - OpenNext staging build (build only; no deploy) — PASS
 - SI 100 repeat regression — PASS
 
-The 100-repeat job log explicitly records PASS 1/100 through PASS 100/100. These are baseline results and do not substitute for CI on this new branch.
+The new-branch 100-repeat job log explicitly records PASS 1/100 through PASS 100/100.
 
 ## Source review focus
 
@@ -50,4 +50,4 @@ Related source baseline under review is PR #43/#46; no application source or run
 
 ## Acceptance status
 
-**NOT ACCEPTED / BLOCKED.** Baseline build/security/P0/handover/100-loop workflows are green, including 100/100 repeat iterations. The new branch CI is pending and real staging acceptance has not been demonstrated.
+**LOCAL CI PASS / STAGING BLOCKED.** All six GitHub Actions workflow groups passed on the new branch, including security, P0, handover, frontend build, OpenNext build, and 100/100 repeat regression. Real staging acceptance has not been demonstrated.
