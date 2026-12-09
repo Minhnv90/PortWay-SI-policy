@@ -32,5 +32,5 @@ test("PORTWAY chat scope is transient and documented as owner-verified staging i
   assert.doesNotMatch(source, /localStorage[^\n]*(workspace|zone)|(workspace|zone)[^\n]*localStorage/i);
   const audit = readFileSync(new URL("../AI_DATA_ENGINEERING_AUDIT_2026-12-09.md", import.meta.url), "utf8");
   assert.match(audit, /Chat Workspace\/Zone selection update/);
-  assert.match(audit, /owner-authenticated runtime acceptance/);
+  assert.match(audit, /owner-controlled Staging acceptance items/);
 });
