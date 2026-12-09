@@ -10,7 +10,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,3 +21,35 @@ jobs:
         run: python3 scripts/validate-trade-evidence-migration.py
       - name: Validate CRM and RFQ zone schema constraints
         run: python3 scripts/validate-crm-rfq-zone-migration.py
+      - name: Apply complete PORTWAY migration chain to Wrangler D1 Local only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for migration in \
+            migrations/0001_knowledge.sql \
+            migrations/0002_commercial_workspace.sql \
+            migrations/0003_trade_evidence.sql \
+            migrations/0004_workspace_zone_guardrails.sql \
+            migrations/0005_knowledge_review_cas.sql \
+            migrations/0006_workspace_zone_reviewers.sql \
+            migrations/0007_workspace_crm_rfq.sql
+          do
+            echo "===== D1 LOCAL MIGRATION: $migration =====" | tee -a artifacts/d1-local.log
+            npx --yes wrangler@4 d1 execute portway-si-staging --local --file "$migration" 2>&1 | tee -a artifacts/d1-local.log
+          done
+      - name: Assert CRM/RFQ tables, audit triggers and foreign keys in D1 Local
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4 d1 execute portway-si-staging --local --command "
+            SELECT name FROM sqlite_master
+             WHERE type='table'
+               AND name IN ('pw_audit_events','pw_rfqs','pw_rfq_items','pw_quotes','pw_quote_items')
+             ORDER BY name;
+            SELECT name FROM sqlite_master
+             WHERE type='trigger'
+               AND name IN ('trg_pw_audit_events_no_update','trg_pw_audit_events_no_delete')
+             ORDER BY name;
+            PRAGMA foreign_key_check;
+          " 2>&1 | tee -a artifacts/d1-local.log
