@@ -1,3 +1,4 @@
+// secret-hygiene: allow-test-fixtures — synthetic test-only tokens and JWT material
 import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
