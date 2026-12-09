@@ -16,7 +16,7 @@ test("CRM rejects missing Cloudflare Access identity before database access", as
 
 test("CRM requires explicit workspace and zone scope", async () => withIdentity(async () => {
   const db = fakeDb();
-  const response = await call(get("/api/organizations?workspace_id=workspace-a"), db);
+  const response = await call(get("/api/organizations?workspace_id=workspace-a", await token()), db);
   assert.equal(response.status, 400);
   assert.equal(db.calls.length, 0);
 }));
