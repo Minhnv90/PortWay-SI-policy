@@ -80,7 +80,7 @@ test("CRM lead creation checks and writes the exact same workspace zone", async 
 test("CRM rejects non-JSON and oversized requests before database writes", async () => withIdentity(async () => {
   const db = fakeDb();
   const assertion = await token();
-  const nonJson = new Request("https://worker.example/api/organizations", { method: "POST", headers: { ...request("/x","GET",assertion).headers, "Content-Type": "text/plain" }, body: "bad" });
+  const nonJson = new Request("https://worker.example/api/organizations", { method: "POST", headers: { Origin: "https://example.test", "Cf-Access-Jwt-Assertion": assertion, "Content-Type": "text/plain" }, body: "bad" });
   assert.equal((await call(nonJson, db)).status, 415);
   const oversized = post("/api/organizations", assertion, { workspace_id: "workspace-a", zone_key: "zone-a", legal_name: "X".repeat(9000) });
   assert.equal((await call(oversized, db)).status, 413);
