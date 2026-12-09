@@ -3,30 +3,27 @@
 - Audit date: 2026-12-09 (Asia/Ho_Chi_Minh)
 - Working branch: `chore/auto-qa-hardening-2026-12-09`
 - Base: PR #46 head `346c4cbbce11561c0da09706566e0575bccd428c`
-- Latest audited baseline commit: `346c4cbbce11561c0da09706566e0575bccd428c`
-- Auto-QA branch head tested: `85a45eab03adef349e9b967784fe6db5edee2fdc` (report-only commit; PR head SHA).
+- Current QA branch head: `2ebdb2ebc2ac9b9e87847827b9e3312a312b60cc`
+- All six CI groups were rerun and completed successfully on that exact current head (event: pull_request).
 - Main/production untouched. No staging or production deploy. No remote D1/KV migration or write. No secrets/token/config edits.
 
-## Test evidence and counts
+## Technical acceptance — local CI
 
-| Scope | PASS | FAIL | BLOCKED / pending |
-|---|---:|---:|---:|
-| New auto-QA branch GitHub Actions (head `85a45eab03adef349e9b967784fe6db5edee2fdc`) | 6 workflows | 0 | 0 |
-| New branch 100-loop offline regression (run 48201596395) | 100/100 iterations | 0 | 0 |
-| New auto-QA branch CI | 6 workflow groups | 0 | 0 |
-| Remote staging acceptance | — | — | BLOCKED: owner-controlled Cloudflare infrastructure |
+| Gate | Result | Evidence |
+|---|---|---|
+| SI security regression | PASS | run 48201927908 |
+| P0 regression | PASS | run 48201927925 |
+| SI handover package | PASS | run 48201927906 |
+| Frontend build | PASS | run 48201927917 |
+| OpenNext staging build (build only; no deploy) | PASS | run 48201928497 |
+| SI 100-repeat regression | PASS | run 48201928056 |
+| 100-loop iterations | PASS 100/100 | run 48201928056 |
 
-New branch workflows recorded at PR #48 head (runs 48201596433, 48201596345, 48201596268, 48201596259, 48201596255, 48201596395):
-- SI security regression — PASS
-- P0 regression — PASS
-- SI handover package — PASS
-- Frontend build — PASS
-- OpenNext staging build (build only; no deploy) — PASS
-- SI 100 repeat regression — PASS
+**Totals: 6/6 workflow groups PASS; 100/100 regression iterations PASS; 0 failed workflow groups.**
 
-The new-branch 100-repeat job log explicitly records PASS 1/100 through PASS 100/100.
+The earlier 100-loop run also explicitly recorded PASS 1/100 through PASS 100/100. Latest-head rerun is now confirmed successful for all six groups.
 
-## Source review focus
+## Source review focus and remaining proof
 
 - Knowledge review CAS: expected version and transition ID guards; stale version must conflict rather than overwrite.
 - Workspace/Zone scoping and reviewer authorization must be verified across every read/write route, not inferred from isolated unit tests.
@@ -37,8 +34,7 @@ The new-branch 100-repeat job log explicitly records PASS 1/100 through PASS 100
 ## Files changed on the auto-QA branch
 
 - `AUDIT_REPORT.md` — this report.
-
-Related source baseline under review is PR #43/#46; no application source or runtime configuration is changed by this report-only branch.
+- No application source or runtime configuration changed on this report-only branch.
 
 ## Owner approvals / BLOCKED items
 
@@ -46,8 +42,8 @@ Related source baseline under review is PR #43/#46; no application source or run
 - Verify Cloudflare Access reviewer identity and tenant/workspace/zone isolation using separate test tenants.
 - Run staging-only checks for CAS stale-version conflict, replay idempotency/mismatch rejection, RAG expiry/resubmission invalidation, Memory read/write/delete isolation, append-only audit, and scheduled Cron.
 - Confirm the expected Pi domain validation-key publication after owner-controlled merge/deploy; do not perform Pi transactions.
-- Review and merge Draft PR only after new-branch CI and independent review pass.
+- Keep Draft PR until owner-authorized staging acceptance and independent review are complete.
 
 ## Acceptance status
 
-**LOCAL CI PASS / STAGING BLOCKED.** All six GitHub Actions workflow groups passed on the new branch, including security, P0, handover, frontend build, OpenNext build, and 100/100 repeat regression. Real staging acceptance has not been demonstrated.
+**LOCAL CI TECHNICAL GATES: ACCEPTED. REMOTE STAGING / END-TO-END ACCEPTANCE: BLOCKED.** This acceptance applies only to the six automated workflow groups on QA branch head `2ebdb2ebc2ac9b9e87847827b9e3312a312b60cc`; it does not claim live Cloudflare, D1/KV, Access, Memory, or Cron acceptance.
