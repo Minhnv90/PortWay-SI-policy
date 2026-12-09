@@ -36,6 +36,19 @@ import { PortDispatchDemo } from "./port-dispatch-demo";
 import { GanhRaiMap } from "./ganh-rai-map";
 import { usePortwayStore } from "./use-portway-store";
 
+type WorkspaceOption = { id: string; name: string; role: string };
+type ZoneOption = { zone_key: string; display_name: string };
+function isWorkspaceOption(value: unknown): value is WorkspaceOption {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.id === "string" && typeof row.name === "string" && typeof row.role === "string";
+}
+function isZoneOption(value: unknown): value is ZoneOption {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.zone_key === "string" && typeof row.display_name === "string";
+}
+
 type ChatPayload = {
   mode?: "research";
   uiLanguage: LangCode;
@@ -80,8 +93,8 @@ export function ChatApp() {
 
   const [input, setInput] = useState("");
   const [researchMode, setResearchMode] = useState(false);
-  const [workspaceOptions, setWorkspaceOptions] = useState<{id:string;name:string;role:string}[]>([]);
-  const [zoneOptions, setZoneOptions] = useState<{zone_key:string;display_name:string}[]>([]);
+  const [workspaceOptions, setWorkspaceOptions] = useState<WorkspaceOption[]>([]);
+  const [zoneOptions, setZoneOptions] = useState<ZoneOption[]>([]);
   const [workspaceId, setWorkspaceId] = useState("");
   const [zoneKey, setZoneKey] = useState("");
   const [workspaceStatus, setWorkspaceStatus] = useState("");
@@ -105,10 +118,10 @@ export function ChatApp() {
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "Cần đăng nhập Cloudflare Access.");
-        const rows = Array.isArray(data.workspaces) ? data.workspaces.filter((row:any) => typeof row.id === "string" && typeof row.name === "string") : [];
+        const rows: WorkspaceOption[] = Array.isArray(data.workspaces) ? data.workspaces.filter(isWorkspaceOption) : [];
         if (!active) return;
         setWorkspaceOptions(rows);
-        setWorkspaceId((current) => rows.some((row:any) => row.id === current) ? current : rows[0]?.id || "");
+        setWorkspaceId((current) => rows.some((row) => row.id === current) ? current : rows[0]?.id || "");
         setWorkspaceStatus(rows.length ? "" : "Tài khoản chưa có Workspace được cấp quyền.");
       })
       .catch((error) => { if (active) setWorkspaceStatus(error instanceof Error ? error.message : "Không tải được Workspace."); });
@@ -124,10 +137,10 @@ export function ChatApp() {
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "Không tải được Zone.");
-        const rows = Array.isArray(data.zones) ? data.zones.filter((row:any) => typeof row.zone_key === "string") : [];
+        const rows: ZoneOption[] = Array.isArray(data.zones) ? data.zones.filter(isZoneOption) : [];
         if (!active) return;
         setZoneOptions(rows);
-        setZoneKey(rows.find((row:any) => row.zone_key === "default")?.zone_key || rows[0]?.zone_key || "");
+        setZoneKey(rows.find((row) => row.zone_key === "default")?.zone_key || rows[0]?.zone_key || "");
         setWorkspaceStatus(rows.length ? "" : "Workspace chưa có Zone đang hoạt động.");
       })
       .catch((error) => { if (active) setWorkspaceStatus(error instanceof Error ? error.message : "Không tải được Zone."); });
