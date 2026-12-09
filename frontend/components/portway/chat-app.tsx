@@ -28,6 +28,7 @@ import { ShipmentEvidencePanel } from "./shipment-evidence-panel";
 import { TradeEvidenceWorkflow } from "./trade-evidence-workflow";
 import { PqcReadinessPanel } from "./pqc-readiness-panel";
 import { NewsBriefsPanel } from "./news-briefs-panel";
+import { RfqWorkspacePanel } from "./rfq-workspace-panel";
 import { EmployeeLearningLab } from "./employee-learning-lab";
 import { DigitalEconomyHandbook } from "./digital-economy-handbook";
 import { PortDispatchDemo } from "./port-dispatch-demo";
@@ -318,6 +319,7 @@ export function ChatApp() {
               <div className="space-y-2 pb-3">
                 <IdentityOnboarding />
                 <B2BWorkflow />
+                <RfqWorkspacePanel />
                 <BusinessReferences />
                 <PortOperationsHandbook lang={lang} />
                 <ShipmentEvidencePanel lang={lang} />
