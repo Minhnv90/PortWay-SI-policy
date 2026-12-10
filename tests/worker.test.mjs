@@ -96,3 +96,17 @@ test("Pi verification requires a bearer token", async () => {
   const e = env(); const res = await worker.fetch(request("/api/pi/verify", { body: {} }), e.value);
   assert.equal(res.status, 401);
 });
+
+test("JSON null body is rejected by research-assist", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/research-assist", { body: "null", headers: ip }), e.value);
+  assert.equal(res.status, 400); assert.equal(e.calls().aiCalls, 0);
+});
+test("JSON null body is rejected by knowledge search", async () => {
+  const e = env({ KNOWLEDGE_DB: {} }); const res = await worker.fetch(request("/api/knowledge/search", { body: "null" }), e.value);
+  assert.equal(res.status, 400);
+});
+test("JSON null body is rejected by admin upsert", async () => {
+  const e = env({ KNOWLEDGE_DB: {}, KNOWLEDGE_ADMIN_TOKEN: "token" });
+  const res = await worker.fetch(request("/api/admin/knowledge/upsert", { body: "null", headers: { Authorization: "Bearer token" } }), e.value);
+  assert.equal(res.status, 400);
+});
