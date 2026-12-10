@@ -61,12 +61,18 @@ test("PortWay knowledge RAG rejects missing, malformed and non-object query bodi
 
 test("RAG search filters approved, RAG-enabled HTTPS records inside exact workspace and zone",async()=>withJwks(async()=>{
   const db=makeDb(),env=envBase(db);
-  for(const query of ["P101","WTO","thuan loi thuong mai","Tổ chức Thương mại Thế giới"]){
+  const cases=[
+    ["P101",["P101"]],
+    ["WTO",["P101","future"]],
+    ["thuan loi thuong mai",["P101"]],
+    ["Tổ chức Thương mại Thế giới",["P101"]]
+  ];
+  for(const [query,expectedIds] of cases){
     const response=await worker.fetch(request(JSON.stringify({workspace_id:"w1",zone_key:"zone-a",query})),env,{});
     assert.equal(response.status,200,query);
     const payload=await response.json();
-    assert.equal(payload.count,2,query);
-    assert.deepEqual(payload.records.map(record=>record.id).sort(),["P101","future"],query);
+    assert.equal(payload.count,expectedIds.length,query);
+    assert.deepEqual(payload.records.map(record=>record.id).sort(),expectedIds,query);
   }
   assert.match(db.sql,/workspace_id = \? AND zone_key = \?/);
   assert.match(db.sql,/approval_status = 'approved'/);
