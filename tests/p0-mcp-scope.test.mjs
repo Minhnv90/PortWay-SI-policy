@@ -3,19 +3,14 @@ import assert from "node:assert/strict";
 import { knowledgeMcp } from "../modules/knowledge-mcp.mjs";
 
 const origin = "https://example.com";
-const request = () => new Request("https://worker.example/api/mcp", {
+const makeRequest = (body, token = "mcp-test-token") => new Request("https://worker.example/api/mcp", {
   method: "POST",
   headers: {
-    Authorization: "Bearer mcp-test-token",
+    ...(token ? { Authorization: "Bearer " + token } : {}),
     Origin: origin,
     "Content-Type": "application/json"
   },
-  body: JSON.stringify({
-    jsonrpc: "2.0",
-    id: 1,
-    method: "tools/call",
-    params: { name: "search_knowledge", arguments: { query: "WTO" } }
-  })
+  body: JSON.stringify(body)
 });
 const baseEnv = {
   MCP_READ_TOKEN: "mcp-test-token",
@@ -23,30 +18,25 @@ const baseEnv = {
   KNOWLEDGE_DB: {}
 };
 
-test("MCP search fails closed when the dedicated public Workspace/Zone is not configured", async () => {
+test("MCP requires its dedicated read token before invoking the search adapter", async () => {
   let called = false;
-  const response = await knowledgeMcp(request(), baseEnv, async () => {
+  const response = await knowledgeMcp(makeRequest({
+    jsonrpc: "2.0", id: 1, method: "tools/call",
+    params: { name: "search_knowledge", arguments: { query: "WTO" } }
+  }, ""), baseEnv, async () => {
     called = true;
     return [];
   });
-  assert.equal(response.status, 200);
-  const payload = await response.json();
-  assert.equal(payload.error.code, -32603);
-  assert.match(payload.error.message, /Public knowledge scope is not configured/);
+  assert.equal(response.status, 401);
   assert.equal(called, false);
 });
 
-test("MCP search is pinned to the configured public Workspace/Zone and remains read-only", async () => {
+test("MCP search delegates to the Worker-provided Workspace/Zone-scoped read-only adapter", async () => {
+  const scope = { workspace_id: "workspace-a", zone_key: "Zone-A" };
   let received;
-  const env = {
-    ...baseEnv,
-    MCP_PUBLIC_WORKSPACE_ID: "public-workspace",
-    MCP_PUBLIC_ZONE_KEY: "public"
-  };
-  const response = await knowledgeMcp(request(), env, async (...args) => {
-    received = args;
+  const scopedSearch = async (database, query, limit) => {
+    received = { database, query, limit, scope };
     return [{
-      id: "P101",
       title: "WTO trade facilitation",
       summary: "Public reference",
       body: "Approved public reference body",
@@ -61,18 +51,29 @@ test("MCP search is pinned to the configured public Workspace/Zone and remains r
       geography: "Global",
       reviewer: "reviewer-a"
     }];
-  });
+  };
+  const response = await knowledgeMcp(makeRequest({
+    jsonrpc: "2.0", id: 2, method: "tools/call",
+    params: { name: "search_knowledge", arguments: { query: "WTO" } }
+  }), baseEnv, scopedSearch);
   assert.equal(response.status, 200);
-  assert.equal(received[0], env);
-  assert.equal(received[1], "WTO");
-  assert.equal(received[2], 5);
-  assert.deepEqual(received[3], {
-    workspace_id: "public-workspace",
-    zone_key: "public"
-  });
+  assert.equal(received.database, baseEnv);
+  assert.equal(received.query, "WTO");
+  assert.equal(received.limit, 5);
+  assert.deepEqual(received.scope, { workspace_id: "workspace-a", zone_key: "Zone-A" });
   const payload = await response.json();
   const result = JSON.parse(payload.result.content[0].text);
   assert.equal(result.records.length, 1);
   assert.equal(result.records[0].classification, "ĐÃ XÁC NHẬN");
   assert.equal(result.records[0].source_url, "https://www.wto.org/example");
+});
+
+test("MCP tool advertisement is explicitly read-only", async () => {
+  const response = await knowledgeMcp(makeRequest({
+    jsonrpc: "2.0", id: 3, method: "tools/list"
+  }), baseEnv, async () => []);
+  const payload = await response.json();
+  assert.equal(payload.result.tools.length, 1);
+  assert.equal(payload.result.tools[0].name, "search_knowledge");
+  assert.equal(payload.result.tools[0].annotations.readOnlyHint, true);
 });
