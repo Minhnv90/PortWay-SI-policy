@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { preferenceMemory } from "../modules/memory.mjs";
+import { preferenceMemory, memoryContext } from "../modules/memory.mjs";
 
 function mockKv() {
   const values = new Map();
@@ -52,4 +52,43 @@ test("PortWay preference Memory deletes a user's key", async () => {
 
 test("PortWay preference Memory fails closed when KV is not bound", async () => {
   await assert.rejects(preferenceMemory({}, "user-1", { action: "read", consent: true }), /Memory unavailable/);
+});
+
+test("PortWay Memory isolates the same Pi user by workspace and case-sensitive zone", async () => {
+  const kv = mockKv();
+  await preferenceMemory({ MEMORY_KV: kv }, "user-1", {
+    action: "save", consent: true, preferences: { language: "vi" },
+    workspace_id: "workspace-a", zone_key: "Zone-A"
+  });
+  await preferenceMemory({ MEMORY_KV: kv }, "user-1", {
+    action: "save", consent: true, preferences: { language: "en" },
+    workspace_id: "workspace-a", zone_key: "zone-a"
+  });
+  await preferenceMemory({ MEMORY_KV: kv }, "user-1", {
+    action: "save", consent: true, preferences: { format: "detailed" },
+    workspace_id: "workspace-b", zone_key: "Zone-A"
+  });
+  assert.equal(kv.values.size, 3);
+  assert.deepEqual((await preferenceMemory({ MEMORY_KV: kv }, "user-1", {
+    action: "read", consent: true, workspace_id: "workspace-a", zone_key: "Zone-A"
+  })).preferences, { language: "vi" });
+  assert.deepEqual((await preferenceMemory({ MEMORY_KV: kv }, "user-1", {
+    action: "read", consent: true, workspace_id: "workspace-a", zone_key: "zone-a"
+  })).preferences, { language: "en" });
+  assert.deepEqual((await preferenceMemory({ MEMORY_KV: kv }, "user-1", {
+    action: "read", consent: true, workspace_id: "workspace-b", zone_key: "Zone-A"
+  })).preferences, { format: "detailed" });
+
+  const fetchIdentity = async () => Response.json({ user: { uid: "user-1" } });
+  const request = new Request("https://worker.example/api/research-assist", {
+    headers: { Authorization: "Bearer synthetic-pi-token" }
+  });
+  const contextA = await memoryContext(request, { MEMORY_KV: kv }, true, fetchIdentity, {
+    workspace_id: "workspace-a", zone_key: "Zone-A"
+  });
+  const contextB = await memoryContext(request, { MEMORY_KV: kv }, true, fetchIdentity, {
+    workspace_id: "workspace-a", zone_key: "zone-a"
+  });
+  assert.match(contextA, /"language":"vi"/);
+  assert.match(contextB, /"language":"en"/);
 });
