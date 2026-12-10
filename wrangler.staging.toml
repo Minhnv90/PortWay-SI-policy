@@ -7,7 +7,7 @@ main = "worker.js"
 compatibility_date = "2026-11-21"
 
 [vars]
-ALLOWED_ORIGINS = "https://minhnv90.github.io,https://portwaysix5564.pinet.com"
+ALLOWED_ORIGINS = "https://minhnv90.github.io,https://portwaysix5564.pinet.com,https://portway-si-frontend-staging.nguyenminh2290.workers.dev"
 AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 
 [ai]
