@@ -163,6 +163,7 @@ test("frontend keeps production as default and routes only explicit api=staging 
 
 test("staging Wrangler config is isolated and persists Worker logs without secrets", () => {
   assert.match(stagingConfig, /^name = "portway-si-staging"$/m);
+  assert.match(stagingConfig, /https:\/\/portway-si-frontend-staging\.nguyenminh2290\.workers\.dev/);
   assert.match(stagingConfig, /database_name = "portway-si-staging"/);
   assert.match(stagingConfig, /database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"/);
   assert.match(stagingConfig, /binding = "MEMORY_KV"\s+id = "6b09f0ac73b5454b8940b0b11ec5603f"/);
