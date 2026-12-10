@@ -451,9 +451,10 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
       record.source_title, record.source_organization, record.source_url
     ].join(" "));
     const idExact = id && tokens.some(token => token === id);
-    const hits = tokens.filter(token => searchable.includes(token));
+    const words = new Set(searchable.split(/\s+/).filter(Boolean));
+    const hits = tokens.filter(token => words.has(token));
     const score = (idExact ? 100 : 0) + hits.length * 10 +
-      (normalized && searchable.includes(normalized) ? 30 : 0);
+      (normalized && (" " + searchable + " ").includes(" " + normalized + " ") ? 30 : 0);
     return { record, score, hits: hits.length };
   }).filter(item => item.score > 0 && item.hits >= 1);
   scored.sort((a, b) => b.score - a.score);
