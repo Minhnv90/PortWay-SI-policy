@@ -1,0 +1,50 @@
+# STAGING ONLY.
+# Deploy with: npx wrangler deploy --config wrangler.staging.toml
+# Do not use the root wrangler.toml for staging; it targets portway-si-policy (production).
+
+name = "portway-si-staging"
+main = "worker.js"
+compatibility_date = "2026-11-21"
+
+[vars]
+ALLOWED_ORIGINS = "https://minhnv90.github.io,https://portwaysix5564.pinet.com,https://portway-si-frontend-staging.nguyenminh2290.workers.dev"
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "KNOWLEDGE_DB"
+database_name = "portway-si-staging"
+database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "MEMORY_KV"
+id = "6b09f0ac73b5454b8940b0b11ec5603f"
+
+# Separate staging limiter namespace; verify 2003 is unused by other account Workers before deploy.
+[[ratelimits]]
+name = "AI_RATE_LIMITER"
+namespace_id = "2003"
+
+  [ratelimits.simple]
+  limit = 8
+  period = 60
+
+[observability]
+enabled = true
+
+  [observability.logs]
+  enabled = true
+  head_sampling_rate = 1
+  invocation_logs = true
+  persist = true
+
+  [observability.traces]
+  enabled = false
+  head_sampling_rate = 1
+  persist = true
+
+  [observability.issues]
+  enabled = false
