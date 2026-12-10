@@ -32,16 +32,9 @@ export async function knowledgeMcp(request, env, search) {
   const query = payload.params?.arguments?.query;
   if (payload.params?.name !== "search_knowledge" || typeof query !== "string" || !query.trim() || query.length > 500) return err(-32602, "Invalid tool arguments");
   if (!env.KNOWLEDGE_DB) return err(-32603, "Knowledge unavailable");
-  // MCP is a server-to-server read-only integration. Never accept a caller-selected
-  // tenant; bind it to one owner-configured public Workspace/Zone instead.
-  const publicWorkspaceId = String(env.MCP_PUBLIC_WORKSPACE_ID || "").trim();
-  const publicZoneKey = String(env.MCP_PUBLIC_ZONE_KEY || "").trim();
-  if (!publicWorkspaceId || !publicZoneKey) return err(-32603, "Public knowledge scope is not configured");
   try {
-    const rows = await search(env, query.trim(), 5, {
-      workspace_id: publicWorkspaceId,
-      zone_key: publicZoneKey
-    });
+    // The Worker passes a closure bound to the authenticated Access user's Workspace/Zone.
+    const rows = await search(env, query.trim(), 5);
     const records = rows.filter(row => row.approval_status === "approved" && /^https:\/\//i.test(row.source_url || "") && String(row.body || "").trim()).slice(0, 5).map(row => ({
       title: String(row.title || "").slice(0, 300),
       summary: String(row.summary || "").slice(0, 1000),
