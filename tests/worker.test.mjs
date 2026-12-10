@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
+const { default: worker } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+const ORIGIN = "https://portwaysix5564.pinet.com";
+const request = (path, { method = "POST", body, origin = ORIGIN, headers = {} } = {}) =>
+  new Request("https://portway-si.test" + path, {
+    method,
+    headers: { ...(origin ? { Origin: origin } : {}), ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...headers },
+    ...(body !== undefined ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {})
+  });
+function env(overrides = {}) {
+  let limiterCalls = 0, aiCalls = 0, systemPrompt = "";
+  const value = {
+    ALLOWED_ORIGINS: ORIGIN, AI_MODEL: "@cf/google/gemma-4-26b-a4b-it",
+    AI_RATE_LIMITER: { async limit() { limiterCalls++; return { success: true }; } },
+    AI: { async run(model, input) { aiCalls++; systemPrompt = input.messages[0].content; return { response: "Kết quả nghiên cứu thử nghiệm.", usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 } }; } },
+    ...overrides
+  };
+  return { value, calls: () => ({ limiterCalls, aiCalls }), prompt: () => systemPrompt };
+}
+const ip = { "CF-Connecting-IP": "203.0.113.20" };
+const validBody = { question: "Checklist xuất hàng từ Cái Mép đi Jebel Ali" };
+
+test("status endpoint is online and does not invoke AI", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/status", { method: "GET", origin: null }), e.value);
+  assert.equal(res.status, 200); assert.equal((await res.json()).status, "online");
+  assert.equal(e.calls().aiCalls, 0);
+});
+test("allowed CORS preflight returns 204", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/research-assist", { method: "OPTIONS" }), e.value);
+  assert.equal(res.status, 204); assert.equal(res.headers.get("Access-Control-Allow-Origin"), ORIGIN);
+});
+test("disallowed origin is rejected before AI", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/research-assist", { origin: "https://evil.example", body: validBody }), e.value);
+  assert.equal(res.status, 403); assert.equal(e.calls().aiCalls, 0);
+});
+test("missing limiter fails closed", async () => {
+  const e = env({ AI_RATE_LIMITER: undefined }); const res = await worker.fetch(request("/api/research-assist", { body: validBody, headers: ip }), e.value);
+  assert.equal(res.status, 503); assert.equal((await res.json()).code, "AI_RATE_LIMITER_MISSING"); assert.equal(e.calls().aiCalls, 0);
+});
+test("missing client IP fails closed", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/research-assist", { body: validBody }), e.value);
+  assert.equal(res.status, 503); assert.equal(e.calls().limiterCalls, 0); assert.equal(e.calls().aiCalls, 0);
+});
+test("rate limiter denial returns 429 and invokes limiter once", async () => {
+  let calls = 0; const e = env({ AI_RATE_LIMITER: { async limit() { calls++; return { success: false }; } } });
+  const res = await worker.fetch(request("/api/research-assist", { body: validBody, headers: ip }), e.value);
+  assert.equal(res.status, 429); assert.equal(res.headers.get("Retry-After"), "60"); assert.equal(calls, 1); assert.equal(e.calls().aiCalls, 0);
+});
+test("rate limiter exception returns 503 and never invokes AI", async () => {
+  let calls = 0; const e = env({ AI_RATE_LIMITER: { async limit() { calls++; throw new Error("simulated"); } } });
+  const res = await worker.fetch(request("/api/research-assist", { body: validBody, headers: ip }), e.value);
+  assert.equal(res.status, 503); assert.equal(calls, 1); assert.equal(e.calls().aiCalls, 0);
+});
+test("valid research request invokes limiter and AI exactly once", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/research-assist", { body: validBody, headers: ip }), e.value);
+  assert.equal(res.status, 200); const data = await res.json();
+  assert.match(data.answer, /nghiên cứu thử nghiệm/); assert.equal(e.calls().limiterCalls, 1); assert.equal(e.calls().aiCalls, 1);
+  assert.equal(data.evidence_count, 0); assert.equal(data.usage.total_tokens, 30);
+});
+test("empty question is rejected", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/research-assist", { body: { question: " " }, headers: ip }), e.value);
+  assert.equal(res.status, 400); assert.equal(e.calls().aiCalls, 0);
+});
+test("oversized question is rejected", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/research-assist", { body: { question: "x".repeat(8001) }, headers: ip }), e.value);
+  assert.equal(res.status, 400); assert.equal(e.calls().aiCalls, 0);
+});
+test("knowledge search requires D1 binding", async () => {
+  const e = env({ KNOWLEDGE_DB: undefined }); const res = await worker.fetch(request("/api/knowledge/search", { body: { query: "logistics" } }), e.value);
+  assert.equal(res.status, 503);
+});
+test("knowledge search selects approved records only", async () => {
+  let sql = ""; const db = { prepare(s) { sql = s; return { bind() { return { async all() { return { results: [{ id: "verified-record" }] }; } }; } }; } };
+  const e = env({ KNOWLEDGE_DB: db }); const res = await worker.fetch(request("/api/knowledge/search", { body: { query: "Cai Mep logistics" } }), e.value);
+  assert.equal(res.status, 200); assert.match(sql, /approval_status = 'approved'/); assert.equal((await res.json()).records[0].id, "verified-record");
+});
+test("admin requires a valid bearer token", async () => {
+  const e = env({ KNOWLEDGE_DB: {}, KNOWLEDGE_ADMIN_TOKEN: "secret" });
+  const res = await worker.fetch(request("/api/admin/knowledge/upsert", { body: { record: { id: "x", title: "x", body: "x" } } }), e.value);
+  assert.equal(res.status, 401);
+});
+test("approved records require source provenance and evidence status", async () => {
+  const e = env({ KNOWLEDGE_DB: {}, KNOWLEDGE_ADMIN_TOKEN: "secret" });
+  const res = await worker.fetch(request("/api/admin/knowledge/upsert", { body: { record: { id: "x", title: "x", body: "x", approval_status: "approved" } }, headers: { Authorization: "Bearer secret" } }), e.value);
+  assert.equal(res.status, 400); assert.match((await res.json()).error, /Approved PortWay records require/);
+});
+test("unsupported port weather identifier is rejected without upstream call", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/port-weather?port=unknown", { method: "GET" }), e.value);
+  assert.equal(res.status, 400);
+});
+test("Pi verification requires a bearer token", async () => {
+  const e = env(); const res = await worker.fetch(request("/api/pi/verify", { body: {} }), e.value);
+  assert.equal(res.status, 401);
+});
