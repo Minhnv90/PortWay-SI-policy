@@ -27,7 +27,8 @@ const validBody = { question: "Checklist xuất hàng từ Cái Mép đi Jebel A
 
 test("status endpoint is online and does not invoke AI", async () => {
   const e = env(); const res = await worker.fetch(request("/api/status", { method: "GET", origin: null }), e.value);
-  assert.equal(res.status, 200); assert.equal((await res.json()).status, "online");
+  assert.equal(res.status, 200); const status = await res.json(); assert.equal(status.status, "online");
+  assert.equal(status.rate_limiter_configured, true); assert.equal(status.knowledge_db_configured, false); assert.equal(status.ai_model, "@cf/google/gemma-4-26b-a4b-it");
   assert.equal(e.calls().aiCalls, 0);
 });
 test("allowed CORS preflight returns 204", async () => {
