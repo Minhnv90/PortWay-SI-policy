@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("../worker.js", import.meta.url), "utf8");
 const frontendSource = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const stagingConfig = await readFile(new URL("../wrangler.staging.toml", import.meta.url), "utf8");
 const { default: worker } = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
 const ORIGIN = "https://portwaysix5564.pinet.com";
 const request = (path, { method = "POST", body, origin = ORIGIN, headers = {} } = {}) =>
@@ -158,4 +159,15 @@ test("AI provider failure returns a correlation ID and logs only sanitized diagn
 test("frontend keeps production as default and routes only explicit api=staging to staging Worker", () => {
   assert.match(frontendSource, /new URLSearchParams\(window\.location\.search\)\.get\("api"\)/);
   assert.match(frontendSource, /apiMode==="staging"\?"https:\/\/portway-si-staging\.nguyenminh2290\.workers\.dev":"https:\/\/portway-si-policy\.nguyenminh2290\.workers\.dev"/);
+});
+
+test("staging Wrangler config is isolated and persists Worker logs without secrets", () => {
+  assert.match(stagingConfig, /^name = "portway-si-staging"$/m);
+  assert.match(stagingConfig, /database_name = "portway-si-staging"/);
+  assert.match(stagingConfig, /database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"/);
+  assert.match(stagingConfig, /binding = "MEMORY_KV"\s+id = "6b09f0ac73b5454b8940b0b11ec5603f"/);
+  assert.match(stagingConfig, /namespace_id = "2003"/);
+  assert.match(stagingConfig, /invocation_logs = true/);
+  assert.match(stagingConfig, /persist = true/);
+  assert.doesNotMatch(stagingConfig, /KNOWLEDGE_ADMIN_TOKEN/);
 });
