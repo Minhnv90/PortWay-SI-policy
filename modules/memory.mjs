@@ -5,9 +5,9 @@ export async function preferenceMemory(env,uid,input){
  if(!env.MEMORY_KV)throw Error("Memory unavailable");
  if(typeof uid!=="string"||!uid||uid.length>256)throw Error("Verified identity required");
  const workspaceId=typeof input.workspace_id==="string"?input.workspace_id.trim():"";
- const zoneKey=typeof input.zone_key==="string"?input.zone_key.trim().toLowerCase():"";
+ const zoneKey=typeof input.zone_key==="string"?input.zone_key.trim():"";
  if(Boolean(workspaceId)!==Boolean(zoneKey))throw Error("Workspace and zone scope must be supplied together");
- if(workspaceId && (!/^[a-zA-Z0-9_-]{1,128}$/.test(workspaceId)||!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(zoneKey)))throw Error("Invalid workspace/zone scope");
+ if(workspaceId && (!/^[a-zA-Z0-9_-]{1,128}$/.test(workspaceId)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(zoneKey)))throw Error("Invalid workspace/zone scope");
  const key=workspaceId?"portway:preferences:v2:"+encodeURIComponent(workspaceId)+":"+encodeURIComponent(zoneKey)+":"+encodeURIComponent(uid):"portway:preferences:v1:"+encodeURIComponent(uid);
  if(input?.action==="delete"){await env.MEMORY_KV.delete(key);return {deleted:true};}
  if(input?.consent!==true)throw Error("Explicit consent required");

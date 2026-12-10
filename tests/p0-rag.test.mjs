@@ -34,6 +34,9 @@ const rows=[
   {id:"draft",title:"WTO draft",source_url:"https://example.org/draft",approval_status:"draft",rag_enabled:0,workspace_id:"w1",zone_key:"zone-a",body:"Draft evidence"},
   {id:"unsafe",title:"WTO unsafe",source_url:"http://example.org/source",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Unsafe source"},
   {id:"blank",title:"WTO blank",source_url:"https://example.org/blank",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"  "},
+  {id:"expired",title:"WTO expired review",source_url:"https://example.org/expired",approval_status:"approved",rag_enabled:1,review_due_at:"2026-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Expired review must not enter RAG"},
+  {id:"malformed",title:"WTO malformed review date",source_url:"https://example.org/malformed",approval_status:"approved",rag_enabled:1,review_due_at:"not-a-date",workspace_id:"w1",zone_key:"zone-a",body:"Malformed review date must not enter RAG"},
+  {id:"future",title:"WTO future review",source_url:"https://example.org/future",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Later record stays eligible"},
   {id:"foreign",title:"WTO foreign zone",source_url:"https://example.org/foreign",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-b",body:"Other zone data"}
 ];
 function makeDb(){
@@ -41,7 +44,7 @@ function makeDb(){
   return {
     get sql(){return sqlSeen},get binds(){return binds},
     prepare(sql){sqlSeen=sql;return{bind(...params){binds=params;return{
-      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
+      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(row.review_due_at==null||String(row.review_due_at).trim()===""||(Number.isFinite(Date.parse(row.review_due_at))&&Date.parse(row.review_due_at)>Date.now()))&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
       async first(){if(sql.includes("pw_workspace_zones"))return params[0]==="w1"&&params[1]==="zone-a"&&params[2]==="cloudflare_access"&&params[3]==="user-a"?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null;return null}
     }}}}
   };
@@ -58,16 +61,24 @@ test("PortWay knowledge RAG rejects missing, malformed and non-object query bodi
 
 test("RAG search filters approved, RAG-enabled HTTPS records inside exact workspace and zone",async()=>withJwks(async()=>{
   const db=makeDb(),env=envBase(db);
-  for(const query of ["P101","WTO","thuan loi thuong mai","Tổ chức Thương mại Thế giới"]){
+  const cases=[
+    ["P101",["P101"]],
+    ["WTO",["P101","future"]],
+    ["thuan loi thuong mai",["P101"]],
+    ["Tổ chức Thương mại Thế giới",["P101"]]
+  ];
+  for(const [query,expectedIds] of cases){
     const response=await worker.fetch(request(JSON.stringify({workspace_id:"w1",zone_key:"zone-a",query})),env,{});
     assert.equal(response.status,200,query);
     const payload=await response.json();
-    assert.equal(payload.count,1,query);
-    assert.equal(payload.records[0].id,"P101",query);
+    assert.equal(payload.count,expectedIds.length,query);
+    assert.deepEqual(payload.records.map(record=>record.id).sort(),expectedIds,query);
   }
   assert.match(db.sql,/workspace_id = \? AND zone_key = \?/);
   assert.match(db.sql,/approval_status = 'approved'/);
   assert.match(db.sql,/rag_enabled = 1/);
+  assert.match(db.sql,/review_due_at IS NULL/);
+  assert.match(db.sql,/datetime\(review_due_at\) IS NOT NULL/);
   assert.deepEqual(db.binds,["w1","zone-a"]);
 }));
 

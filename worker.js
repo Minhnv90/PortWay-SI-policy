@@ -8,6 +8,8 @@ import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
 import { handleTradeEvidence } from "./modules/trade-evidence.mjs";
 import { resolveWorkspaceZone, piEnvironment, classifyAdviceRequest, normalizeZoneKey } from "./modules/portway-guardrails.mjs";
 import { transitionKnowledgeReview } from "./modules/knowledge-review.mjs";
+import { handleWorkspaceCrm } from "./modules/workspace-crm.mjs";
+import { handleRfq } from "./modules/rfq-api.mjs";
 const localPortWayKnowledge = [
   {
     "id": "cmit-overview",
@@ -438,7 +440,7 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
   if (!tokens.length) return [];
   const result = await env.KNOWLEDGE_DB.prepare(
     "SELECT * FROM " + KNOWLEDGE_TABLE +
-    " WHERE workspace_id = ? AND zone_key = ? AND approval_status = 'approved' AND rag_enabled = 1 AND source_url LIKE 'https://%' AND trim(body) <> '' ORDER BY modified_at DESC LIMIT 500"
+    " WHERE workspace_id = ? AND zone_key = ? AND approval_status = 'approved' AND rag_enabled = 1 AND (review_due_at IS NULL OR trim(review_due_at) = '' OR (datetime(review_due_at) IS NOT NULL AND datetime(review_due_at) > CURRENT_TIMESTAMP)) AND source_url LIKE 'https://%' AND trim(body) <> '' ORDER BY modified_at DESC LIMIT 500"
   ).bind(scope.workspace_id, scope.zone_key).all();
   const rows = result.results || [];
   const scored = rows.map(record => {
@@ -449,9 +451,10 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
       record.source_title, record.source_organization, record.source_url
     ].join(" "));
     const idExact = id && tokens.some(token => token === id);
-    const hits = tokens.filter(token => searchable.includes(token));
+    const words = new Set(searchable.split(/\s+/).filter(Boolean));
+    const hits = tokens.filter(token => words.has(token));
     const score = (idExact ? 100 : 0) + hits.length * 10 +
-      (normalized && searchable.includes(normalized) ? 30 : 0);
+      (normalized && (" " + searchable + " ").includes(" " + normalized + " ") ? 30 : 0);
     return { record, score, hits: hits.length };
   }).filter(item => item.score > 0 && item.hits >= 1);
   scored.sort((a, b) => b.score - a.score);
@@ -670,6 +673,10 @@ export default {
         return Response.json({ zones: result.results || [] }, { headers: h });
       } catch { return Response.json({ error: "Workspace zone directory unavailable. Apply the reviewed staging migration." }, { status: 503, headers: h }); }
     }
+    const workspaceCrmResponse = await handleWorkspaceCrm(request, env, url, headers);
+    if (workspaceCrmResponse) return workspaceCrmResponse;
+    const rfqResponse = await handleRfq(request, env, url, headers);
+    if (rfqResponse) return rfqResponse;
     if (request.method === "GET" && url.pathname === "/api/port-weather") return handlePortWeather(url, headers, ctx);
     if (request.method === "GET" && url.pathname === "/api/diagnostics/storage") {
       if (!env.MCP_READ_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.MCP_READ_TOKEN) return Response.json({error:"Authentication required"},{status:401,headers:{...headers,"Cache-Control":"no-store"}});

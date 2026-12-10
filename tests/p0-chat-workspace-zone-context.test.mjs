@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const source = readFileSync(new URL("../frontend/components/portway/chat-app.tsx", import.meta.url), "utf8");
+const api = readFileSync(new URL("../frontend/app/api/chat/route.ts", import.meta.url), "utf8");
+
+test("PORTWAY chat loads Access-authorized workspaces and their active zones", () => {
+  assert.match(source, /fetch\("\/api\/workspaces"/);
+  assert.match(source, /fetch\("\/api\/workspace\/zones\?workspace_id="/);
+  assert.match(source, /setWorkspaceId/);
+  assert.match(source, /setZoneKey/);
+  assert.match(source, /Workspace của cuộc trò chuyện/);
+  assert.match(source, /Zone của cuộc trò chuyện/);
+});
+
+test("PORTWAY normal chat payload carries explicit workspace and zone scope", () => {
+  assert.match(source, /workspace_id:\s*workspaceId\s*\|\|\s*undefined/);
+  assert.match(source, /zone_key:\s*zoneKey\s*\|\|\s*undefined/);
+  assert.match(api, /workspace_id:\s*z\.string\(\)\.min\(1\)\.max\(128\)\.optional\(\)/);
+  assert.match(api, /zone_key:\s*z\.string\(\)\.min\(1\)\.max\(64\)\.optional\(\)/);
+});
+
+test("PORTWAY live Worker bridge fails closed when selected scope or Access assertion is absent", () => {
+  assert.match(api, /if \(!workspaceId \|\| !zoneKey\) return fail\("workspace_scope_required", 400\)/);
+  assert.match(api, /if \(!accessAssertion\) return fail\("enterprise_identity_required", 401\)/);
+  assert.match(api, /Cf-Access-Jwt-Assertion/);
+  assert.match(api, /workspace_id: workspaceId, zone_key: zoneKey/);
+});
+
+test("PORTWAY chat scope is transient and documented as owner-verified staging integration", () => {
+  assert.doesNotMatch(source, /localStorage[^\n]*(workspace|zone)|(workspace|zone)[^\n]*localStorage/i);
+  const audit = readFileSync(new URL("../AI_DATA_ENGINEERING_AUDIT_2026-12-09.md", import.meta.url), "utf8");
+  assert.match(audit, /Chat Workspace\/Zone selection update/);
+  assert.match(audit, /owner-controlled Staging acceptance items/);
+});
