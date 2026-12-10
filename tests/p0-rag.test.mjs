@@ -36,7 +36,7 @@ const rows=[
   {id:"blank",title:"WTO blank",source_url:"https://example.org/blank",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"  "},
   {id:"expired",title:"WTO expired review",source_url:"https://example.org/expired",approval_status:"approved",rag_enabled:1,review_due_at:"2026-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Expired review must not enter RAG"},
   {id:"malformed",title:"WTO malformed review date",source_url:"https://example.org/malformed",approval_status:"approved",rag_enabled:1,review_due_at:"not-a-date",workspace_id:"w1",zone_key:"zone-a",body:"Malformed review date must not enter RAG"},
-  {id:"future",title:"WTO future review",source_url:"https://example.org/future",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Future review remains eligible"},
+  {id:"future",title:"WTO future review",source_url:"https://example.org/future",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Later record stays eligible"},
   {id:"foreign",title:"WTO foreign zone",source_url:"https://example.org/foreign",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-b",body:"Other zone data"}
 ];
 function makeDb(){
