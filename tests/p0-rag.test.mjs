@@ -30,13 +30,16 @@ const request=(body,access=assertion)=>new Request("https://worker.example/api/k
   method:"POST",headers:{"Content-Type":"application/json",Origin:origin,...(access?{"Cf-Access-Jwt-Assertion":access}:{})},body
 });
 const rows=[
-  {id:"P101",title:"Hiệp định Thuận lợi hóa Thương mại",entities:"WTO Tổ chức Thương mại Thế giới",source_organization:"World Trade Organization",source_url:"https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"TFA simplifies customs procedures."},
+  {id:"P101",title:"Hiệp định Thuận lợi hóa Thương mại",entities:"WTO Tổ chức Thương mại Thế giới",source_organization:"World Trade Organization",source_url:"https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm",review_due_at:"2099-12-31T23:59:59Z",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"TFA simplifies customs procedures."},
   {id:"draft",title:"WTO draft",source_url:"https://example.org/draft",approval_status:"draft",rag_enabled:0,workspace_id:"w1",zone_key:"zone-a",body:"Draft evidence"},
   {id:"unsafe",title:"WTO unsafe",source_url:"http://example.org/source",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Unsafe source"},
   {id:"blank",title:"WTO blank",source_url:"https://example.org/blank",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"  "},
   {id:"expired",title:"WTO expired review",source_url:"https://example.org/expired",approval_status:"approved",rag_enabled:1,review_due_at:"2026-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Expired review must not enter RAG"},
   {id:"malformed",title:"WTO malformed review date",source_url:"https://example.org/malformed",approval_status:"approved",rag_enabled:1,review_due_at:"not-a-date",workspace_id:"w1",zone_key:"zone-a",body:"Malformed review date must not enter RAG"},
   {id:"future",title:"WTO future review",source_url:"https://example.org/future",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Later record stays eligible"},
+  {id:"missing-review",title:"WTO missing review",source_url:"https://example.org/missing-review",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Missing review date must not enter RAG"},
+  {id:"blank-review",title:"WTO blank review",source_url:"https://example.org/blank-review",approval_status:"approved",rag_enabled:1,review_due_at:"  ",workspace_id:"w1",zone_key:"zone-a",body:"Blank review date must not enter RAG"},
+  {id:"null-review",title:"WTO null review",source_url:"https://example.org/null-review",approval_status:"approved",rag_enabled:1,review_due_at:null,workspace_id:"w1",zone_key:"zone-a",body:"Null review date must not enter RAG"},
   {id:"foreign",title:"WTO foreign zone",source_url:"https://example.org/foreign",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-b",body:"Other zone data"}
 ];
 function makeDb(){
@@ -44,7 +47,7 @@ function makeDb(){
   return {
     get sql(){return sqlSeen},get binds(){return binds},
     prepare(sql){sqlSeen=sql;return{bind(...params){binds=params;return{
-      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(row.review_due_at==null||String(row.review_due_at).trim()===""||(Number.isFinite(Date.parse(row.review_due_at))&&Date.parse(row.review_due_at)>Date.now()))&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
+      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(typeof row.review_due_at==="string"&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/.test(row.review_due_at)&&Number.isFinite(Date.parse(row.review_due_at))&&Date.parse(row.review_due_at)>Date.now())&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
       async first(){if(sql.includes("pw_workspace_zones"))return params[0]==="w1"&&params[1]==="zone-a"&&params[2]==="cloudflare_access"&&params[3]==="user-a"?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null;return null}
     }}}}
   };
@@ -77,7 +80,9 @@ test("RAG search filters approved, RAG-enabled HTTPS records inside exact worksp
   assert.match(db.sql,/workspace_id = \? AND zone_key = \?/);
   assert.match(db.sql,/approval_status = 'approved'/);
   assert.match(db.sql,/rag_enabled = 1/);
-  assert.match(db.sql,/review_due_at IS NULL/);
+  assert.match(db.sql,/review_due_at GLOB/);
+  assert.match(db.sql,/datetime\\(review_due_at\\) IS NOT NULL/);
+  assert.match(db.sql,/datetime\\(review_due_at\\) > CURRENT_TIMESTAMP/);
   assert.match(db.sql,/datetime\(review_due_at\) IS NOT NULL/);
   assert.deepEqual(db.binds,["w1","zone-a"]);
 }));
@@ -94,9 +99,9 @@ test("knowledge search fails closed without D1 or Access and rejects foreign ori
 test("research-assist uses verified workspace-zone RAG and preserves conservative evidence provenance",async()=>withJwks(async()=>{
   let messages;
   const records=[
-    {...rows[0],claim:"Synthetic claim",summary:"Synthetic summary",evidence_status:"verified_primary",source_title:"Official notice",source_organization:"Regulator",published_at:"2026-01-01",effective_at:"2026-02-01",last_checked_at:"2026-03-01",reviewer:"reviewer-a",confidence_rationale:"Primary source",counter_evidence:"",unknowns:""},
-    {id:"inference",title:"Inference record",geography:"Vietnam",claim:"Synthetic inference",summary:"Derived",body:"SYNTHETIC_INFERENCE_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",evidence_status:"inference",source_title:"Analysis",source_organization:"Research desk",source_url:"https://source.example/analysis",last_checked_at:"2026-03-01",confidence_rationale:"Analytical interpretation",counter_evidence:"Alternative explanation",unknowns:"Not independently confirmed"},
-    {id:"unknown",title:"Unknown record",geography:"Vietnam",claim:"Unverified claim",summary:"Unknown",body:"SYNTHETIC_UNKNOWN_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",source_url:"https://source.example/unknown"}
+    {...rows[0],review_due_at:"2099-12-31T23:59:59Z",claim:"Synthetic claim",summary:"Synthetic summary",evidence_status:"verified_primary",source_title:"Official notice",source_organization:"Regulator",published_at:"2026-01-01",effective_at:"2026-02-01",last_checked_at:"2026-03-01",reviewer:"reviewer-a",confidence_rationale:"Primary source",counter_evidence:"",unknowns:""},
+    {id:"inference",review_due_at:"2099-12-31T23:59:59Z",title:"Inference record",geography:"Vietnam",claim:"Synthetic inference",summary:"Derived",body:"SYNTHETIC_INFERENCE_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",evidence_status:"inference",source_title:"Analysis",source_organization:"Research desk",source_url:"https://source.example/analysis",last_checked_at:"2026-03-01",confidence_rationale:"Analytical interpretation",counter_evidence:"Alternative explanation",unknowns:"Not independently confirmed"},
+    {id:"unknown",review_due_at:"2099-12-31T23:59:59Z",title:"Unknown record",geography:"Vietnam",claim:"Unverified claim",summary:"Unknown",body:"SYNTHETIC_UNKNOWN_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",source_url:"https://source.example/unknown"}
   ];
   const db={
     prepare(sql){return{bind(...params){return{
