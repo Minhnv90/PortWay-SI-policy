@@ -47,7 +47,7 @@ function makeDb(){
   return {
     get sql(){return sqlSeen},get binds(){return binds},
     prepare(sql){sqlSeen=sql;return{bind(...params){binds=params;return{
-      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(typeof row.review_due_at==="string"&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/.test(row.review_due_at)&&Number.isFinite(Date.parse(row.review_due_at))&&Date.parse(row.review_due_at)>Date.now())&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
+      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(typeof row.review_due_at==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.review_due_at)&&Number.isFinite(Date.parse(row.review_due_at))&&Date.parse(row.review_due_at)>Date.now())&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
       async first(){if(sql.includes("pw_workspace_zones"))return params[0]==="w1"&&params[1]==="zone-a"&&params[2]==="cloudflare_access"&&params[3]==="user-a"?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null;return null}
     }}}}
   };
