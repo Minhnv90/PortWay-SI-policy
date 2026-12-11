@@ -36,6 +36,7 @@ const rows=[
   {id:"blank",title:"WTO blank",source_url:"https://example.org/blank",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"  "},
   {id:"expired",title:"WTO expired review",source_url:"https://example.org/expired",approval_status:"approved",rag_enabled:1,review_due_at:"2026-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Expired review must not enter RAG"},
   {id:"malformed",title:"WTO malformed review date",source_url:"https://example.org/malformed",approval_status:"approved",rag_enabled:1,review_due_at:"not-a-date",workspace_id:"w1",zone_key:"zone-a",body:"Malformed review date must not enter RAG"},
+  {id:"impossible-date",title:"WTO impossible review date",source_url:"https://example.org/impossible-date",approval_status:"approved",rag_enabled:1,review_due_at:"2099-02-30T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Impossible calendar date must not enter RAG"},
   {id:"future",title:"WTO future review",source_url:"https://example.org/future",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Later record stays eligible"},
   {id:"missing-review",title:"WTO missing review",source_url:"https://example.org/missing-review",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Missing review date must not enter RAG"},
   {id:"blank-review",title:"WTO blank review",source_url:"https://example.org/blank-review",approval_status:"approved",rag_enabled:1,review_due_at:"  ",workspace_id:"w1",zone_key:"zone-a",body:"Blank review date must not enter RAG"},
@@ -47,7 +48,7 @@ function makeDb(){
   return {
     get sql(){return sqlSeen},get binds(){return binds},
     prepare(sql){sqlSeen=sql;return{bind(...params){binds=params;return{
-      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(typeof row.review_due_at==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.review_due_at)&&Number.isFinite(Date.parse(row.review_due_at))&&Date.parse(row.review_due_at)>Date.now())&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
+      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(typeof row.review_due_at==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.review_due_at)&&Number.isFinite(Date.parse(row.review_due_at))&&new Date(Date.parse(row.review_due_at)).toISOString().slice(0,19)+"Z"===row.review_due_at&&Date.parse(row.review_due_at)>Date.now())&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
       async first(){if(sql.includes("pw_workspace_zones"))return params[0]==="w1"&&params[1]==="zone-a"&&params[2]==="cloudflare_access"&&params[3]==="user-a"?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null;return null}
     }}}}
   };
