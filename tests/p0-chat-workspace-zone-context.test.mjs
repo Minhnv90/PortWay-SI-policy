@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../frontend/components/portway/chat-app.tsx", import.meta.url), "utf8");
 const api = readFileSync(new URL("../frontend/app/api/chat/route.ts", import.meta.url), "utf8");
+const store = readFileSync(new URL("../frontend/components/portway/use-portway-store.ts", import.meta.url), "utf8");
+const types = readFileSync(new URL("../frontend/lib/portway/types.ts", import.meta.url), "utf8");
 
 test("PORTWAY chat loads Access-authorized workspaces and their active zones", () => {
   assert.match(source, /fetch\("\/api\/workspaces"/);
@@ -33,4 +35,15 @@ test("PORTWAY chat scope is transient and documented as owner-verified staging i
   const audit = readFileSync(new URL("../AI_DATA_ENGINEERING_AUDIT_2026-12-09.md", import.meta.url), "utf8");
   assert.match(audit, /Chat Workspace\/Zone selection update/);
   assert.match(audit, /owner-controlled Staging acceptance items/);
+});
+
+test("PORTWAY chat history is isolated by Workspace and case-sensitive Zone", () => {
+  assert.match(types, /workspaceId\\?: string/);
+  assert.match(types, /zoneKey\\?: string/);
+  assert.match(store, /scope === undefined/);
+  assert.match(store, /existing\\?\\.workspaceId === scope\\.workspaceId/);
+  assert.match(source, /const activeMatchesScope = Boolean\\(active/);
+  assert.match(source, /conversations\\.filter\\(\\(conversation\\) => selectedScope/);
+  assert.match(source, /history = \\[\\.\\.\\.\\(activeMatchesScope \\? messages : \\[\\]\\), userMessage\\]/);
+  assert.match(source, /conversations=\\{scopedConversations\\}/);
 });

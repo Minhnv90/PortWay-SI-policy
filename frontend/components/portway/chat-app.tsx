@@ -113,9 +113,23 @@ export function ChatApp() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const messages = useMemo(() => active?.messages ?? [], [active]);
+  const selectedScope = workspaceId && zoneKey ? { workspaceId, zoneKey } : null;
+  const activeMatchesScope = Boolean(active && (
+    selectedScope
+      ? active.workspaceId === selectedScope.workspaceId && active.zoneKey === selectedScope.zoneKey
+      : !workspaceId && !zoneKey && !active.workspaceId && !active.zoneKey
+  ));
+  const messages = useMemo(() => activeMatchesScope ? active?.messages ?? [] : [], [active, activeMatchesScope]);
+  const scopedConversations = conversations.filter((conversation) => selectedScope
+    ? conversation.workspaceId === selectedScope.workspaceId && conversation.zoneKey === selectedScope.zoneKey
+    : !workspaceId && !zoneKey && !conversation.workspaceId && !conversation.zoneKey);
 
-  useEffect(() => { setMemoryConsent(false); }, [workspaceId, zoneKey]);
+  useEffect(() => {
+    setMemoryConsent(false);
+    store.setActiveId(null);
+    failedRequest.current = null;
+    failureScope.current++;
+  }, [workspaceId, zoneKey, store.setActiveId]);
 
   useEffect(() => {
     let active = true;
@@ -249,8 +263,9 @@ export function ChatApp() {
     setInput("");
     setModulesOpen(false);
     const userMessage: ChatMessage = { id: makeId(), role: "user", text, createdAt: Date.now(), ...(researchMode ? { researchTurn: true } : {}) };
-    const history = [...messages, userMessage];
-    const conversationId = store.addMessage(active?.id ?? null, userMessage);
+    // Never forward chat history from another Workspace/Zone (or an unscoped legacy chat).
+    const history = [...(activeMatchesScope ? messages : []), userMessage];
+    const conversationId = store.addMessage(activeMatchesScope ? active?.id ?? null : null, userMessage, selectedScope);
     const payload: ChatPayload = researchMode
       ? { mode: "research", uiLanguage: lang, messages: [{ role: "user", content: text.slice(0, 3000) }] }
       : { uiLanguage: lang, workspace_id: workspaceId || undefined, zone_key: zoneKey || undefined, memoryConsent, messages: history.filter((m) => !m.researchTurn).slice(-8).map((m) => ({ role: m.role, content: m.text.slice(0, 3000) })) };
@@ -548,7 +563,7 @@ export function ChatApp() {
       <HistorySheet
         open={historyOpen}
         onOpenChange={setHistoryOpen}
-        conversations={conversations}
+        conversations={scopedConversations}
         activeId={store.activeId}
         t={t}
         onSelect={(id) => {

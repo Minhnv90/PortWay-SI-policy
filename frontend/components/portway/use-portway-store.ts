@@ -196,16 +196,29 @@ export function usePortwayStore() {
   );
 
   const addMessage = useCallback(
-    (conversationId: string | null, message: ChatMessage): string => {
+    (
+      conversationId: string | null,
+      message: ChatMessage,
+      scope?: { workspaceId: string; zoneKey: string } | null,
+    ): string => {
       const now = Date.now();
       const existing = conversationId
         ? convRef.current.find((c) => c.id === conversationId)
         : undefined;
+      // Undefined means an assistant continuation; null explicitly means an unscoped chat.
+      const scopeMatches = scope === undefined || (
+        scope === null
+          ? !existing?.workspaceId && !existing?.zoneKey
+          : existing?.workspaceId === scope.workspaceId && existing?.zoneKey === scope.zoneKey
+      );
 
-      if (!existing) {
+      if (!existing || !scopeMatches) {
         const id = makeId();
-        const title = message.text.replace(/\s+/g, " ").slice(0, 60);
-        const created: Conversation = { id, title, updatedAt: now, messages: [message] };
+        const title = message.text.replace(/\\s+/g, " ").slice(0, 60);
+        const created: Conversation = {
+          id, title, updatedAt: now, messages: [message],
+          ...(scope ? { workspaceId: scope.workspaceId, zoneKey: scope.zoneKey } : {})
+        };
         setActiveId(id);
         commit([created, ...convRef.current], id);
         return id;
