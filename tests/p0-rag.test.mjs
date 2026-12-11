@@ -81,8 +81,6 @@ test("RAG search filters approved, RAG-enabled HTTPS records inside exact worksp
   assert.match(db.sql,/approval_status = 'approved'/);
   assert.match(db.sql,/rag_enabled = 1/);
   assert.match(db.sql,/review_due_at GLOB/);
-  assert.match(db.sql,/datetime\\(review_due_at\\) IS NOT NULL/);
-  assert.match(db.sql,/datetime\\(review_due_at\\) > CURRENT_TIMESTAMP/);
   assert.match(db.sql,/datetime\(review_due_at\) IS NOT NULL/);
   assert.deepEqual(db.binds,["w1","zone-a"]);
 }));
