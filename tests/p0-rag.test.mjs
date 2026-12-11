@@ -92,7 +92,7 @@ test("RAG search filters approved, RAG-enabled HTTPS records inside exact worksp
   assert.match(db.sql,/rag_enabled = 1/);
   assert.match(db.sql,/review_due_at GLOB/);
   assert.match(db.sql,/strftime/);
-  assert.match(db.sql,/EXISTS \\(SELECT 1 FROM pw_knowledge_review_events/);
+  assert.ok(db.sql.includes("EXISTS (SELECT 1 FROM pw_knowledge_review_events"));
   assert.match(db.sql,/e.record_version = portway_knowledge.review_version/);
   assert.deepEqual(db.binds,["w1","zone-a"]);
 }));
