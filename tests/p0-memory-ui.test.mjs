@@ -10,7 +10,7 @@ test("PortWay Memory UI is opt-in, scope-bound, and exposes deletion", async () 
   assert.match(ui, /action: "save", consent: true, workspace_id: workspaceId, zone_key: zoneKey/);
   assert.match(ui, /action: "delete", workspace_id: workspaceId, zone_key: zoneKey/);
   assert.match(ui, /setMemoryConsent\(false\)/);
-  assert.match(ui, /reset Memory consent when workspace scope changes|\[workspaceId, zoneKey\]/);
+  assert.match(ui, /reset Memory consent when workspace scope changes|\[workspaceId, zoneKey(?:, store\.setActiveId)?\]/);
   assert.match(ui, /không lưu khách hàng, báo giá hay RFQ/i);
 });
 
