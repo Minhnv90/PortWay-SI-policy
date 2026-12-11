@@ -440,7 +440,7 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
   if (!tokens.length) return [];
   const result = await env.KNOWLEDGE_DB.prepare(
     "SELECT * FROM " + KNOWLEDGE_TABLE +
-    " WHERE workspace_id = ? AND zone_key = ? AND approval_status = 'approved' AND rag_enabled = 1 AND (review_due_at IS NULL OR trim(review_due_at) = '' OR (datetime(review_due_at) IS NOT NULL AND datetime(review_due_at) > CURRENT_TIMESTAMP)) AND source_url LIKE 'https://%' AND trim(body) <> '' ORDER BY modified_at DESC LIMIT 500"
+    " WHERE workspace_id = ? AND zone_key = ? AND approval_status = 'approved' AND rag_enabled = 1 AND review_due_at GLOB '????-??-??T??:??:??Z' AND datetime(review_due_at) IS NOT NULL AND datetime(review_due_at) > CURRENT_TIMESTAMP AND source_url LIKE 'https://%' AND trim(body) <> '' ORDER BY modified_at DESC LIMIT 500"
   ).bind(scope.workspace_id, scope.zone_key).all();
   const rows = result.results || [];
   const scored = rows.map(record => {
