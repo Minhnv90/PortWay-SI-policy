@@ -128,6 +128,7 @@ export function ChatApp() {
     setMemoryConsent(false);
     store.setActiveId(null);
     failedRequest.current = null;
+    setFailure(null);
     failureScope.current++;
   }, [workspaceId, zoneKey, store.setActiveId]);
 

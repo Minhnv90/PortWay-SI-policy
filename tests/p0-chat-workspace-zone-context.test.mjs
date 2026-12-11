@@ -38,12 +38,12 @@ test("PORTWAY chat scope is transient and documented as owner-verified staging i
 });
 
 test("PORTWAY chat history is isolated by Workspace and case-sensitive Zone", () => {
-  assert.match(types, /workspaceId\\?: string/);
-  assert.match(types, /zoneKey\\?: string/);
-  assert.match(store, /scope === undefined/);
-  assert.match(store, /existing\\?\\.workspaceId === scope\\.workspaceId/);
-  assert.match(source, /const activeMatchesScope = Boolean\\(active/);
-  assert.match(source, /conversations\\.filter\\(\\(conversation\\) => selectedScope/);
-  assert.match(source, /history = \\[\\.\\.\\.\\(activeMatchesScope \\? messages : \\[\\]\\), userMessage\\]/);
-  assert.match(source, /conversations=\\{scopedConversations\\}/);
+  assert.ok(types.includes("workspaceId?: string"));
+  assert.ok(types.includes("zoneKey?: string"));
+  assert.ok(store.includes("scope === undefined"));
+  assert.ok(store.includes("existing?.workspaceId === scope.workspaceId"));
+  assert.ok(source.includes("const activeMatchesScope = Boolean(active"));
+  assert.ok(source.includes("conversations.filter((conversation) => selectedScope"));
+  assert.ok(source.includes("history = [...(activeMatchesScope ? messages : []), userMessage]"));
+  assert.ok(source.includes("conversations={scopedConversations}"));
 });

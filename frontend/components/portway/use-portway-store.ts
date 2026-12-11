@@ -214,7 +214,7 @@ export function usePortwayStore() {
 
       if (!existing || !scopeMatches) {
         const id = makeId();
-        const title = message.text.replace(/\\s+/g, " ").slice(0, 60);
+        const title = message.text.replace(/\s+/g, " ").slice(0, 60);
         const created: Conversation = {
           id, title, updatedAt: now, messages: [message],
           ...(scope ? { workspaceId: scope.workspaceId, zoneKey: scope.zoneKey } : {})
