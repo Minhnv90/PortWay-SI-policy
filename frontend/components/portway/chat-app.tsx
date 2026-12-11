@@ -115,6 +115,8 @@ export function ChatApp() {
 
   const messages = useMemo(() => active?.messages ?? [], [active]);
 
+  useEffect(() => { setMemoryConsent(false); }, [workspaceId, zoneKey]);
+
   useEffect(() => {
     let active = true;
     fetch("/api/workspaces", { cache: "no-store" })
