@@ -112,7 +112,7 @@ import { readFileSync } from 'node:fs';
 test('RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source', async () => {
   const db = new DatabaseSync(':memory:');
   try {
-    for (const migration of ['0001_knowledge.sql','0002_commercial_workspace.sql','0003_trade_evidence.sql','0004_workspace_zone_guardrails.sql']) {
+    for (const migration of ['0001_knowledge.sql','0002_commercial_workspace.sql','0003_trade_evidence.sql','0004_workspace_zone_guardrails.sql','0005_knowledge_review_cas.sql','0006_workspace_zone_reviewers.sql']) {
       db.exec(readFileSync(new URL('../migrations/'+migration, import.meta.url), 'utf8'));
     }
     db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace','user-a')").run();
@@ -122,6 +122,8 @@ test('RAG executes actual PORTWAY workspace-zone schema and returns only approve
     const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,entities,approval_status,rag_enabled,evidence_status,modified_at,review_due_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     const source = ['Trade Facilitation Agreement', 'World Trade Organization', 'https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm'];
     insert.run('P101','w1','zone-a','Hiệp định Thuận lợi hóa Thương mại','Hồ sơ tham chiếu tổng hợp.','Trade Facilitation Agreement','World Trade Organization',source[2],'WTO Tổ chức Thương mại Thế giới','approved',1,'unknown','2026-11-01','2099-12-31T23:59:59Z');
+    db.prepare("UPDATE portway_knowledge SET review_version=2,last_review_transition_id='p101-approved' WHERE id='P101'").run();
+    db.prepare("INSERT INTO pw_knowledge_review_events (id,knowledge_id,workspace_id,zone_key,actor_id,reviewer_id,review_version,action,reason,from_status,to_status,record_version,transition_id,rag_enabled) VALUES ('event-p101','P101','w1','zone-a','user-a','user-a',2,'approved','verified source','needs_review','approved',2,'p101-approved',1)").run();
     insert.run('draft','w1','zone-a','Mục chưa duyệt','WTO logistics draft',source[0],source[1],source[2],'WTO','draft',0,'unknown','2026-11-28','2099-12-31T23:59:59Z');
     insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','WTO','approved',1,'unknown','2026-11-28','2099-12-31T23:59:59Z');
     insert.run('blank','w1','zone-a','Mục trống','   ',...source,'WTO','approved',1,'unknown','2026-11-28','2099-12-31T23:59:59Z');
