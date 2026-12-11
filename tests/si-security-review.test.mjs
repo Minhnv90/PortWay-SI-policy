@@ -142,7 +142,7 @@ test('RAG executes actual PORTWAY workspace-zone schema and returns only approve
       const found=await query(q);assert.deepEqual(found.map(x=>x.id),['P101'],q);
       assert.equal(found[0].evidence_status,'unknown');
     }
-    assert.deepEqual((await query('logistics WTO')).map(x=>x.id),['generic','P101']);
+    assert.deepEqual((await query('logistics WTO')).map(x=>x.id),['P101']); // legacy approved row without current audit stays excluded
     assert.deepEqual((await query('wtoexample')).map(x=>x.id),[]);
   } finally { db.close(); }
 });
