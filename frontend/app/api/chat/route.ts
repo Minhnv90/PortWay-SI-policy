@@ -25,6 +25,7 @@ const bodySchema = z.object({
   mode: z.enum(["research"]).optional(),
   workspace_id: z.string().min(1).max(128).optional(),
   zone_key: z.string().min(1).max(64).optional(),
+  memoryConsent: z.boolean().optional().default(false),
   messages: z
     .array(
       z.object({
@@ -78,7 +79,7 @@ export async function POST(req: Request) {
           Origin: req.headers.get("Origin") || "https://portwaysix5564.pinet.com",
           "Cf-Access-Jwt-Assertion": accessAssertion,
         },
-        body: JSON.stringify({ question: messages.at(-1)?.content, workspace_id: workspaceId, zone_key: zoneKey }),
+        body: JSON.stringify({ question: messages.at(-1)?.content, workspace_id: workspaceId, zone_key: zoneKey, memoryConsent: parsed.data.memoryConsent === true }),
         signal: AbortSignal.timeout(45000),
       });
       const data = await response.json();
