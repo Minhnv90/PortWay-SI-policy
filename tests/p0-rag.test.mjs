@@ -30,25 +30,34 @@ const request=(body,access=assertion)=>new Request("https://worker.example/api/k
   method:"POST",headers:{"Content-Type":"application/json",Origin:origin,...(access?{"Cf-Access-Jwt-Assertion":access}:{})},body
 });
 const rows=[
-  {id:"P101",title:"Hiệp định Thuận lợi hóa Thương mại",entities:"WTO Tổ chức Thương mại Thế giới",source_organization:"World Trade Organization",source_url:"https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm",review_due_at:"2099-12-31T23:59:59Z",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"TFA simplifies customs procedures."},
+  {id:"P101",review_version:2,last_review_transition_id:"transition-P101",title:"Hiệp định Thuận lợi hóa Thương mại",entities:"WTO Tổ chức Thương mại Thế giới",source_organization:"World Trade Organization",source_url:"https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm",review_due_at:"2099-12-31T23:59:59Z",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"TFA simplifies customs procedures."},
   {id:"draft",title:"WTO draft",source_url:"https://example.org/draft",approval_status:"draft",rag_enabled:0,workspace_id:"w1",zone_key:"zone-a",body:"Draft evidence"},
   {id:"unsafe",title:"WTO unsafe",source_url:"http://example.org/source",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Unsafe source"},
   {id:"blank",title:"WTO blank",source_url:"https://example.org/blank",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"  "},
   {id:"expired",title:"WTO expired review",source_url:"https://example.org/expired",approval_status:"approved",rag_enabled:1,review_due_at:"2026-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Expired review must not enter RAG"},
   {id:"malformed",title:"WTO malformed review date",source_url:"https://example.org/malformed",approval_status:"approved",rag_enabled:1,review_due_at:"not-a-date",workspace_id:"w1",zone_key:"zone-a",body:"Malformed review date must not enter RAG"},
   {id:"impossible-date",title:"WTO impossible review date",source_url:"https://example.org/impossible-date",approval_status:"approved",rag_enabled:1,review_due_at:"2099-02-30T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Impossible calendar date must not enter RAG"},
-  {id:"future",title:"WTO future review",source_url:"https://example.org/future",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Later record stays eligible"},
+  {id:"future",review_version:2,last_review_transition_id:"transition-future",title:"WTO future review",source_url:"https://example.org/future",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Later record stays eligible"},
+  {id:"no-audit",title:"WTO no audit",source_url:"https://example.org/no-audit",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Missing current audit must not enter RAG"},
+  {id:"stale-audit",review_version:3,last_review_transition_id:"transition-stale-audit",title:"WTO stale audit",source_url:"https://example.org/stale-audit",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Old audit version must not enter RAG"},
+  {id:"revoked-audit",review_version:2,last_review_transition_id:"transition-revoked-audit",title:"WTO revoked audit",source_url:"https://example.org/revoked-audit",approval_status:"approved",rag_enabled:1,review_due_at:"2099-01-01T00:00:00Z",workspace_id:"w1",zone_key:"zone-a",body:"Revoked audit must not enter RAG"},
   {id:"missing-review",title:"WTO missing review",source_url:"https://example.org/missing-review",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Missing review date must not enter RAG"},
   {id:"blank-review",title:"WTO blank review",source_url:"https://example.org/blank-review",approval_status:"approved",rag_enabled:1,review_due_at:"  ",workspace_id:"w1",zone_key:"zone-a",body:"Blank review date must not enter RAG"},
   {id:"null-review",title:"WTO null review",source_url:"https://example.org/null-review",approval_status:"approved",rag_enabled:1,review_due_at:null,workspace_id:"w1",zone_key:"zone-a",body:"Null review date must not enter RAG"},
   {id:"foreign",title:"WTO foreign zone",source_url:"https://example.org/foreign",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-b",body:"Other zone data"}
+];
+const reviewEvents=[
+  {transition_id:"transition-P101",knowledge_id:"P101",workspace_id:"w1",zone_key:"zone-a",action:"approved",to_status:"approved",rag_enabled:1,record_version:2},
+  {transition_id:"transition-future",knowledge_id:"future",workspace_id:"w1",zone_key:"zone-a",action:"approved",to_status:"approved",rag_enabled:1,record_version:2},
+  {transition_id:"transition-stale-audit",knowledge_id:"stale-audit",workspace_id:"w1",zone_key:"zone-a",action:"approved",to_status:"approved",rag_enabled:1,record_version:2},
+  {transition_id:"transition-revoked-audit",knowledge_id:"revoked-audit",workspace_id:"w1",zone_key:"zone-a",action:"revoked",to_status:"revoked",rag_enabled:0,record_version:2}
 ];
 function makeDb(){
   let sqlSeen="",binds=[];
   return {
     get sql(){return sqlSeen},get binds(){return binds},
     prepare(sql){sqlSeen=sql;return{bind(...params){binds=params;return{
-      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&(typeof row.review_due_at==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.review_due_at)&&Number.isFinite(Date.parse(row.review_due_at))&&new Date(Date.parse(row.review_due_at)).toISOString().slice(0,19)+"Z"===row.review_due_at&&Date.parse(row.review_due_at)>Date.now())&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
+      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&reviewEvents.some(event=>event.transition_id===row.last_review_transition_id&&event.knowledge_id===row.id&&event.workspace_id===row.workspace_id&&event.zone_key===row.zone_key&&event.action==="approved"&&event.to_status==="approved"&&event.rag_enabled===1&&event.record_version===row.review_version)&&(typeof row.review_due_at==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(row.review_due_at)&&Number.isFinite(Date.parse(row.review_due_at))&&new Date(Date.parse(row.review_due_at)).toISOString().slice(0,19)+"Z"===row.review_due_at&&Date.parse(row.review_due_at)>Date.now())&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
       async first(){if(sql.includes("pw_workspace_zones"))return params[0]==="w1"&&params[1]==="zone-a"&&params[2]==="cloudflare_access"&&params[3]==="user-a"?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null;return null}
     }}}}
   };
@@ -83,6 +92,8 @@ test("RAG search filters approved, RAG-enabled HTTPS records inside exact worksp
   assert.match(db.sql,/rag_enabled = 1/);
   assert.match(db.sql,/review_due_at GLOB/);
   assert.match(db.sql,/strftime/);
+  assert.match(db.sql,/EXISTS \\(SELECT 1 FROM pw_knowledge_review_events/);
+  assert.match(db.sql,/e.record_version = portway_knowledge.review_version/);
   assert.deepEqual(db.binds,["w1","zone-a"]);
 }));
 
