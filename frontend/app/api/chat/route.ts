@@ -23,6 +23,9 @@ export const maxDuration = 120;
 const bodySchema = z.object({
   uiLanguage: z.enum(LANG_CODES),
   mode: z.enum(["research"]).optional(),
+  workspace_id: z.string().min(1).max(128).optional(),
+  zone_key: z.string().min(1).max(64).optional(),
+  memoryConsent: z.boolean().optional().default(false),
   messages: z
     .array(
       z.object({
@@ -59,14 +62,28 @@ export async function POST(req: Request) {
       ? fail(result.error ?? "research_unavailable", result.status ?? 503)
       : Response.json({ answer: result.answer });
   }
-  // Explicit staging opt-in; preserve the original gateway path otherwise.
-  if (process.env.PORTWAY_WORKER_URL) {
+  // Explicit opt-in only. The Worker RAG endpoint requires enterprise identity and zone scope.
+  if (process.env.PORTWAY_WORKER_CHAT_ORIGIN) {
     try {
-      const url = new URL(process.env.PORTWAY_WORKER_URL);
-      if (url.protocol !== "https:" || url.hostname !== "portway-si-policy-staging.nguyenminh2290.workers.dev") return fail("generation_failed", 502);
-      const response = await fetch(new URL("/api/chat", url), {method:"POST",headers:{"Content-Type":"application/json",Origin:"https://portwaysix5564.pinet.com"},body:JSON.stringify({question:messages.at(-1)?.content}),signal:AbortSignal.timeout(45000)});
+      const url = new URL(process.env.PORTWAY_WORKER_CHAT_ORIGIN);
+      if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) return fail("generation_failed", 502);
+      const workspaceId = parsed.data.workspace_id;
+      const zoneKey = parsed.data.zone_key;
+      const accessAssertion = req.headers.get("Cf-Access-Jwt-Assertion");
+      if (!workspaceId || !zoneKey) return fail("workspace_scope_required", 400);
+      if (!accessAssertion) return fail("enterprise_identity_required", 401);
+      const response = await fetch(new URL("/api/research-assist", url), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Origin: req.headers.get("Origin") || "https://portwaysix5564.pinet.com",
+          "Cf-Access-Jwt-Assertion": accessAssertion,
+        },
+        body: JSON.stringify({ question: messages.at(-1)?.content, workspace_id: workspaceId, zone_key: zoneKey, memoryConsent: parsed.data.memoryConsent === true }),
+        signal: AbortSignal.timeout(45000),
+      });
       const data = await response.json();
-      if (!response.ok || typeof data.answer !== "string" || !data.answer.trim()) return fail("generation_failed",502);
+      if (!response.ok || typeof data.answer !== "string" || !data.answer.trim()) return fail("generation_failed", 502);
       const answer = parseAnswer(JSON.stringify({inScope:true,language:uiLanguage,summary:data.answer,overall:{score:0,level:"low",rationale:"Worker response; independently unverified"}}));
       return answer && hasAnswerContent(answer) ? Response.json({answer}) : fail("unreadable_answer",502);
     } catch { return fail("generation_failed",502); }

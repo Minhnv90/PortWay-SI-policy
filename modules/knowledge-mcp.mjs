@@ -33,6 +33,7 @@ export async function knowledgeMcp(request, env, search) {
   if (payload.params?.name !== "search_knowledge" || typeof query !== "string" || !query.trim() || query.length > 500) return err(-32602, "Invalid tool arguments");
   if (!env.KNOWLEDGE_DB) return err(-32603, "Knowledge unavailable");
   try {
+    // The Worker passes a closure bound to the authenticated Access user's Workspace/Zone.
     const rows = await search(env, query.trim(), 5);
     const records = rows.filter(row => row.approval_status === "approved" && /^https:\/\//i.test(row.source_url || "") && String(row.body || "").trim()).slice(0, 5).map(row => ({
       title: String(row.title || "").slice(0, 300),

@@ -10,7 +10,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,3 +19,61 @@ jobs:
       - run: node --test tests/p0-*.test.mjs tests/trade-evidence.test.mjs
       - name: Validate trade evidence D1 schema and tenant constraints
         run: python3 scripts/validate-trade-evidence-migration.py
+      - name: Validate CRM and RFQ zone schema constraints
+        run: python3 scripts/validate-crm-rfq-zone-migration.py
+      - name: Apply complete PORTWAY migration chain to Wrangler D1 Local only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for migration in \
+            migrations/0001_knowledge.sql \
+            migrations/0002_commercial_workspace.sql \
+            migrations/0003_trade_evidence.sql \
+            migrations/0004_workspace_zone_guardrails.sql \
+            migrations/0005_knowledge_review_cas.sql \
+            migrations/0006_workspace_zone_reviewers.sql \
+            migrations/0007_workspace_crm_rfq.sql
+          do
+            echo "===== D1 LOCAL MIGRATION: $migration =====" | tee -a artifacts/d1-local.log
+            npx --yes wrangler@4 d1 execute portway-si-staging --local --file "$migration" 2>&1 | tee -a artifacts/d1-local.log
+          done
+      - name: Assert Wrangler D1 Local schema and integrity with read-only SQLite
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' 2>&1 | tee -a artifacts/d1-local.log
+          from pathlib import Path
+          import sqlite3
+          root = Path(".wrangler/state/v3/d1")
+          required_tables = {"pw_audit_events", "pw_rfqs", "pw_rfq_items", "pw_quotes", "pw_quote_items"}
+          required_triggers = {"trg_pw_audit_events_no_update", "trg_pw_audit_events_no_delete"}
+          candidates = []
+          for path in root.rglob("*"):
+              if not path.is_file():
+                  continue
+              try:
+                  db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+                  tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                  if required_tables.issubset(tables):
+                      candidates.append((path, db))
+                  else:
+                      db.close()
+              except (sqlite3.Error, OSError):
+                  continue
+          if len(candidates) != 1:
+              raise SystemExit(f"FAIL: expected exactly one Wrangler D1 Local database with CRM/RFQ schema; found {len(candidates)}")
+          path, db = candidates[0]
+          triggers = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}
+          missing = required_triggers - triggers
+          if missing:
+              raise SystemExit(f"FAIL: missing append-only audit triggers: {sorted(missing)}")
+          fk = db.execute("PRAGMA foreign_key_check").fetchall()
+          if fk:
+              raise SystemExit(f"FAIL: foreign key violations: {fk!r}")
+          integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+          if integrity != "ok":
+              raise SystemExit(f"FAIL: SQLite integrity_check: {integrity}")
+          print(f"PASS: {path}; {len(required_tables)} CRM/RFQ tables; append-only audit triggers; foreign keys; integrity_check")
+          db.close()
+          PY
