@@ -444,7 +444,7 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
   ).bind(scope.workspace_id, scope.zone_key).all();
   const rows = (result.results || []).filter(record => {
     const value = record.review_due_at;
-    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/.test(value)) return false;
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(value)) return false;
     const timestamp = Date.parse(value);
     return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 19) + "Z" === value && timestamp > Date.now();
   });
