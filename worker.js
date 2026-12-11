@@ -440,9 +440,14 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
   if (!tokens.length) return [];
   const result = await env.KNOWLEDGE_DB.prepare(
     "SELECT * FROM " + KNOWLEDGE_TABLE +
-    " WHERE workspace_id = ? AND zone_key = ? AND approval_status = 'approved' AND rag_enabled = 1 AND review_due_at GLOB '????-??-??T??:??:??Z' AND datetime(review_due_at) IS NOT NULL AND datetime(review_due_at) > CURRENT_TIMESTAMP AND source_url LIKE 'https://%' AND trim(body) <> '' ORDER BY modified_at DESC LIMIT 500"
+    " WHERE workspace_id = ? AND zone_key = ? AND approval_status = 'approved' AND rag_enabled = 1 AND review_due_at GLOB '????-??-??T??:??:??Z' AND strftime('%Y-%m-%dT%H:%M:%SZ', julianday(review_due_at)) = review_due_at AND julianday(review_due_at) > julianday('now') AND source_url LIKE 'https://%' AND trim(body) <> '' ORDER BY modified_at DESC LIMIT 500"
   ).bind(scope.workspace_id, scope.zone_key).all();
-  const rows = result.results || [];
+  const rows = (result.results || []).filter(record => {
+    const value = record.review_due_at;
+    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/.test(value)) return false;
+    const timestamp = Date.parse(value);
+    return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 19) + "Z" === value && timestamp > Date.now();
+  });
   const scored = rows.map(record => {
     const id = normalizeKnowledgeText(record.id);
     const searchable = normalizeKnowledgeText([
