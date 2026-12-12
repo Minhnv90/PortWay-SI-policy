@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import worker from "../worker.js";
 
 const origin="https://example.com";
@@ -136,3 +137,11 @@ test("research-assist uses verified workspace-zone RAG and preserves conservativ
   assert.equal(payload.knowledge_sources[0].source_title,"Official notice");
   assert.equal(payload.knowledge_sources[0].last_checked_at,"2026-03-01");
 }));
+
+test("scoped PORTWAY chat fails closed instead of bypassing Worker RAG when the bridge is unconfigured", async () => {
+  const route = await readFile(new URL("../frontend/app/api/chat/route.ts", import.meta.url), "utf8");
+  assert.match(route, /const hasWorkspaceScope = Boolean\(parsed\.data\.workspace_id \|\| parsed\.data\.zone_key\)/);
+  assert.match(route, /if \(hasWorkspaceScope && !process\.env\.PORTWAY_WORKER_CHAT_ORIGIN\)[\s\S]*?worker_rag_not_configured/);
+  assert.match(route, /Cf-Access-Jwt-Assertion/);
+  assert.match(route, /workspace_id: workspaceId, zone_key: zoneKey/);
+});

@@ -63,6 +63,10 @@ export async function POST(req: Request) {
       : Response.json({ answer: result.answer });
   }
   // Explicit opt-in only. The Worker RAG endpoint requires enterprise identity and zone scope.
+  const hasWorkspaceScope = Boolean(parsed.data.workspace_id || parsed.data.zone_key);
+  if (hasWorkspaceScope && !process.env.PORTWAY_WORKER_CHAT_ORIGIN) {
+    return fail("worker_rag_not_configured", 503);
+  }
   if (process.env.PORTWAY_WORKER_CHAT_ORIGIN) {
     try {
       const url = new URL(process.env.PORTWAY_WORKER_CHAT_ORIGIN);
