@@ -38,7 +38,7 @@ function d1(db){
     }
   };
 }
-const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_knowledge_review_cas.sql","0006_workspace_zone_reviewers.sql"];
+const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_knowledge_review_cas.sql","0006_workspace_zone_reviewers.sql","0007_workspace_crm_rfq.sql"];
 function setupDb(){
   const db=new DatabaseSync(":memory:");
   for(const file of migrations)db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
@@ -54,7 +54,8 @@ const makeEnv=adapter=>({
   ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:adapter,
   PI_APP_NETWORK:"testnet",PI_APP_ID:"portway-testnet-app",PI_APP_ORIGIN:origin,
   KNOWLEDGE_ADMIN_TOKEN:"admin-secret-not-for-client",KNOWLEDGE_ADMIN_ID:"ingester-A",
-  MCP_READ_TOKEN:"mcp-read-token",
+  KNOWLEDGE_REVIEWER_TOKEN:"reviewer-secret-not-for-client",KNOWLEDGE_REVIEWER_ID:"reviewer-B",
+  MCP_READ_TOKEN:"mcp-read-token", MEMORY_KV:{get:async()=>null},
   AI_MODEL:"test-model",AI:{run:async()=>({response:"Neutral research response.",usage:{prompt_tokens:1,completion_tokens:2,total_tokens:3}})}
 });
 const request=(path,token,method="GET",body=null,extra={})=>new Request(origin+path,{
@@ -258,4 +259,40 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     globalThis.fetch=originalFetch;
     db.close();
   }
+});
+
+test("PORTWAY readiness verifies every workspace, review, CRM/RFQ table and required admin/MCP configuration", async () => {
+  const {db,adapter}=setupDb();
+  try {
+    const env=makeEnv(adapter);
+    const response=await worker.fetch(request("/api/status",null),env,{});
+    assert.equal(response.status,200);
+    const status=await response.json();
+    assert.equal(status.ready,true);
+    assert.equal(status.checks.d1_core_schema,true);
+    assert.equal(status.checks.d1_review_audit_schema,true);
+    assert.equal(status.checks.d1_crm_rfq_schema,true);
+    assert.equal(status.checks.knowledge_ingest_configured,true);
+    assert.equal(status.checks.knowledge_review_configured,true);
+    assert.equal(status.checks.mcp_read_configured,true);
+    assert.equal(status.checks.memory_kv_read,true);
+  } finally { db.close(); }
+});
+
+test("PORTWAY readiness fails closed when a CRM table or independent reviewer config is missing", async () => {
+  const {db,adapter}=setupDb();
+  try {
+    const brokenDb={prepare(sql){if(sql.includes("pw_lead_opportunities"))throw new Error("missing CRM table");return adapter.prepare(sql);}};
+    const env=makeEnv(brokenDb);
+    const response=await worker.fetch(request("/api/status",null),env,{});
+    const status=await response.json();
+    assert.equal(status.ready,false);
+    assert.equal(status.d1_crm_rfq_schema_ready,false);
+    assert.equal(status.checks.d1_core_schema,true);
+    const noReviewer=await worker.fetch(request("/api/status",null),{...env,KNOWLEDGE_REVIEWER_TOKEN:undefined},{});
+    const missing=await noReviewer.json();
+    assert.equal(missing.ready,false);
+    assert.equal(missing.knowledge_review_configured,false);
+    assert.ok(missing.missing_config.some(item=>item.includes("KNOWLEDGE_REVIEWER_TOKEN")));
+  } finally { db.close(); }
 });
