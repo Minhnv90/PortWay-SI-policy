@@ -22,12 +22,17 @@ async function accessToken(subject="user-a"){
 }
 function d1(db){
   return {
-    prepare(sql){return{bind(...params){return{
-      sql,params,
-      async run(){const result=db.prepare(sql).run(...params);return{meta:{changes:Number(result.changes||0)}}},
-      async first(){return db.prepare(sql).get(...params)||null},
-      async all(){return{results:db.prepare(sql).all(...params)}}
-    }}}},
+    prepare(sql){return{
+      async first(){return db.prepare(sql).get()||null},
+      async all(){return{results:db.prepare(sql).all()}},
+      async run(){const result=db.prepare(sql).run();return{meta:{changes:Number(result.changes||0)}}},
+      bind(...params){return{
+        sql,params,
+        async run(){const result=db.prepare(sql).run(...params);return{meta:{changes:Number(result.changes||0)}}},
+        async first(){return db.prepare(sql).get(...params)||null},
+        async all(){return{results:db.prepare(sql).all(...params)}}
+      }}
+    }},
     async batch(items){
       db.exec("BEGIN");
       try{
