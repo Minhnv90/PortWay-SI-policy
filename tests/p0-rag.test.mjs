@@ -145,3 +145,56 @@ test("scoped PORTWAY chat fails closed instead of bypassing Worker RAG when the 
   assert.match(route, /Cf-Access-Jwt-Assertion/);
   assert.match(route, /workspace_id: workspaceId, zone_key: zoneKey/);
 });
+
+
+test("PortWay status performs read-only staging dependency and migration checks", async () => {
+  const queried = [];
+  const env = {
+    AI_MODEL: "test-model",
+    AI: { run: async () => ({ response: "unused" }) },
+    ACCESS_ISSUER: issuer,
+    ACCESS_AUD: audience,
+    KNOWLEDGE_DB: {
+      prepare(sql) {
+        queried.push(sql);
+        return { first: async () => ({ ok: 1 }) };
+      }
+    },
+    MEMORY_KV: {
+      get: async key => { assert.equal(key, "__portway_si_status_probe__"); return null; },
+      put: async () => { throw new Error("status endpoint must never write KV"); }
+    }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/api/status"), env, {});
+  assert.equal(response.status, 200);
+  const status = await response.json();
+  assert.equal(status.ready, true);
+  assert.equal(status.ai_configured, true);
+  assert.equal(status.access_configured, true);
+  assert.equal(status.d1_core_schema_ready, true);
+  assert.equal(status.d1_crm_rfq_schema_ready, true);
+  assert.equal(status.memory_kv_readable, true);
+  assert.equal(queried.length, 4);
+  assert.ok(queried.some(sql => sql.includes("pw_workspace_zones")));
+  assert.ok(queried.some(sql => sql.includes("portway_knowledge")));
+  assert.ok(queried.some(sql => sql.includes("pw_rfqs")));
+  assert.ok(queried.some(sql => sql.includes("pw_quotes")));
+  assert.equal(response.headers.get("cache-control"), "no-store");
+});
+
+test("PortWay status fails readiness closed when staging schemas or KV are unavailable", async () => {
+  const env = {
+    AI_MODEL: "test-model",
+    AI: { run: async () => ({ response: "unused" }) },
+    ACCESS_ISSUER: issuer,
+    ACCESS_AUD: audience,
+    KNOWLEDGE_DB: { prepare: () => ({ first: async () => { throw new Error("migration missing"); } }) },
+    MEMORY_KV: { get: async () => { throw new Error("KV unavailable"); } }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/api/status"), env, {});
+  const status = await response.json();
+  assert.equal(status.ready, false);
+  assert.equal(status.d1_core_schema_ready, false);
+  assert.equal(status.d1_crm_rfq_schema_ready, false);
+  assert.equal(status.memory_kv_readable, false);
+});
