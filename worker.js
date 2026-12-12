@@ -622,7 +622,7 @@ export default {
       }
       const ready = aiConfigured && accessConfigured && checks.d1_core_schema && checks.d1_review_audit_schema && checks.d1_crm_rfq_schema && checks.memory_kv_read;
       return Response.json({
-        service: "PortWay SI", status: "online", build_marker: "portway-pr43-5ab122c", release: "portway-cas-validation-v1",
+        service: "PortWay SI", status: "online", build_marker: "portway-pr54-rag-date-validation-20261212", release: "portway-cas-validation-v1",
         ready, ai_configured: aiConfigured, access_configured: accessConfigured,
         d1_configured: Boolean(env.KNOWLEDGE_DB), d1_core_schema_ready: checks.d1_core_schema,
         d1_review_audit_schema_ready: checks.d1_review_audit_schema, d1_crm_rfq_schema_ready: checks.d1_crm_rfq_schema, memory_kv_configured: Boolean(env.MEMORY_KV),
