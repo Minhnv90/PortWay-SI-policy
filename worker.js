@@ -579,7 +579,51 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/api/status")) {
-      return Response.json({ service: "PortWay SI", status: "online", build_marker: "portway-pr43-5ab122c", release: "portway-cas-validation-v1", ai_configured: Boolean(typeof env.AI?.run === "function" && env.AI_MODEL), missing_config: [typeof env.AI?.run === "function" ? null : "AI", env.AI_MODEL ? null : "AI_MODEL"].filter(Boolean), note: "Status only; AI response is not tested." }, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
+      const aiConfigured = Boolean(typeof env.AI?.run === "function" && env.AI_MODEL);
+      const accessConfigured = Boolean(env.ACCESS_ISSUER && env.ACCESS_AUD);
+      const missingConfig = [
+        typeof env.AI?.run === "function" ? null : "AI",
+        env.AI_MODEL ? null : "AI_MODEL",
+        accessConfigured ? null : "ACCESS_ISSUER/ACCESS_AUD",
+        env.KNOWLEDGE_DB ? null : "KNOWLEDGE_DB",
+        env.MEMORY_KV ? null : "MEMORY_KV"
+      ].filter(Boolean);
+      const checks = {
+        ai: aiConfigured,
+        cloudflare_access_configured: accessConfigured,
+        d1_binding: Boolean(env.KNOWLEDGE_DB),
+        d1_core_schema: false,
+        d1_crm_rfq_schema: false,
+        memory_kv_binding: Boolean(env.MEMORY_KV),
+        memory_kv_read: false
+      };
+      if (env.KNOWLEDGE_DB) {
+        try {
+          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_workspace_zones LIMIT 1").first();
+          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM portway_knowledge LIMIT 1").first();
+          checks.d1_core_schema = true;
+        } catch { checks.d1_core_schema = false; }
+        try {
+          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_rfqs LIMIT 1").first();
+          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_quotes LIMIT 1").first();
+          checks.d1_crm_rfq_schema = true;
+        } catch { checks.d1_crm_rfq_schema = false; }
+      }
+      if (env.MEMORY_KV) {
+        try {
+          await env.MEMORY_KV.get("__portway_si_status_probe__");
+          checks.memory_kv_read = true;
+        } catch { checks.memory_kv_read = false; }
+      }
+      const ready = aiConfigured && accessConfigured && checks.d1_core_schema && checks.d1_crm_rfq_schema && checks.memory_kv_read;
+      return Response.json({
+        service: "PortWay SI", status: "online", build_marker: "portway-pr43-5ab122c", release: "portway-cas-validation-v1",
+        ready, ai_configured: aiConfigured, access_configured: accessConfigured,
+        d1_configured: Boolean(env.KNOWLEDGE_DB), d1_core_schema_ready: checks.d1_core_schema,
+        d1_crm_rfq_schema_ready: checks.d1_crm_rfq_schema, memory_kv_configured: Boolean(env.MEMORY_KV),
+        memory_kv_readable: checks.memory_kv_read, checks, missing_config: missingConfig,
+        note: "Read-only dependency checks; authenticated Access flow, AI inference, Cron and browser E2E are not tested."
+      }, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     const headers = cors(request, env);
     if (!headers) return new Response("Origin not allowed", { status: 403 });
