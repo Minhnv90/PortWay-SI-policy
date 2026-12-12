@@ -59,7 +59,6 @@ const makeEnv=adapter=>({
   ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:adapter,
   PI_APP_NETWORK:"testnet",PI_APP_ID:"portway-testnet-app",PI_APP_ORIGIN:origin,
   KNOWLEDGE_ADMIN_TOKEN:"admin-secret-not-for-client",KNOWLEDGE_ADMIN_ID:"ingester-A",
-  KNOWLEDGE_REVIEWER_TOKEN:"reviewer-secret-not-for-client",KNOWLEDGE_REVIEWER_ID:"reviewer-B",
   MCP_READ_TOKEN:"mcp-read-token", MEMORY_KV:{get:async()=>null},
   AI_MODEL:"test-model",AI:{run:async()=>({response:"Neutral research response.",usage:{prompt_tokens:1,completion_tokens:2,total_tokens:3}})}
 });
@@ -284,7 +283,7 @@ test("PORTWAY readiness verifies every workspace, review, CRM/RFQ table and requ
   } finally { db.close(); }
 });
 
-test("PORTWAY readiness fails closed when a CRM table or independent reviewer config is missing", async () => {
+test("PORTWAY readiness fails closed when a CRM table or reviewer grant schema is missing", async () => {
   const {db,adapter}=setupDb();
   try {
     const brokenDb={prepare(sql){if(sql.includes("pw_lead_opportunities"))throw new Error("missing CRM table");return adapter.prepare(sql);}};
@@ -294,10 +293,10 @@ test("PORTWAY readiness fails closed when a CRM table or independent reviewer co
     assert.equal(status.ready,false);
     assert.equal(status.d1_crm_rfq_schema_ready,false);
     assert.equal(status.checks.d1_core_schema,true);
-    const noReviewer=await worker.fetch(request("/api/status",null),{...env,KNOWLEDGE_REVIEWER_TOKEN:undefined},{});
+    const noReviewerGrantDb={prepare(sql){if(sql.includes("pw_workspace_zone_reviewers"))throw new Error("missing reviewer grant table");return adapter.prepare(sql);}};
+    const noReviewer=await worker.fetch(request("/api/status",null),{...env,KNOWLEDGE_DB:noReviewerGrantDb},{});
     const missing=await noReviewer.json();
     assert.equal(missing.ready,false);
-    assert.equal(missing.knowledge_review_configured,false);
-    assert.ok(missing.missing_config.some(item=>item.includes("KNOWLEDGE_REVIEWER_TOKEN")));
+    assert.equal(missing.d1_core_schema_ready,false);
   } finally { db.close(); }
 });
