@@ -582,11 +582,9 @@ export default {
       const aiConfigured = Boolean(typeof env.AI?.run === "function" && env.AI_MODEL);
       const accessConfigured = Boolean(env.ACCESS_ISSUER && env.ACCESS_AUD);
       const knowledgeIngestConfigured = Boolean(env.KNOWLEDGE_ADMIN_TOKEN && env.KNOWLEDGE_ADMIN_ID);
-      const knowledgeReviewConfigured = Boolean(
-        env.KNOWLEDGE_REVIEWER_TOKEN && env.KNOWLEDGE_REVIEWER_ID && env.KNOWLEDGE_ADMIN_ID &&
-        env.KNOWLEDGE_REVIEWER_ID !== env.KNOWLEDGE_ADMIN_ID &&
-        env.KNOWLEDGE_REVIEWER_TOKEN !== env.KNOWLEDGE_ADMIN_TOKEN
-      );
+      // PORTWAY reviewers are verified through Cloudflare Access plus explicit
+      // Workspace/Zone reviewer grants; there is no shared reviewer token.
+      const knowledgeReviewConfigured = Boolean(accessConfigured && env.KNOWLEDGE_DB);
       const mcpReadConfigured = Boolean(env.MCP_READ_TOKEN);
       const missingConfig = [
         typeof env.AI?.run === "function" ? null : "AI",
@@ -595,7 +593,7 @@ export default {
         env.KNOWLEDGE_DB ? null : "KNOWLEDGE_DB",
         env.MEMORY_KV ? null : "MEMORY_KV",
         knowledgeIngestConfigured ? null : "KNOWLEDGE_ADMIN_TOKEN/KNOWLEDGE_ADMIN_ID",
-        knowledgeReviewConfigured ? null : "KNOWLEDGE_REVIEWER_TOKEN/KNOWLEDGE_REVIEWER_ID (distinct from admin)",
+        knowledgeReviewConfigured ? null : "Cloudflare Access reviewer identity + D1 reviewer grants",
         mcpReadConfigured ? null : "MCP_READ_TOKEN"
       ].filter(Boolean);
       const checks = {
@@ -613,7 +611,7 @@ export default {
       };
       if (env.KNOWLEDGE_DB) {
         try {
-          for (const table of ["pw_workspaces", "pw_workspace_members", "pw_workspace_zones", "pw_workspace_zone_members", "portway_knowledge"]) {
+          for (const table of ["pw_workspaces", "pw_workspace_members", "pw_workspace_zones", "pw_workspace_zone_members", "pw_workspace_zone_reviewers", "portway_knowledge"]) {
             await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM " + table + " LIMIT 1").first();
           }
           checks.d1_core_schema = true;
