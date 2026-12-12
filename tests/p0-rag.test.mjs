@@ -154,6 +154,11 @@ test("PortWay status performs read-only staging dependency and migration checks"
     AI: { run: async () => ({ response: "unused" }) },
     ACCESS_ISSUER: issuer,
     ACCESS_AUD: audience,
+    KNOWLEDGE_ADMIN_TOKEN: "admin-token",
+    KNOWLEDGE_ADMIN_ID: "ingester",
+    KNOWLEDGE_REVIEWER_TOKEN: "reviewer-token",
+    KNOWLEDGE_REVIEWER_ID: "reviewer",
+    MCP_READ_TOKEN: "mcp-token",
     KNOWLEDGE_DB: {
       prepare(sql) {
         queried.push(sql);
@@ -175,12 +180,17 @@ test("PortWay status performs read-only staging dependency and migration checks"
   assert.equal(status.d1_review_audit_schema_ready, true);
   assert.equal(status.d1_crm_rfq_schema_ready, true);
   assert.equal(status.memory_kv_readable, true);
-  assert.equal(queried.length, 5);
+  assert.equal(queried.length, 13);
   assert.ok(queried.some(sql => sql.includes("pw_workspace_zones")));
   assert.ok(queried.some(sql => sql.includes("portway_knowledge")));
   assert.ok(queried.some(sql => sql.includes("pw_knowledge_review_events")));
   assert.ok(queried.some(sql => sql.includes("pw_rfqs")));
   assert.ok(queried.some(sql => sql.includes("pw_quotes")));
+  assert.ok(queried.some(sql => sql.includes("pw_organizations")));
+  assert.ok(queried.some(sql => sql.includes("pw_lead_opportunities")));
+  assert.ok(queried.some(sql => sql.includes("pw_audit_events")));
+  assert.ok(queried.some(sql => sql.includes("pw_rfq_items")));
+  assert.ok(queried.some(sql => sql.includes("pw_quote_items")));
   assert.equal(response.headers.get("cache-control"), "no-store");
 });
 
