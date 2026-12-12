@@ -684,7 +684,7 @@ export default {
       let ragEligible = null;
       if (env.KNOWLEDGE_DB) {
         try {
-          const row = await env.KNOWLEDGE_DB.prepare("SELECT COUNT(*) AS total FROM portway_knowledge WHERE approval_status = 'approved' AND source_url LIKE 'https://%' AND trim(body) <> ''").first();
+          const row = await env.KNOWLEDGE_DB.prepare("SELECT COUNT(*) AS total FROM portway_knowledge WHERE approval_status = 'approved' AND rag_enabled = 1 AND review_due_at GLOB '????-??-??T??:??:??Z' AND strftime('%Y-%m-%dT%H:%M:%SZ', julianday(review_due_at)) = review_due_at AND julianday(review_due_at) > julianday('now') AND EXISTS (SELECT 1 FROM pw_knowledge_review_events e WHERE e.transition_id = portway_knowledge.last_review_transition_id AND e.knowledge_id = portway_knowledge.id AND e.workspace_id = portway_knowledge.workspace_id AND e.zone_key = portway_knowledge.zone_key AND e.action = 'approved' AND e.to_status = 'approved' AND e.rag_enabled = 1 AND e.record_version = portway_knowledge.review_version) AND source_url LIKE 'https://%' AND trim(body) <> ''").first();
           ragEligible = Number(row.total);
           checks.d1 = Number.isSafeInteger(ragEligible) && ragEligible >= 0 ? "ok" : "failed";
         } catch { checks.d1 = "failed"; }
