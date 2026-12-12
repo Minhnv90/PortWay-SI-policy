@@ -63,13 +63,17 @@ export async function POST(req: Request) {
       : Response.json({ answer: result.answer });
   }
   // Explicit opt-in only. The Worker RAG endpoint requires enterprise identity and zone scope.
+  // Both the same-origin CRM/RFQ proxy and the scoped RAG bridge target the
+  // same dedicated staging Worker by default. An explicit chat origin may
+  // override it, but is not a second mandatory deployment variable.
+  const workerChatOrigin = process.env.PORTWAY_WORKER_CHAT_ORIGIN || process.env.PORTWAY_API_ORIGIN;
   const hasWorkspaceScope = Boolean(parsed.data.workspace_id || parsed.data.zone_key);
-  if (hasWorkspaceScope && !process.env.PORTWAY_WORKER_CHAT_ORIGIN) {
+  if (hasWorkspaceScope && !workerChatOrigin) {
     return fail("worker_rag_not_configured", 503);
   }
-  if (process.env.PORTWAY_WORKER_CHAT_ORIGIN) {
+  if (workerChatOrigin) {
     try {
-      const url = new URL(process.env.PORTWAY_WORKER_CHAT_ORIGIN);
+      const url = new URL(workerChatOrigin);
       if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) return fail("generation_failed", 502);
       const workspaceId = parsed.data.workspace_id;
       const zoneKey = parsed.data.zone_key;
