@@ -22,12 +22,17 @@ async function accessToken(subject="user-a"){
 }
 function d1(db){
   return {
-    prepare(sql){return{bind(...params){return{
-      sql,params,
-      async run(){const result=db.prepare(sql).run(...params);return{meta:{changes:Number(result.changes||0)}}},
-      async first(){return db.prepare(sql).get(...params)||null},
-      async all(){return{results:db.prepare(sql).all(...params)}}
-    }}}},
+    prepare(sql){return{
+      async first(){return db.prepare(sql).get()||null},
+      async all(){return{results:db.prepare(sql).all()}},
+      async run(){const result=db.prepare(sql).run();return{meta:{changes:Number(result.changes||0)}}},
+      bind(...params){return{
+        sql,params,
+        async run(){const result=db.prepare(sql).run(...params);return{meta:{changes:Number(result.changes||0)}}},
+        async first(){return db.prepare(sql).get(...params)||null},
+        async all(){return{results:db.prepare(sql).all(...params)}}
+      }}
+    }},
     async batch(items){
       db.exec("BEGIN");
       try{
@@ -38,7 +43,7 @@ function d1(db){
     }
   };
 }
-const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_knowledge_review_cas.sql","0006_workspace_zone_reviewers.sql"];
+const migrations=["0001_knowledge.sql","0002_commercial_workspace.sql","0003_trade_evidence.sql","0004_workspace_zone_guardrails.sql","0005_knowledge_review_cas.sql","0006_workspace_zone_reviewers.sql","0007_workspace_crm_rfq.sql"];
 function setupDb(){
   const db=new DatabaseSync(":memory:");
   for(const file of migrations)db.exec(readFileSync(new URL("../migrations/"+file,import.meta.url),"utf8"));
@@ -54,12 +59,37 @@ const makeEnv=adapter=>({
   ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:adapter,
   PI_APP_NETWORK:"testnet",PI_APP_ID:"portway-testnet-app",PI_APP_ORIGIN:origin,
   KNOWLEDGE_ADMIN_TOKEN:"admin-secret-not-for-client",KNOWLEDGE_ADMIN_ID:"ingester-A",
-  MCP_READ_TOKEN:"mcp-read-token",
+  MCP_READ_TOKEN:"mcp-read-token", MEMORY_KV:{get:async()=>null},
   AI_MODEL:"test-model",AI:{run:async()=>({response:"Neutral research response.",usage:{prompt_tokens:1,completion_tokens:2,total_tokens:3}})}
 });
 const request=(path,token,method="GET",body=null,extra={})=>new Request(origin+path,{
   method,headers:{Origin:origin,...(token?{"Cf-Access-Jwt-Assertion":token}:{}),...(body!==null?{"Content-Type":"application/json"}:{}),...extra},
   body:body===null?undefined:JSON.stringify(body)
+});
+
+test("Storage diagnostics counts only currently audited RAG-eligible records", async () => {
+  let capturedSql = "";
+  const env = {
+    ALLOWED_ORIGINS: origin,
+    MCP_READ_TOKEN: "mcp-read-token",
+    KNOWLEDGE_DB: {
+      prepare(sql) {
+        capturedSql = sql;
+        return { first: async () => ({ total: 3 }) };
+      }
+    },
+    MEMORY_KV: { get: async () => null }
+  };
+  const response = await worker.fetch(request("/api/diagnostics/storage", null, "GET", null, {
+    Authorization: "Bearer mcp-read-token"
+  }), env, {});
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).rag_eligible, 3);
+  assert.match(capturedSql, /rag_enabled = 1/);
+  assert.match(capturedSql, /review_due_at GLOB/);
+  assert.match(capturedSql, /julianday\(review_due_at\) > julianday\('now'\)/);
+  assert.match(capturedSql, /EXISTS \(SELECT 1 FROM pw_knowledge_review_events/);
+  assert.match(capturedSql, /e\.record_version = portway_knowledge\.review_version/);
 });
 
 test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and review lifecycle",async()=>{
@@ -121,7 +151,7 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal(directApproval.status,403);
 
     const submitted=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
-      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep record",body:"Evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review"}
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep record",body:"Evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review",review_due_at:"2099-12-31T23:59:59Z"}
     },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
     assert.equal(submitted.status,200);
     const stored=db.prepare("SELECT approval_status,rag_enabled,created_by FROM portway_knowledge WHERE id='k1'").get();
@@ -164,7 +194,7 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal((await approved.json()).rag_enabled,true);
     const beforeResubmit=db.prepare("SELECT reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
     const resubmitted=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
-      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep updated record",body:"Updated evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review"}
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep updated record",body:"Updated evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review",review_due_at:"2099-12-31T23:59:59Z"}
     },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
     assert.equal(resubmitted.status,200);
     const afterResubmit=db.prepare("SELECT approval_status,rag_enabled,reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
@@ -220,7 +250,7 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
       action:"save",consent:true,workspace_id:"w1",zone_key:"zone-a",preferences:{language:"vi"}
     },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
     assert.equal(saved.status,200);
-    assert.ok(memoryData.has("portway:preferences:v2:w1:zone-a:pi-user-1"));
+    assert.ok(memoryData.has("portway:preferences:v3:w1:zone-a:user-a"));
     const readOtherZone=await worker.fetch(request("/api/memory",token,"POST",{
       action:"read",consent:true,workspace_id:"w1",zone_key:"zone-b"
     },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
@@ -233,4 +263,40 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     globalThis.fetch=originalFetch;
     db.close();
   }
+});
+
+test("PORTWAY readiness verifies every workspace, review, CRM/RFQ table and required admin/MCP configuration", async () => {
+  const {db,adapter}=setupDb();
+  try {
+    const env=makeEnv(adapter);
+    const response=await worker.fetch(request("/api/status",null),env,{});
+    assert.equal(response.status,200);
+    const status=await response.json();
+    assert.equal(status.ready,true);
+    assert.equal(status.checks.d1_core_schema,true);
+    assert.equal(status.checks.d1_review_audit_schema,true);
+    assert.equal(status.checks.d1_crm_rfq_schema,true);
+    assert.equal(status.checks.knowledge_ingest_configured,true);
+    assert.equal(status.checks.knowledge_review_configured,true);
+    assert.equal(status.checks.mcp_read_configured,true);
+    assert.equal(status.checks.memory_kv_read,true);
+  } finally { db.close(); }
+});
+
+test("PORTWAY readiness fails closed when a CRM table or reviewer grant schema is missing", async () => {
+  const {db,adapter}=setupDb();
+  try {
+    const brokenDb={prepare(sql){if(sql.includes("pw_lead_opportunities"))throw new Error("missing CRM table");return adapter.prepare(sql);}};
+    const env=makeEnv(brokenDb);
+    const response=await worker.fetch(request("/api/status",null),env,{});
+    const status=await response.json();
+    assert.equal(status.ready,false);
+    assert.equal(status.d1_crm_rfq_schema_ready,false);
+    assert.equal(status.checks.d1_core_schema,true);
+    const noReviewerGrantDb={prepare(sql){if(sql.includes("pw_workspace_zone_reviewers"))throw new Error("missing reviewer grant table");return adapter.prepare(sql);}};
+    const noReviewer=await worker.fetch(request("/api/status",null),{...env,KNOWLEDGE_DB:noReviewerGrantDb},{});
+    const missing=await noReviewer.json();
+    assert.equal(missing.ready,false);
+    assert.equal(missing.d1_core_schema_ready,false);
+  } finally { db.close(); }
 });

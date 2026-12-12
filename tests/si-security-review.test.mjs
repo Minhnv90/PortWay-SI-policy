@@ -47,9 +47,9 @@ test('RAG uses bound parameters and approved HTTPS nonempty source filters',asyn
 test('storage diagnostics read only and fail closed',async()=>{const request=(token='test-read-token')=>new Request('https://worker.example/api/diagnostics/storage',{headers:{Origin:'https://example.com',Authorization:'Bearer '+token}});const protectedEnv={...env,MCP_READ_TOKEN:'test-read-token'};const db={prepare:()=>({first:async()=>({total:2})})};const kv={get:async()=>null,put:async()=>assert.fail('Unexpected write'),delete:async()=>assert.fail('Unexpected delete')};assert.equal((await worker.fetch(request('wrong'),{...protectedEnv,KNOWLEDGE_DB:{prepare:()=>assert.fail('Unauthorized read')}},{})).status,401);assert.equal((await worker.fetch(request(),env,{})).status,401);const good=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:kv},{});assert.equal(good.status,200);assert.equal((await good.json()).rag_eligible,2);const missing=await worker.fetch(request(),protectedEnv,{});assert.equal(missing.status,503);const failed=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:{get:async()=>{throw Error('outage')}}},{});assert.equal(failed.status,503);});
 
 import {preferenceMemory,memoryContext} from "../modules/memory.mjs";
-test("PORTWAY memory isolation consent TTL and outage",async()=>{const data=new Map();const env={MEMORY_KV:{get:async k=>data.get(k),put:async(k,v,o)=>{assert.equal(o.expirationTtl,2592000);data.set(k,JSON.parse(v));},delete:async k=>data.delete(k)}};await assert.rejects(preferenceMemory(env,"a",{action:"save",preferences:{language:"vi"}}));await preferenceMemory(env,"a",{action:"save",consent:true,preferences:{language:"vi"}});assert.deepEqual((await preferenceMemory(env,"b",{action:"read",consent:true})).preferences,{});await preferenceMemory(env,"a",{action:"save",consent:true,preferences:{language:"en"},workspace_id:"w1",zone_key:"zone-a"});assert.deepEqual((await preferenceMemory(env,"a",{action:"read",consent:true,workspace_id:"w1",zone_key:"zone-b"})).preferences,{});assert.deepEqual((await preferenceMemory(env,"a",{action:"read",consent:true,workspace_id:"w1",zone_key:"zone-a"})).preferences,{language:"en"});await assert.rejects(preferenceMemory(env,"a",{action:"save",consent:true,preferences:{secret:"x"}}));const req=new Request("https://example.com",{headers:{Authorization:"Bearer example-token-long-enough"}});const identity=async()=>Response.json({uid:"a"});assert.match(await memoryContext(req,env,true,identity),/language/);assert.equal(await memoryContext(req,env,false,identity),"");assert.equal(await memoryContext(req,env,true,async()=>{throw Error("offline")}),"");assert.equal(await memoryContext(req,env,true,async()=>new Response("",{status:401})),"");assert.equal(await memoryContext(req,{MEMORY_KV:{get:async()=>{throw Error("offline")}}},true,identity),"");await preferenceMemory(env,"a",{action:"delete"});assert.equal(await memoryContext(req,env,true,identity),"");});
+test("PORTWAY Memory isolates verified Access identities, requires consent, and fails closed",async()=>{const data=new Map();const env={MEMORY_KV:{get:async k=>data.get(k),put:async(k,v,o)=>{assert.equal(o.expirationTtl,2592000);data.set(k,JSON.parse(v));},delete:async k=>data.delete(k)}};const scope={workspace_id:"w1",zone_key:"zone-a"};await assert.rejects(preferenceMemory(env,"",{action:"save",consent:true,...scope,preferences:{language:"vi"}}));await assert.rejects(preferenceMemory(env,"access-a",{action:"save",...scope,preferences:{language:"vi"}}));await preferenceMemory(env,"access-a",{action:"save",consent:true,...scope,preferences:{language:"vi"}});await preferenceMemory(env,"access-b",{action:"save",consent:true,...scope,preferences:{language:"en"}});assert.deepEqual((await preferenceMemory(env,"access-a",{action:"read",consent:true,...scope})).preferences,{language:"vi"});assert.deepEqual((await preferenceMemory(env,"access-b",{action:"read",consent:true,...scope})).preferences,{language:"en"});await assert.rejects(preferenceMemory(env,"access-a",{action:"save",consent:true,...scope,preferences:{secret:"x"}}));assert.match(await memoryContext(env,true,scope,"access-a"),/language/);assert.equal(await memoryContext(env,false,scope,"access-a"),"");assert.equal(await memoryContext(env,true,scope,""),"");await preferenceMemory(env,"access-a",{action:"delete",...scope});assert.equal(await memoryContext(env,true,scope,"access-a"),"");await assert.rejects(preferenceMemory({MEMORY_KV:{get:async()=>{throw Error("offline")}}},"access-a",{action:"read",consent:true,...scope}));});
 
-test("Chat only receives consented verified preferences",async()=>{const original=globalThis.fetch;let identityCalls=0,reads=0,prompt="";try{globalThis.fetch=async()=>{identityCalls++;return Response.json({uid:"test-user"});};const e={...env,MEMORY_KV:{get:async k=>{reads++;assert.equal(k,"portway:preferences:v2:w1:zone-a:test-user");return {language:"en"};}},AI:{run:async(m,p)=>{prompt=p.messages[0].content;return {response:"OK"};}}};const chat=async(consent,token=true)=>worker.fetch(req("/api/research-assist",JSON.stringify({question:"Logistics",memoryConsent:consent}),token?{Authorization:"Bearer synthetic-token-long-enough"}:{}),e,{});assert.equal((await chat(false)).status,200);assert.equal(identityCalls,0);assert.equal(reads,0);assert.doesNotMatch(prompt,/"language":"en"/);assert.equal((await chat(true,false)).status,200);assert.equal(reads,0);assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.match(prompt,/"language":"en"/);globalThis.fetch=async()=>new Response("",{status:401});assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.doesNotMatch(prompt,/"language":"en"/);}finally{globalThis.fetch=original;}});
+test("Chat receives Memory only with per-request consent and verified Access subject",async()=>{let reads=0,prompt="";const e={...env,MEMORY_KV:{get:async k=>{reads++;assert.equal(k,"portway:preferences:v3:w1:zone-a:user-a");return {language:"en"};}},AI:{run:async(m,p)=>{prompt=p.messages[0].content;return {response:"OK"};}}};const chat=consent=>worker.fetch(req("/api/research-assist",JSON.stringify({question:"Logistics",memoryConsent:consent})),e,{});assert.equal((await chat(false)).status,200);assert.equal(reads,0);assert.doesNotMatch(prompt,/"language":"en"/);assert.equal((await chat(true)).status,200);assert.equal(reads,1);assert.match(prompt,/"language":"en"/);});
 
 test('GET diagnostics preflight permits authorization',async()=>{const r=await worker.fetch(new Request('https://worker.example/api/diagnostics/storage',{method:'OPTIONS',headers:{Origin:'https://example.com','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'authorization'}}),env,{});assert.equal(r.status,204);assert.match(r.headers.get('Access-Control-Allow-Methods'),/GET/);assert.match(r.headers.get('Access-Control-Allow-Headers'),/Authorization/i);});
 
@@ -112,21 +112,23 @@ import { readFileSync } from 'node:fs';
 test('RAG executes actual PORTWAY workspace-zone schema and returns only approved scoped WTO source', async () => {
   const db = new DatabaseSync(':memory:');
   try {
-    for (const migration of ['0001_knowledge.sql','0002_commercial_workspace.sql','0003_trade_evidence.sql','0004_workspace_zone_guardrails.sql']) {
+    for (const migration of ['0001_knowledge.sql','0002_commercial_workspace.sql','0003_trade_evidence.sql','0004_workspace_zone_guardrails.sql','0005_knowledge_review_cas.sql','0006_workspace_zone_reviewers.sql']) {
       db.exec(readFileSync(new URL('../migrations/'+migration, import.meta.url), 'utf8'));
     }
     db.prepare("INSERT INTO pw_workspaces(id,display_name,owner_subject) VALUES('w1','Workspace','user-a')").run();
     db.prepare("INSERT INTO pw_workspace_members(workspace_id,member_subject,identity_provider,role,status) VALUES('w1','user-a','cloudflare_access','owner','active')").run();
     db.prepare("INSERT INTO pw_workspace_zones(workspace_id,zone_key,display_name) VALUES('w1','zone-a','Zone A'),('w1','zone-b','Zone B')").run();
     db.prepare("INSERT INTO pw_workspace_zone_members(workspace_id,zone_key,member_subject,identity_provider,role,status) VALUES('w1','zone-a','user-a','cloudflare_access','owner','active')").run();
-    const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,entities,approval_status,rag_enabled,evidence_status,modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    const insert = db.prepare('INSERT INTO portway_knowledge (id,workspace_id,zone_key,title,body,source_title,source_organization,source_url,entities,approval_status,rag_enabled,evidence_status,modified_at,review_due_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     const source = ['Trade Facilitation Agreement', 'World Trade Organization', 'https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm'];
-    insert.run('P101','w1','zone-a','Hiệp định Thuận lợi hóa Thương mại','Hồ sơ tham chiếu tổng hợp.','Trade Facilitation Agreement','World Trade Organization',source[2],'WTO Tổ chức Thương mại Thế giới','approved',1,'unknown','2026-11-01');
-    insert.run('draft','w1','zone-a','Mục chưa duyệt','WTO logistics draft',source[0],source[1],source[2],'WTO','draft',0,'unknown','2026-11-28');
-    insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','WTO','approved',1,'unknown','2026-11-28');
-    insert.run('blank','w1','zone-a','Mục trống','   ',...source,'WTO','approved',1,'unknown','2026-11-28');
-    insert.run('generic','w1','zone-a','Port logistics','Thông tin logistics.','Logistics data','Other publisher','https://example.invalid/port','logistics','approved',1,'unknown','2026-11-28');
-    insert.run('foreign','w1','zone-b','Foreign logistics','WTO other zone',...source,'WTO','approved',1,'unknown','2026-11-28');
+    insert.run('P101','w1','zone-a','Hiệp định Thuận lợi hóa Thương mại','Hồ sơ tham chiếu tổng hợp.','Trade Facilitation Agreement','World Trade Organization',source[2],'WTO Tổ chức Thương mại Thế giới','approved',1,'unknown','2026-11-01','2099-12-31T23:59:59Z');
+    db.prepare("UPDATE portway_knowledge SET review_version=2,last_review_transition_id='p101-approved' WHERE id='P101'").run();
+    db.prepare("INSERT INTO pw_knowledge_review_events (id,knowledge_id,workspace_id,zone_key,actor_id,reviewer_id,review_version,action,reason,from_status,to_status,record_version,transition_id,rag_enabled) VALUES ('event-p101','P101','w1','zone-a','user-a','user-a',2,'approved','verified source','needs_review','approved',2,'p101-approved',1)").run();
+    insert.run('draft','w1','zone-a','Mục chưa duyệt','WTO logistics draft',source[0],source[1],source[2],'WTO','draft',0,'unknown','2026-11-28','2099-12-31T23:59:59Z');
+    insert.run('insecure','w1','zone-a','Mục nguồn không an toàn','WTO logistics insecure',source[0],source[1],'http://example.invalid/wto','WTO','approved',1,'unknown','2026-11-28','2099-12-31T23:59:59Z');
+    insert.run('blank','w1','zone-a','Mục trống','   ',...source,'WTO','approved',1,'unknown','2026-11-28','2099-12-31T23:59:59Z');
+    insert.run('generic','w1','zone-a','Port logistics','Thông tin logistics.','Logistics data','Other publisher','https://example.invalid/port','logistics','approved',1,'unknown','2026-11-28','2099-12-31T23:59:59Z');
+    insert.run('foreign','w1','zone-b','Foreign logistics','WTO other zone',...source,'WTO','approved',1,'unknown','2026-11-28','2099-12-31T23:59:59Z');
     const d1 = { prepare: sql => ({ bind: (...params) => ({
       all: async () => ({ results: db.prepare(sql).all(...params) }),
       first: async () => db.prepare(sql).get(...params) || null
@@ -140,7 +142,7 @@ test('RAG executes actual PORTWAY workspace-zone schema and returns only approve
       const found=await query(q);assert.deepEqual(found.map(x=>x.id),['P101'],q);
       assert.equal(found[0].evidence_status,'unknown');
     }
-    assert.deepEqual((await query('logistics WTO')).map(x=>x.id),['generic','P101']);
+    assert.deepEqual((await query('logistics WTO')).map(x=>x.id),['P101']); // legacy approved row without current audit stays excluded
     assert.deepEqual((await query('wtoexample')).map(x=>x.id),[]);
   } finally { db.close(); }
 });
@@ -188,26 +190,4 @@ test('Pi verification distinguishes explicit upstream rejection, outage, and inv
 });
 
 
-test('redirected Pi identity cannot read Memory or add preferences to chat', async () => {
-  const original = globalThis.fetch;
-  let upstreamCalls = 0;
-  let kvCalls = 0;
-  const headers = {Authorization:'Bearer synthetic-opaque-not-real'};
-  const e = {...env, MEMORY_KV:{get:async()=>{kvCalls++;throw Error('unexpected KV read');}}};
-  try {
-    globalThis.fetch = async (url, options) => {
-      assert.equal(url, 'https://api.minepi.com/v2/me');
-      assert.equal(options.redirect, 'manual');
-      upstreamCalls++;
-      return new Response('', {status:307, headers:{Location:'https://redirect.test/private'}});
-    };
-    const read = await worker.fetch(req('/api/memory', '{"action":"read","consent":true}', headers),e,{});
-    assert.equal(read.status, 502);
-    assert.equal(read.headers.get('cache-control'), 'no-store');
-    assert.equal(await memoryContext(req('/api/research-assist','{}',headers),e,true), '');
-    assert.equal(upstreamCalls,2);
-    assert.equal(kvCalls,0);
-  } finally {
-    globalThis.fetch = original;
-  }
-});
+test('Memory API uses verified Web2 Access identity without requiring a Pi bearer token', async () => { let reads=0; const e={...env,MEMORY_KV:{get:async()=>{reads++;return null;},put:async()=>{},delete:async()=>{}}}; const response=await worker.fetch(req('/api/memory','{"action":"read","consent":true}'),e,{}); assert.equal(response.status,200); assert.deepEqual(await response.json(),{preferences:{}}); assert.equal(reads,1); const denied=new Request('https://worker.example/api/memory',{method:'POST',headers:{Origin:'https://example.com','Content-Type':'application/json'},body:JSON.stringify({action:'read',consent:true,workspace_id:'w1',zone_key:'zone-a'})}); assert.equal((await worker.fetch(denied,e,{})).status,401); });
