@@ -605,6 +605,10 @@ export default {
           checks.d1_core_schema = true;
         } catch { checks.d1_core_schema = false; }
         try {
+          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_knowledge_review_events LIMIT 1").first();
+          checks.d1_review_audit_schema = true;
+        } catch { checks.d1_review_audit_schema = false; }
+        try {
           await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_rfqs LIMIT 1").first();
           await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_quotes LIMIT 1").first();
           checks.d1_crm_rfq_schema = true;
