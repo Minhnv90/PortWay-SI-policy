@@ -245,7 +245,7 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
       action:"save",consent:true,workspace_id:"w1",zone_key:"zone-a",preferences:{language:"vi"}
     },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
     assert.equal(saved.status,200);
-    assert.ok(memoryData.has("portway:preferences:v2:w1:zone-a:pi-user-1"));
+    assert.ok(memoryData.has("portway:preferences:v3:w1:zone-a:user-a"));
     const readOtherZone=await worker.fetch(request("/api/memory",token,"POST",{
       action:"read",consent:true,workspace_id:"w1",zone_key:"zone-b"
     },{Authorization:"Bearer "+"x".repeat(32)}),memoryEnv,{});
