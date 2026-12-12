@@ -146,7 +146,7 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal(directApproval.status,403);
 
     const submitted=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
-      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep record",body:"Evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review"}
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep record",body:"Evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review",review_due_at:"2099-12-31T23:59:59Z"}
     },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
     assert.equal(submitted.status,200);
     const stored=db.prepare("SELECT approval_status,rag_enabled,created_by FROM portway_knowledge WHERE id='k1'").get();
@@ -189,7 +189,7 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal((await approved.json()).rag_enabled,true);
     const beforeResubmit=db.prepare("SELECT reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
     const resubmitted=await worker.fetch(request("/api/admin/knowledge/upsert",null,"POST",{
-      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep updated record",body:"Updated evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review"}
+      record:{id:"k1",workspace_id:"w1",zone_key:"zone-a",title:"Cai Mep updated record",body:"Updated evidence about logistics Cai Mep",source_url:"https://example.com/source",approval_status:"needs_review",review_due_at:"2099-12-31T23:59:59Z"}
     },{Authorization:"Bearer admin-secret-not-for-client"}),env,{});
     assert.equal(resubmitted.status,200);
     const afterResubmit=db.prepare("SELECT approval_status,rag_enabled,reviewed_by,reviewed_at FROM portway_knowledge WHERE id='k1'").get();
