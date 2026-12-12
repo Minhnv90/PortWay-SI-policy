@@ -581,16 +581,29 @@ export default {
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/api/status")) {
       const aiConfigured = Boolean(typeof env.AI?.run === "function" && env.AI_MODEL);
       const accessConfigured = Boolean(env.ACCESS_ISSUER && env.ACCESS_AUD);
+      const knowledgeIngestConfigured = Boolean(env.KNOWLEDGE_ADMIN_TOKEN && env.KNOWLEDGE_ADMIN_ID);
+      const knowledgeReviewConfigured = Boolean(
+        env.KNOWLEDGE_REVIEWER_TOKEN && env.KNOWLEDGE_REVIEWER_ID && env.KNOWLEDGE_ADMIN_ID &&
+        env.KNOWLEDGE_REVIEWER_ID !== env.KNOWLEDGE_ADMIN_ID &&
+        env.KNOWLEDGE_REVIEWER_TOKEN !== env.KNOWLEDGE_ADMIN_TOKEN
+      );
+      const mcpReadConfigured = Boolean(env.MCP_READ_TOKEN);
       const missingConfig = [
         typeof env.AI?.run === "function" ? null : "AI",
         env.AI_MODEL ? null : "AI_MODEL",
         accessConfigured ? null : "ACCESS_ISSUER/ACCESS_AUD",
         env.KNOWLEDGE_DB ? null : "KNOWLEDGE_DB",
-        env.MEMORY_KV ? null : "MEMORY_KV"
+        env.MEMORY_KV ? null : "MEMORY_KV",
+        knowledgeIngestConfigured ? null : "KNOWLEDGE_ADMIN_TOKEN/KNOWLEDGE_ADMIN_ID",
+        knowledgeReviewConfigured ? null : "KNOWLEDGE_REVIEWER_TOKEN/KNOWLEDGE_REVIEWER_ID (distinct from admin)",
+        mcpReadConfigured ? null : "MCP_READ_TOKEN"
       ].filter(Boolean);
       const checks = {
         ai: aiConfigured,
         cloudflare_access_configured: accessConfigured,
+        knowledge_ingest_configured: knowledgeIngestConfigured,
+        knowledge_review_configured: knowledgeReviewConfigured,
+        mcp_read_configured: mcpReadConfigured,
         d1_binding: Boolean(env.KNOWLEDGE_DB),
         d1_core_schema: false,
         d1_review_audit_schema: false,
@@ -600,8 +613,9 @@ export default {
       };
       if (env.KNOWLEDGE_DB) {
         try {
-          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_workspace_zones LIMIT 1").first();
-          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM portway_knowledge LIMIT 1").first();
+          for (const table of ["pw_workspaces", "pw_workspace_members", "pw_workspace_zones", "pw_workspace_zone_members", "portway_knowledge"]) {
+            await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM " + table + " LIMIT 1").first();
+          }
           checks.d1_core_schema = true;
         } catch { checks.d1_core_schema = false; }
         try {
@@ -609,8 +623,9 @@ export default {
           checks.d1_review_audit_schema = true;
         } catch { checks.d1_review_audit_schema = false; }
         try {
-          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_rfqs LIMIT 1").first();
-          await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM pw_quotes LIMIT 1").first();
+          for (const table of ["pw_organizations", "pw_lead_opportunities", "pw_audit_events", "pw_rfqs", "pw_rfq_items", "pw_quotes", "pw_quote_items"]) {
+            await env.KNOWLEDGE_DB.prepare("SELECT 1 FROM " + table + " LIMIT 1").first();
+          }
           checks.d1_crm_rfq_schema = true;
         } catch { checks.d1_crm_rfq_schema = false; }
       }
@@ -620,10 +635,13 @@ export default {
           checks.memory_kv_read = true;
         } catch { checks.memory_kv_read = false; }
       }
-      const ready = aiConfigured && accessConfigured && checks.d1_core_schema && checks.d1_review_audit_schema && checks.d1_crm_rfq_schema && checks.memory_kv_read;
+      const ready = aiConfigured && accessConfigured && knowledgeIngestConfigured && knowledgeReviewConfigured && mcpReadConfigured &&
+        checks.d1_core_schema && checks.d1_review_audit_schema && checks.d1_crm_rfq_schema && checks.memory_kv_read;
       return Response.json({
         service: "PortWay SI", status: "online", build_marker: "portway-pr54-rag-date-validation-20261212", release: "portway-cas-validation-v1",
         ready, ai_configured: aiConfigured, access_configured: accessConfigured,
+        knowledge_ingest_configured: knowledgeIngestConfigured, knowledge_review_configured: knowledgeReviewConfigured,
+        mcp_read_configured: mcpReadConfigured,
         d1_configured: Boolean(env.KNOWLEDGE_DB), d1_core_schema_ready: checks.d1_core_schema,
         d1_review_audit_schema_ready: checks.d1_review_audit_schema, d1_crm_rfq_schema_ready: checks.d1_crm_rfq_schema, memory_kv_configured: Boolean(env.MEMORY_KV),
         memory_kv_readable: checks.memory_kv_read, checks, missing_config: missingConfig,
