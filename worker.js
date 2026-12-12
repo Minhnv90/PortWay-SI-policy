@@ -593,6 +593,7 @@ export default {
         cloudflare_access_configured: accessConfigured,
         d1_binding: Boolean(env.KNOWLEDGE_DB),
         d1_core_schema: false,
+        d1_review_audit_schema: false,
         d1_crm_rfq_schema: false,
         memory_kv_binding: Boolean(env.MEMORY_KV),
         memory_kv_read: false
@@ -615,12 +616,12 @@ export default {
           checks.memory_kv_read = true;
         } catch { checks.memory_kv_read = false; }
       }
-      const ready = aiConfigured && accessConfigured && checks.d1_core_schema && checks.d1_crm_rfq_schema && checks.memory_kv_read;
+      const ready = aiConfigured && accessConfigured && checks.d1_core_schema && checks.d1_review_audit_schema && checks.d1_crm_rfq_schema && checks.memory_kv_read;
       return Response.json({
         service: "PortWay SI", status: "online", build_marker: "portway-pr43-5ab122c", release: "portway-cas-validation-v1",
         ready, ai_configured: aiConfigured, access_configured: accessConfigured,
         d1_configured: Boolean(env.KNOWLEDGE_DB), d1_core_schema_ready: checks.d1_core_schema,
-        d1_crm_rfq_schema_ready: checks.d1_crm_rfq_schema, memory_kv_configured: Boolean(env.MEMORY_KV),
+        d1_review_audit_schema_ready: checks.d1_review_audit_schema, d1_crm_rfq_schema_ready: checks.d1_crm_rfq_schema, memory_kv_configured: Boolean(env.MEMORY_KV),
         memory_kv_readable: checks.memory_kv_read, checks, missing_config: missingConfig,
         note: "Read-only dependency checks; authenticated Access flow, AI inference, Cron and browser E2E are not tested."
       }, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
