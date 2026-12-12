@@ -62,6 +62,31 @@ const request=(path,token,method="GET",body=null,extra={})=>new Request(origin+p
   body:body===null?undefined:JSON.stringify(body)
 });
 
+test("Storage diagnostics counts only currently audited RAG-eligible records", async () => {
+  let capturedSql = "";
+  const env = {
+    ALLOWED_ORIGINS: origin,
+    MCP_READ_TOKEN: "mcp-read-token",
+    KNOWLEDGE_DB: {
+      prepare(sql) {
+        capturedSql = sql;
+        return { first: async () => ({ total: 3 }) };
+      }
+    },
+    MEMORY_KV: { get: async () => null }
+  };
+  const response = await worker.fetch(request("/api/diagnostics/storage", null, "GET", null, {
+    Authorization: "Bearer mcp-read-token"
+  }), env, {});
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).rag_eligible, 3);
+  assert.match(capturedSql, /rag_enabled = 1/);
+  assert.match(capturedSql, /review_due_at GLOB/);
+  assert.match(capturedSql, /julianday\(review_due_at\) > julianday\('now'\)/);
+  assert.match(capturedSql, /EXISTS \(SELECT 1 FROM pw_knowledge_review_events/);
+  assert.match(capturedSql, /e\.record_version = portway_knowledge\.review_version/);
+});
+
 test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and review lifecycle",async()=>{
   const {db,adapter}=setupDb();
   const originalFetch=globalThis.fetch;
