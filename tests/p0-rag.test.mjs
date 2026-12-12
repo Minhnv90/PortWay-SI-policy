@@ -141,7 +141,8 @@ test("research-assist uses verified workspace-zone RAG and preserves conservativ
 test("scoped PORTWAY chat fails closed instead of bypassing Worker RAG when the bridge is unconfigured", async () => {
   const route = await readFile(new URL("../frontend/app/api/chat/route.ts", import.meta.url), "utf8");
   assert.match(route, /const hasWorkspaceScope = Boolean\(parsed\.data\.workspace_id \|\| parsed\.data\.zone_key\)/);
-  assert.match(route, /if \(hasWorkspaceScope && !process\.env\.PORTWAY_WORKER_CHAT_ORIGIN\)[\s\S]*?worker_rag_not_configured/);
+  assert.match(route, /const workerChatOrigin = process\.env\.PORTWAY_WORKER_CHAT_ORIGIN \|\| process\.env\.PORTWAY_API_ORIGIN/);
+  assert.match(route, /if \(hasWorkspaceScope && !workerChatOrigin\)[\s\S]*?worker_rag_not_configured/);
   assert.match(route, /Cf-Access-Jwt-Assertion/);
   assert.match(route, /workspace_id: workspaceId, zone_key: zoneKey/);
 });
