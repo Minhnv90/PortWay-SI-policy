@@ -172,11 +172,13 @@ test("PortWay status performs read-only staging dependency and migration checks"
   assert.equal(status.ai_configured, true);
   assert.equal(status.access_configured, true);
   assert.equal(status.d1_core_schema_ready, true);
+  assert.equal(status.d1_review_audit_schema_ready, true);
   assert.equal(status.d1_crm_rfq_schema_ready, true);
   assert.equal(status.memory_kv_readable, true);
-  assert.equal(queried.length, 4);
+  assert.equal(queried.length, 5);
   assert.ok(queried.some(sql => sql.includes("pw_workspace_zones")));
   assert.ok(queried.some(sql => sql.includes("portway_knowledge")));
+  assert.ok(queried.some(sql => sql.includes("pw_knowledge_review_events")));
   assert.ok(queried.some(sql => sql.includes("pw_rfqs")));
   assert.ok(queried.some(sql => sql.includes("pw_quotes")));
   assert.equal(response.headers.get("cache-control"), "no-store");
@@ -195,6 +197,32 @@ test("PortWay status fails readiness closed when staging schemas or KV are unava
   const status = await response.json();
   assert.equal(status.ready, false);
   assert.equal(status.d1_core_schema_ready, false);
+  assert.equal(status.d1_review_audit_schema_ready, false);
   assert.equal(status.d1_crm_rfq_schema_ready, false);
   assert.equal(status.memory_kv_readable, false);
+});
+
+
+test("PortWay readiness fails when the RAG review audit table is missing", async () => {
+  const env = {
+    AI_MODEL: "test-model",
+    AI: { run: async () => ({ response: "unused" }) },
+    ACCESS_ISSUER: issuer,
+    ACCESS_AUD: audience,
+    KNOWLEDGE_DB: {
+      prepare(sql) {
+        return { first: async () => {
+          if (sql.includes("pw_knowledge_review_events")) throw new Error("review audit migration missing");
+          return { ok: 1 };
+        } };
+      }
+    },
+    MEMORY_KV: { get: async () => null }
+  };
+  const response = await worker.fetch(new Request("https://worker.example/api/status"), env, {});
+  const status = await response.json();
+  assert.equal(status.d1_core_schema_ready, true);
+  assert.equal(status.d1_review_audit_schema_ready, false);
+  assert.equal(status.d1_crm_rfq_schema_ready, true);
+  assert.equal(status.ready, false);
 });
