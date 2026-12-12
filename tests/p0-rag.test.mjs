@@ -181,7 +181,7 @@ test("PortWay status performs read-only staging dependency and migration checks"
   assert.equal(status.d1_review_audit_schema_ready, true);
   assert.equal(status.d1_crm_rfq_schema_ready, true);
   assert.equal(status.memory_kv_readable, true);
-  assert.equal(queried.length, 13);
+  assert.equal(queried.length, 14);
   assert.ok(queried.some(sql => sql.includes("pw_workspace_zones")));
   assert.ok(queried.some(sql => sql.includes("portway_knowledge")));
   assert.ok(queried.some(sql => sql.includes("pw_knowledge_review_events")));
