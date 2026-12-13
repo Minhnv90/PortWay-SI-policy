@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleRfq } from "../modules/rfq-api.mjs";
-import { env, token, withIdentity, fakeDb, request } from "./helpers/zone-integration-fixtures.mjs";
+import { env, token, withIdentity, fakeDb, request, headers } from "./helpers/zone-integration-fixtures.mjs";
 
 const get = (path, assertion) => request(path, "GET", assertion);
 const post = (path, assertion, body) => request(path, "POST", assertion, body);
@@ -139,7 +139,7 @@ test("RFQ rejects oversized streamed JSON and cancels the request body before bu
   });
   const req = new Request("https://worker.example/api/rfqs", {
     method: "POST",
-    headers: { ...((await import("./helpers/zone-integration-fixtures.mjs")).headers)(assertion), "Content-Type": "application/json" },
+    headers: { ...headers(assertion), "Content-Type": "application/json" },
     body,
     duplex: "half"
   });
