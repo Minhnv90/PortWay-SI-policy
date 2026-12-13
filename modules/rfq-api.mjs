@@ -14,9 +14,32 @@ async function parseBody(request, maxBytes = 24000) {
   if ((request.headers.get("Content-Type") || "").split(";", 1)[0].trim().toLowerCase() !== "application/json") {
     return { error: "JSON request required.", status: 415 };
   }
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > maxBytes) return { error: "Request too large.", status: 413 };
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+    return { error: "Request too large.", status: 413 };
+  }
+  const reader = request.body?.getReader();
+  if (!reader) return { error: "Invalid JSON.", status: 400 };
+  const chunks = [];
+  let size = 0;
   try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return { error: "Request too large.", status: 413 };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const body = JSON.parse(raw);
     return body && typeof body === "object" && !Array.isArray(body)
       ? { body } : { error: "JSON object required.", status: 400 };
