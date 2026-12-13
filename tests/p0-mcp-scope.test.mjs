@@ -77,3 +77,35 @@ test("MCP tool advertisement is explicitly read-only", async () => {
   assert.equal(payload.result.tools[0].name, "search_knowledge");
   assert.equal(payload.result.tools[0].annotations.readOnlyHint, true);
 });
+
+
+test("MCP rejects oversized streamed JSON and cancels the body before unbounded buffering", async () => {
+  let chunks = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      if (chunks < 2) {
+        chunks += 1;
+        controller.enqueue(new Uint8Array(10 * 1024));
+      }
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  const request = new Request("https://worker.example/api/mcp", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer mcp-test-token",
+      Origin: origin,
+      "Content-Type": "application/json"
+    },
+    body,
+    duplex: "half"
+  });
+  const response = await knowledgeMcp(request, baseEnv, async () => {
+    throw new Error("oversized payload must not invoke search");
+  });
+  assert.equal(response.status, 413);
+  assert.equal(cancelled, true);
+});
