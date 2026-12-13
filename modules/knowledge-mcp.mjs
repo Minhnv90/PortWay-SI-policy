@@ -16,7 +16,7 @@ export async function knowledgeMcp(request, env, search) {
   try {
     const maxBytes = 16384;
     const declaredLength = request.headers.get("Content-Length");
-    if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+    if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
       return reply({ error: "Request too large" }, 413);
     }
     const reader = request.body?.getReader();
