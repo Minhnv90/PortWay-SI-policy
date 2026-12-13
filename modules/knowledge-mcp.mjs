@@ -14,9 +14,32 @@ export async function knowledgeMcp(request, env, search) {
   if (origin && !allowedOrigins.includes(origin)) return reply({ error: "Origin not allowed" }, 403);
   let payload;
   try {
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > 16384) return reply({ error: "Request too large" }, 413);
-    payload = JSON.parse(raw);
+    const maxBytes = 16384;
+    const declaredLength = request.headers.get("Content-Length");
+    if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+      return reply({ error: "Request too large" }, 413);
+    }
+    const reader = request.body?.getReader();
+    if (!reader) return reply({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
+    const chunks = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return reply({ error: "Request too large" }, 413);
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     return reply({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
   }
