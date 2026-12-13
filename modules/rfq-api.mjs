@@ -15,7 +15,7 @@ async function parseBody(request, maxBytes = 24000) {
     return { error: "JSON request required.", status: 415 };
   }
   const declaredLength = request.headers.get("Content-Length");
-  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
     return { error: "Request too large.", status: 413 };
   }
   const reader = request.body?.getReader();
