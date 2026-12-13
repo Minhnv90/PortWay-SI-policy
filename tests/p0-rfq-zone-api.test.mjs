@@ -122,3 +122,29 @@ test("RFQ rejects empty line items and unsupported methods", async () => withIde
   const unsupported = await call(request("/api/rfqs", "DELETE", await token()), db);
   assert.equal(unsupported.status, 405);
 }));
+
+
+test("RFQ rejects oversized streamed JSON and cancels the request body before buffering it", async () => withIdentity(async () => {
+  let pulls = 0;
+  let cancelled = false;
+  const assertion = await token();
+  const body = new ReadableStream({
+    pull(controller) {
+      pulls += 1;
+      controller.enqueue(new Uint8Array(16 * 1024));
+    },
+    cancel() {
+      cancelled = true;
+    }
+  });
+  const req = new Request("https://worker.example/api/rfqs", {
+    method: "POST",
+    headers: { ...((await import("./helpers/zone-integration-fixtures.mjs")).headers)(assertion), "Content-Type": "application/json" },
+    body,
+    duplex: "half"
+  });
+  const response = await call(req, fakeDb({ role: "sales" }));
+  assert.equal(response.status, 413);
+  assert.equal(cancelled, true);
+  assert.ok(pulls <= 2, "parser must stop reading as soon as the byte limit is exceeded");
+}));
