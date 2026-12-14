@@ -328,3 +328,36 @@ test("Worker rejects oversized JSON bodies before AI inference or knowledge look
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge").get().n,0);
   } finally { db.close(); }
 });
+
+test("Worker Memory rejects bodies above 2 KiB before Workspace lookup or KV access", async () => {
+  const {db,adapter}=setupDb();
+  const originalFetch=globalThis.fetch;
+  let kvReads=0;
+  let kvWrites=0;
+  globalThis.fetch=async url=>{
+    if(String(url)===issuer+"/cdn-cgi/access/certs")return Response.json({keys:[jwk]});
+    throw new Error("Unexpected upstream URL: "+url);
+  };
+  try {
+    const token=await accessToken();
+    const env={...makeEnv(adapter),MEMORY_KV:{
+      get:async()=>{kvReads+=1;return null;},
+      put:async()=>{kvWrites+=1;},
+      delete:async()=>{}
+    }};
+    const body=JSON.stringify({action:"save",consent:true,workspace_id:"w1",zone_key:"zone-a",preferences:{language:"x".repeat(3000)}});
+    const req=new Request(origin+"/api/memory",{
+      method:"POST",
+      headers:{Origin:origin,"Content-Type":"application/json","Cf-Access-Jwt-Assertion":token},
+      body
+    });
+    const response=await worker.fetch(req,env,{});
+    assert.equal(response.status,413);
+    assert.equal(kvReads,0);
+    assert.equal(kvWrites,0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_workspace_zone_members WHERE workspace_id='w1' AND zone_key='zone-a'").get().n,1);
+  } finally {
+    globalThis.fetch=originalFetch;
+    db.close();
+  }
+});
