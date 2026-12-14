@@ -11,11 +11,10 @@ test("bounded JSON reader parses valid JSON within byte budget", async () => {
   assert.deepEqual(result.value, { ok: true });
 });
 
-test("bounded JSON reader rejects declared oversized content before consuming body", async () => {
-  const request = {
-    headers: { get: name => name.toLowerCase() === "content-length" ? "1000" : null },
-    body: null
-  };
+test("bounded JSON reader rejects actual request bytes above the configured limit", async () => {
+  const request = new Request("https://example.test/api/chat", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payload: "x".repeat(256) })
+  });
   const result = await readBoundedJson(request, 128);
   assert.equal(result.ok, false);
   assert.equal(result.status, 413);
