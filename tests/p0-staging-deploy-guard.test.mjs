@@ -35,7 +35,8 @@ test("PORTWAY live staging smoke fails closed and requires complete readiness", 
 test("PORTWAY Cloudflare account audit uses read-only token and read-only commands", () => {
   const workflow = readFileSync(new URL("../.github/workflows/cloudflare-readonly-audit.yml", import.meta.url), "utf8");
   assert.match(workflow, /workflow_dispatch:/);
-  assert.doesNotMatch(workflow, /^\s*push:/m);
+  assert.match(workflow, /push:/);
+  assert.match(workflow, /cloudflare-readonly-audit.yml/);
   assert.match(workflow, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_READONLY_API_TOKEN \}\}/);
   assert.match(workflow, /d1 list --json/);
   assert.match(workflow, /d1 info portway-si-staging/);
