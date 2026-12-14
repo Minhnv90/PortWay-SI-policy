@@ -24,7 +24,7 @@ test("PORTWAY normal chat payload carries explicit workspace and zone scope", ()
 });
 
 test("PORTWAY live Worker bridge fails closed when selected scope or Access assertion is absent", () => {
-  assert.match(api, /const workerChatOrigin = process\.env\.PORTWAY_WORKER_CHAT_ORIGIN \|\| process\.env\.PORTWAY_API_ORIGIN/);
+  assert.match(api, /const workerChatOrigin = hasWorkspaceScope\s*\? \(process\.env\.PORTWAY_WORKER_CHAT_ORIGIN \|\| process\.env\.PORTWAY_API_ORIGIN\)/);
   assert.match(api, /if \(!workspaceId \|\| !zoneKey\) return fail\("workspace_scope_required", 400\)/);
   assert.match(api, /if \(!accessAssertion\) return fail\("enterprise_identity_required", 401\)/);
   assert.match(api, /Cf-Access-Jwt-Assertion/);
@@ -50,7 +50,14 @@ test("PORTWAY chat history is isolated by Workspace and case-sensitive Zone", ()
 });
 
 test("PORTWAY scoped chat uses the canonical staging API origin when no chat override is set", () => {
-  assert.match(api, /PORTWAY_WORKER_CHAT_ORIGIN \|\| process\.env\.PORTWAY_API_ORIGIN/);
+  assert.match(api, /workerChatOrigin = hasWorkspaceScope/);
   assert.match(api, /if \(hasWorkspaceScope && !workerChatOrigin\)/);
   assert.match(api, /new URL\(workerChatOrigin\)/);
+});
+
+test("PORTWAY standard Web2 chat stays on the AI Gateway when no Workspace/Zone is selected", () => {
+  assert.match(api, /const hasWorkspaceScope = Boolean\(parsed\.data\.workspace_id \|\| parsed\.data\.zone_key\)/);
+  assert.match(api, /const workerChatOrigin = hasWorkspaceScope\s*\?/);
+  assert.match(api, /if \(workerChatOrigin\) \{/);
+  assert.match(api, /if \(hasWorkspaceScope && !workerChatOrigin\)/);
 });
