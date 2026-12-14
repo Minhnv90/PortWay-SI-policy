@@ -9,7 +9,12 @@ test("knowledge upsert cannot approve a record", () => {
 });
 
 test("knowledge search remains restricted to approved HTTPS records with body", () => {
-  assert.match(worker, /WHERE approval_status = 'approved' AND source_url LIKE 'https:\/\/%' AND trim\(body\) <> ''/);
+  assert.match(worker, /approval_status = 'approved'/);
+  assert.match(worker, /rag_enabled = 1/);
+  assert.match(worker, /source_url LIKE 'https:\/\/%'/);
+  assert.match(worker, /trim\(body\) <> ''/);
+  assert.match(worker, /workspace_id = \? AND zone_key = \?/);
+  assert.match(worker, /pw_knowledge_review_events/);
 });
 
 test("MCP exposes only the read-only knowledge search tool", () => {
