@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { readBoundedJson, readBoundedRequestBytes } from "../frontend/lib/portway/bounded-request.mjs";
 
 test("bounded JSON reader parses valid JSON within byte budget", async () => {
@@ -50,4 +51,13 @@ test("bounded JSON reader rejects malformed UTF-8 and malformed JSON", async () 
   const utfResult = await readBoundedJson(invalidUtf8, 128);
   assert.equal(utfResult.ok, false);
   assert.equal(utfResult.status, 400);
+});
+
+test("chat API and same-origin Worker proxy use bounded readers rather than unbounded body buffering", () => {
+  const chat = readFileSync(new URL("../frontend/app/api/chat/route.ts", import.meta.url), "utf8");
+  const proxy = readFileSync(new URL("../frontend/lib/portway/worker-proxy.ts", import.meta.url), "utf8");
+  assert.match(chat, /readBoundedJson\(req, 64 \* 1024\)/);
+  assert.doesNotMatch(chat, /req\.json\(\)/);
+  assert.match(proxy, /readBoundedRequestBytes\(request, MAX_PROXY_BODY\)/);
+  assert.doesNotMatch(proxy, /request\.arrayBuffer\(\)/);
 });
