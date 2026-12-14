@@ -37,6 +37,7 @@ test("PORTWAY Cloudflare account audit uses read-only token and read-only comman
   assert.doesNotMatch(workflow, /^\s*push:/m);
   assert.match(workflow, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_READONLY_API_TOKEN \}\}/);
   assert.match(workflow, /d1 list --json/);
+  assert.match(workflow, /d1 info portway-si-staging/);
   assert.match(workflow, /kv namespace list/);
   assert.match(workflow, /d1 migrations list portway-si-staging --remote/);
   assert.match(workflow, /deployments list --name portway-si-staging/);
