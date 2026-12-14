@@ -15,7 +15,7 @@ async function readJson(request) {
   if ((request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase() !== "application/json") return { error: "JSON request required.", status: 415 };
   const maxBytes = MAX_BODY_BYTES;
   const declaredLength = request.headers.get("Content-Length");
-  if (declaredLength && /^\\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
     return { error: "Request too large.", status: 413 };
   }
   const reader = request.body?.getReader();
