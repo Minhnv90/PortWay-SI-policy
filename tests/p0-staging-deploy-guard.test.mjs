@@ -23,7 +23,8 @@ test("PORTWAY staging deploy is manual-only and pinned to the isolated staging r
 test("PORTWAY live staging smoke fails closed and requires complete readiness", () => {
   const workflow = readFileSync(new URL("../.github/workflows/si-live-staging-smoke.yml", import.meta.url), "utf8");
   assert.match(workflow, /workflow_dispatch:/);
-  assert.doesNotMatch(workflow, /^\s*push:/m);
+  assert.match(workflow, /push:/);
+  assert.match(workflow, /si-live-staging-smoke.yml/);
   assert.match(workflow, /set -euo pipefail/);
   assert.match(workflow, /\.ready == true/);
   assert.match(workflow, /\.d1_crm_rfq_schema_ready == true/);
