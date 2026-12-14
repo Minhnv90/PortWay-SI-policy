@@ -9,6 +9,9 @@ test("PORTWAY staging deploy is manual-only and pinned to the isolated staging r
   assert.doesNotMatch(workflow, /^\s*push:/m);
   assert.match(workflow, /environment: staging/);
   assert.match(workflow, /wranglerVersion: "4\.173\.1"/);
+  assert.match(workflow, /AI_MODEL = "@cf\\/google\\/gemma-4-26b-a4b-it"/);
+  assert.match(workflow, /crons = \["0 \\*\\/6 \\* \\* \\*"\]/);
+  assert.match(workflow, /compatibility_date = "2026-11-21"/);
   assert.match(workflow, /deploy --config wrangler\.toml/);
   assert.doesNotMatch(workflow, /d1 migrations apply|d1 execute/);
   assert.match(config, /^name = "portway-si-staging"$/m);
