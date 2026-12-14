@@ -16,3 +16,14 @@ test("PORTWAY staging deploy is manual-only and pinned to the isolated staging r
   assert.match(config, /^database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"$/m);
   assert.match(config, /^id = "6b09f0ac73b5454b8940b0b11ec5603f"$/m);
 });
+
+test("PORTWAY live staging smoke fails closed and requires complete readiness", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/si-live-staging-smoke.yml", import.meta.url), "utf8");
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^\s*push:/m);
+  assert.match(workflow, /set -euo pipefail/);
+  assert.match(workflow, /\.ready == true/);
+  assert.match(workflow, /\.d1_crm_rfq_schema_ready == true/);
+  assert.match(workflow, /\.memory_kv_readable == true/);
+  assert.match(workflow, /Authenticated inference is NOT TESTED/);
+});
