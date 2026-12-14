@@ -27,6 +27,10 @@ jobs:
           grep -Fx 'database_name = "portway-si-staging"' wrangler.toml
           grep -Fx 'database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"' wrangler.toml
           grep -Fx 'id = "6b09f0ac73b5454b8940b0b11ec5603f"' wrangler.toml
+          grep -Fx 'AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"' wrangler.toml
+          grep -Fx 'binding = "AI"' wrangler.toml
+          grep -Fx 'crons = ["0 */6 * * *"]' wrangler.toml
+          grep -Fx 'compatibility_date = "2026-11-21"' wrangler.toml
       - name: Validate staging credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
