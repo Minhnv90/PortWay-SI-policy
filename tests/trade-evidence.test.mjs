@@ -117,7 +117,7 @@ test("trade evidence cancels oversized streamed bodies at the configured byte li
     pull(controller) {
       if (emitted === 0) { controller.enqueue(new Uint8Array(8192)); emitted += 1; }
       else if (emitted === 1) { controller.enqueue(new Uint8Array(1)); emitted += 1; }
-      else controller.close();
+      // Keep the stream open so reader.cancel() is observable.
     },
     cancel() { cancelled = true; }
   });
