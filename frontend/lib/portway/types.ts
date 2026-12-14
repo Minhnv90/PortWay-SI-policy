@@ -75,6 +75,9 @@ export interface Conversation {
   title: string;
   updatedAt: number;
   messages: ChatMessage[];
+  /** Conversation history is isolated to the workspace and case-sensitive zone that created it. */
+  workspaceId?: string;
+  zoneKey?: string;
 }
 
 export function makeId(): string {

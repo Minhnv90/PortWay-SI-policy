@@ -1,0 +1,70 @@
+name: PORTWAY SI Cloudflare read-only audit
+
+on:
+  push:
+    branches:
+      - fix/portway-rag-date-validation-20261212
+    paths:
+      - ".github/workflows/cloudflare-readonly-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portway-si-cloudflare-readonly-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/portway-rag-date-validation-20261212
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate read-only Cloudflare credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_READONLY_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+      - name: Verify Wrangler config and pinned CLI
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.173.1 --version
+          grep -Fx 'name = "portway-si-staging"' wrangler.toml
+          grep -Fx 'database_name = "portway-si-staging"' wrangler.toml
+          grep -Fx 'database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"' wrangler.toml
+          grep -Fx 'id = "6b09f0ac73b5454b8940b0b11ec5603f"' wrangler.toml
+      - name: Audit remote D1 inventory (read only)
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.173.1 d1 list --json | tee /tmp/portway-d1-list.json
+          grep -F '63a484b4-ab0f-4f9f-a299-78fca28f6755' /tmp/portway-d1-list.json
+      - name: Audit remote KV namespace inventory (read only)
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.173.1 kv namespace list | tee /tmp/portway-kv-list.txt
+          grep -F '6b09f0ac73b5454b8940b0b11ec5603f' /tmp/portway-kv-list.txt
+      - name: Audit remote D1 size and state (read only)
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.173.1 d1 info portway-si-staging --json | tee /tmp/portway-d1-info.json
+          cat /tmp/portway-d1-info.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Audit remote D1 migration state (read only)
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.173.1 d1 migrations list portway-si-staging --remote --config wrangler.toml | tee /tmp/portway-migrations.txt
+          cat /tmp/portway-migrations.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Audit deployed staging Worker versions (read only)
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.173.1 deployments list --name portway-si-staging --json | tee /tmp/portway-deployments.json
+          cat /tmp/portway-deployments.json >> "$GITHUB_STEP_SUMMARY"

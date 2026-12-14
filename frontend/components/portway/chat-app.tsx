@@ -28,16 +28,34 @@ import { ShipmentEvidencePanel } from "./shipment-evidence-panel";
 import { TradeEvidenceWorkflow } from "./trade-evidence-workflow";
 import { PqcReadinessPanel } from "./pqc-readiness-panel";
 import { NewsBriefsPanel } from "./news-briefs-panel";
+import { RfqWorkspacePanel } from "./rfq-workspace-panel";
+import { WorkspaceCrmPanel } from "./workspace-crm-panel";
 import { EmployeeLearningLab } from "./employee-learning-lab";
 import { DigitalEconomyHandbook } from "./digital-economy-handbook";
 import { PortDispatchDemo } from "./port-dispatch-demo";
 import { GanhRaiMap } from "./ganh-rai-map";
 import { usePortwayStore } from "./use-portway-store";
 
+type WorkspaceOption = { id: string; name: string; role: string };
+type ZoneOption = { zone_key: string; display_name: string };
+function isWorkspaceOption(value: unknown): value is WorkspaceOption {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.id === "string" && typeof row.name === "string" && typeof row.role === "string";
+}
+function isZoneOption(value: unknown): value is ZoneOption {
+  if (!value || typeof value !== "object") return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.zone_key === "string" && typeof row.display_name === "string";
+}
+
 type ChatPayload = {
   mode?: "research";
   uiLanguage: LangCode;
   messages: { role: ChatMessage["role"]; content: string }[];
+  workspace_id?: string;
+  zone_key?: string;
+  memoryConsent?: boolean;
 };
 
 const RESEARCH_COPY: Record<LangCode, { label: string; notice: string; useSample: string; example: string }> = {
@@ -76,6 +94,13 @@ export function ChatApp() {
 
   const [input, setInput] = useState("");
   const [researchMode, setResearchMode] = useState(false);
+  const [memoryConsent, setMemoryConsent] = useState(false);
+  const [memoryStatus, setMemoryStatus] = useState("");
+  const [workspaceOptions, setWorkspaceOptions] = useState<WorkspaceOption[]>([]);
+  const [zoneOptions, setZoneOptions] = useState<ZoneOption[]>([]);
+  const [workspaceId, setWorkspaceId] = useState("");
+  const [zoneKey, setZoneKey] = useState("");
+  const [workspaceStatus, setWorkspaceStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<ChatFailureResult | null>(null);
   const failureScope = useRef(0);
@@ -88,7 +113,59 @@ export function ChatApp() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const messages = useMemo(() => active?.messages ?? [], [active]);
+  const selectedScope = workspaceId && zoneKey ? { workspaceId, zoneKey } : null;
+  const activeMatchesScope = Boolean(active && (
+    selectedScope
+      ? active.workspaceId === selectedScope.workspaceId && active.zoneKey === selectedScope.zoneKey
+      : !workspaceId && !zoneKey && !active.workspaceId && !active.zoneKey
+  ));
+  const messages = useMemo(() => activeMatchesScope ? active?.messages ?? [] : [], [active, activeMatchesScope]);
+  const scopedConversations = conversations.filter((conversation) => selectedScope
+    ? conversation.workspaceId === selectedScope.workspaceId && conversation.zoneKey === selectedScope.zoneKey
+    : !workspaceId && !zoneKey && !conversation.workspaceId && !conversation.zoneKey);
+
+  useEffect(() => {
+    setMemoryConsent(false);
+    store.setActiveId(null);
+    failedRequest.current = null;
+    setFailure(null);
+    failureScope.current++;
+  }, [workspaceId, zoneKey, store.setActiveId]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/workspaces", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Cần đăng nhập Cloudflare Access.");
+        const rows: WorkspaceOption[] = Array.isArray(data.workspaces) ? data.workspaces.filter(isWorkspaceOption) : [];
+        if (!active) return;
+        setWorkspaceOptions(rows);
+        setWorkspaceId((current) => rows.some((row) => row.id === current) ? current : rows[0]?.id || "");
+        setWorkspaceStatus(rows.length ? "" : "Tài khoản chưa có Workspace được cấp quyền.");
+      })
+      .catch((error) => { if (active) setWorkspaceStatus(error instanceof Error ? error.message : "Không tải được Workspace."); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setZoneOptions([]);
+    setZoneKey("");
+    if (!workspaceId) return () => { active = false; };
+    fetch("/api/workspace/zones?workspace_id=" + encodeURIComponent(workspaceId), { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Không tải được Zone.");
+        const rows: ZoneOption[] = Array.isArray(data.zones) ? data.zones.filter(isZoneOption) : [];
+        if (!active) return;
+        setZoneOptions(rows);
+        setZoneKey(rows.find((row) => row.zone_key === "default")?.zone_key || rows[0]?.zone_key || "");
+        setWorkspaceStatus(rows.length ? "" : "Workspace chưa có Zone đang hoạt động.");
+      })
+      .catch((error) => { if (active) setWorkspaceStatus(error instanceof Error ? error.message : "Không tải được Zone."); });
+    return () => { active = false; };
+  }, [workspaceId]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -140,6 +217,46 @@ export function ChatApp() {
     setSpeechRevision(speechContext.current);
   }
 
+  async function enableMemory() {
+    if (!workspaceId || !zoneKey) { setMemoryStatus("Chọn Workspace và Zone trước khi bật Memory."); return; }
+    try {
+      const response = await fetch("/api/memory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({
+          action: "save", consent: true, workspace_id: workspaceId, zone_key: zoneKey,
+          preferences: { language: lang === "vi" ? "vi" : "en", format: "brief", units: "metric" },
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Không thể bật Memory.");
+      setMemoryConsent(true);
+      setMemoryStatus("Đã bật Memory: chỉ lưu ngôn ngữ, định dạng trả lời và đơn vị đo trong Workspace/Zone này; tự hết hạn sau 30 ngày.");
+    } catch (error) {
+      setMemoryConsent(false);
+      setMemoryStatus(error instanceof Error ? error.message : "Không thể bật Memory.");
+    }
+  }
+
+  async function deleteMemory() {
+    if (!workspaceId || !zoneKey) { setMemoryStatus("Chọn Workspace và Zone để xóa Memory."); return; }
+    try {
+      const response = await fetch("/api/memory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ action: "delete", workspace_id: workspaceId, zone_key: zoneKey }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Không thể xóa Memory.");
+      setMemoryConsent(false);
+      setMemoryStatus("Đã xóa Memory của Workspace/Zone đang chọn.");
+    } catch (error) {
+      setMemoryStatus(error instanceof Error ? error.message : "Không thể xóa Memory.");
+    }
+  }
+
   function send(raw: string) {
     const text = raw.trim();
     if (!text || busy) return;
@@ -147,11 +264,12 @@ export function ChatApp() {
     setInput("");
     setModulesOpen(false);
     const userMessage: ChatMessage = { id: makeId(), role: "user", text, createdAt: Date.now(), ...(researchMode ? { researchTurn: true } : {}) };
-    const history = [...messages, userMessage];
-    const conversationId = store.addMessage(active?.id ?? null, userMessage);
+    // Never forward chat history from another Workspace/Zone (or an unscoped legacy chat).
+    const history = [...(activeMatchesScope ? messages : []), userMessage];
+    const conversationId = store.addMessage(activeMatchesScope ? active?.id ?? null : null, userMessage, selectedScope);
     const payload: ChatPayload = researchMode
       ? { mode: "research", uiLanguage: lang, messages: [{ role: "user", content: text.slice(0, 3000) }] }
-      : { uiLanguage: lang, messages: history.filter((m) => !m.researchTurn).slice(-8).map((m) => ({ role: m.role, content: m.text.slice(0, 3000) })) };
+      : { uiLanguage: lang, workspace_id: workspaceId || undefined, zone_key: zoneKey || undefined, memoryConsent, messages: history.filter((m) => !m.researchTurn).slice(-8).map((m) => ({ role: m.role, content: m.text.slice(0, 3000) })) };
     void ask(conversationId, payload);
   }
 
@@ -318,6 +436,8 @@ export function ChatApp() {
               <div className="space-y-2 pb-3">
                 <IdentityOnboarding />
                 <B2BWorkflow />
+                <RfqWorkspacePanel />
+                <WorkspaceCrmPanel />
                 <BusinessReferences />
                 <PortOperationsHandbook lang={lang} />
                 <ShipmentEvidencePanel lang={lang} />
@@ -372,6 +492,37 @@ export function ChatApp() {
             <ArrowUp className="size-5 rtl:rotate-0" aria-hidden="true" />
           </Button>
         </form>
+        <div className="mx-auto w-full max-w-3xl px-3 pt-2">
+          <div className="flex flex-wrap gap-2" aria-label="Phạm vi Workspace và Zone">
+            <Select value={workspaceId} onValueChange={setWorkspaceId} disabled={!workspaceOptions.length || busy}>
+              <SelectTrigger aria-label="Workspace của cuộc trò chuyện" className="h-9 max-w-[48%] flex-1 text-xs"><SelectValue placeholder="Workspace" /></SelectTrigger>
+              <SelectContent>{workspaceOptions.map((workspace)=><SelectItem key={workspace.id} value={workspace.id}>{workspace.name} · {workspace.role}</SelectItem>)}</SelectContent>
+            </Select>
+            <Select value={zoneKey} onValueChange={setZoneKey} disabled={!zoneOptions.length || busy}>
+              <SelectTrigger aria-label="Zone của cuộc trò chuyện" className="h-9 max-w-[48%] flex-1 text-xs"><SelectValue placeholder="Zone" /></SelectTrigger>
+              <SelectContent>{zoneOptions.map((zone)=><SelectItem key={zone.zone_key} value={zone.zone_key}>{zone.display_name || zone.zone_key}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          {workspaceStatus && <p role="status" className="pt-1 text-xs text-muted-foreground">{workspaceStatus}</p>}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium">
+              <input
+                type="checkbox"
+                checked={memoryConsent}
+                disabled={busy || !workspaceId || !zoneKey}
+                onChange={(event) => { if (event.target.checked) void enableMemory(); else setMemoryConsent(false); }}
+                className="size-4 accent-primary"
+              />
+              Cho phép Memory ghi nhớ tùy chọn
+            </label>
+            <button type="button" onClick={() => void deleteMemory()} disabled={busy || !workspaceId || !zoneKey} className="min-h-9 text-xs font-medium text-destructive underline disabled:opacity-50">
+              Xóa Memory
+            </button>
+          </div>
+          <p role="status" aria-live="polite" className="pb-1 text-xs text-muted-foreground">
+            {memoryStatus || "Mặc định tắt. Chỉ lưu ngôn ngữ, định dạng và đơn vị đo; không lưu khách hàng, báo giá hay RFQ."}
+          </p>
+        </div>
         <div className="mx-auto w-full max-w-3xl px-3 pb-1">
           <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium">
             <input
@@ -413,7 +564,7 @@ export function ChatApp() {
       <HistorySheet
         open={historyOpen}
         onOpenChange={setHistoryOpen}
-        conversations={conversations}
+        conversations={scopedConversations}
         activeId={store.activeId}
         t={t}
         onSelect={(id) => {

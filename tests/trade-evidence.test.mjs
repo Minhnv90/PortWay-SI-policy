@@ -108,3 +108,29 @@ test("same workspace but unauthorized zone is denied before any data query", asy
   assert.equal(response.status, 404);
   assert.equal(db.calls.length, 0);
 });
+
+test("trade evidence cancels oversized streamed bodies at the configured byte limit", async () => {
+  const db = fakeDb();
+  let cancelled = false;
+  let emitted = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (emitted === 0) { controller.enqueue(new Uint8Array(8192)); emitted += 1; }
+      else if (emitted === 1) { controller.enqueue(new Uint8Array(1)); emitted += 1; }
+      // Keep the stream open so reader.cancel() is observable.
+    },
+    cancel() { cancelled = true; }
+  });
+  const req = {
+    url: "https://worker.example/api/trade/cases",
+    method: "POST",
+    headers: new Headers({ "Content-Type": "application/json" }),
+    body: stream
+  };
+  const response = await handleTradeEvidence(req, { KNOWLEDGE_DB: db }, headers, {
+    verifyAccess: authOk, resolveZone: membership
+  });
+  assert.equal(response.status, 413);
+  assert.equal(cancelled, true);
+  assert.equal(db.calls.length, 0);
+});

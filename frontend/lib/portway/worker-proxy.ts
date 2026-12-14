@@ -1,3 +1,5 @@
+import { readBoundedRequestBytes } from "./bounded-request.mjs";
+
 const MAX_PROXY_BODY = 16_384;
 
 function workerOrigin() {
@@ -23,9 +25,9 @@ export async function proxyPortwayWorker(request: Request): Promise<Response> {
   if (accessAssertion) headers.set("Cf-Access-Jwt-Assertion", accessAssertion);
   let body: ArrayBuffer | undefined;
   if (!["GET", "HEAD"].includes(request.method)) {
-    const bytes = await request.arrayBuffer();
-    if (bytes.byteLength > MAX_PROXY_BODY) return Response.json({ error: "Request too large." }, { status: 413, headers: { "Cache-Control": "no-store" } });
-    body = bytes;
+    const bounded = await readBoundedRequestBytes(request, MAX_PROXY_BODY);
+    if (!bounded.ok) return Response.json({ error: bounded.error }, { status: bounded.status, headers: { "Cache-Control": "no-store" } });
+    body = bounded.bytes.buffer;
   }
   try {
     const upstream = await fetch(target, {
