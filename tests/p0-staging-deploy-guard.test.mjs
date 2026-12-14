@@ -1,0 +1,18 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+test("PORTWAY staging deploy is manual-only and pinned to the isolated staging resources", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/deploy-portway-staging.yml", import.meta.url), "utf8");
+  const config = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^\s*push:/m);
+  assert.match(workflow, /environment: staging/);
+  assert.match(workflow, /wranglerVersion: "4\.173\.1"/);
+  assert.match(workflow, /deploy --config wrangler\.toml/);
+  assert.doesNotMatch(workflow, /d1 migrations apply|d1 execute/);
+  assert.match(config, /^name = "portway-si-staging"$/m);
+  assert.match(config, /^database_name = "portway-si-staging"$/m);
+  assert.match(config, /^database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"$/m);
+  assert.match(config, /^id = "6b09f0ac73b5454b8940b0b11ec5603f"$/m);
+});
