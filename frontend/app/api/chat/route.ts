@@ -16,6 +16,7 @@ import { formatShipmentEvidenceContext } from "@/lib/portway/shipment-evidence";
 import { formatServiceProofContext } from "@/lib/portway/service-proof";
 import { formatVgmEvidenceContext } from "@/lib/portway/vgm-evidence";
 import { LANG_CODES } from "@/lib/portway/types";
+import { readBoundedJson } from "@/lib/portway/bounded-request.mjs";
 
 export const maxDuration = 120;
 
@@ -41,7 +42,9 @@ export async function POST(req: Request) {
   const requestId = crypto.randomUUID();
   const fail = (error: string, status: number) => Response.json({ error, requestId }, { status, headers: { "Cache-Control": "no-store" } });
   const log = (stage: "search" | "text", issue: string) => console.warn("portway.chat", { requestId, stage, issue });
-  const parsed = bodySchema.safeParse(await req.json().catch(() => null));
+  const bounded = await readBoundedJson(req, 64 * 1024);
+  if (!bounded.ok) return fail(bounded.status === 413 ? "request_too_large" : "invalid_request", bounded.status);
+  const parsed = bodySchema.safeParse(bounded.value);
   if (!parsed.success || parsed.data.messages.at(-1)?.role !== "user") {
     return fail("invalid_request", 400);
   }
