@@ -1,11 +1,5 @@
 name: SI live staging smoke
 on:
-  push:
-    branches:
-      - staging/si-handover
-      - fix/portway-rag-date-validation-20261212
-    paths:
-      - ".github/workflows/si-live-staging-smoke.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +11,7 @@ jobs:
       - name: Live API probes (no deployment)
         shell: bash
         run: |
+          set -euo pipefail
           base=https://portway-si-staging.nguyenminh2290.workers.dev
           origin=https://portway-si-frontend-staging.nguyenminh2290.workers.dev
           probe() {
@@ -28,7 +23,8 @@ jobs:
           }
           probe status "$base/api/status"
           test "$code" = 200
-          jq -e '.service == "PortWay SI" and .status == "online" and .ai_configured == true and (.build_marker | type == "string" and length > 0)' /tmp/si-body >/dev/null
+          jq -e '.service == "PortWay SI" and .status == "online" and .ready == true and .ai_configured == true and .access_configured == true and .knowledge_ingest_configured == true and .knowledge_review_configured == true and .mcp_read_configured == true and .d1_core_schema_ready == true and .d1_review_audit_schema_ready == true and .d1_crm_rfq_schema_ready == true and .memory_kv_readable == true and (.build_marker | type == "string" and length > 0)' /tmp/si-body >/dev/null
+          jq -r '"Readiness: " + (.ready|tostring) + "; D1 core/review/CRM-RFQ: " + ([.d1_core_schema_ready,.d1_review_audit_schema_ready,.d1_crm_rfq_schema_ready] | map(tostring) | join("/")) + "; KV readable: " + (.memory_kv_readable|tostring)' /tmp/si-body >> "$GITHUB_STEP_SUMMARY"
           probe storage -H "Origin: $origin" "$base/api/diagnostics/storage"
           test "$code" = 401
           jq -e 'type == "object" and (.error | type == "string")' /tmp/si-body >/dev/null
@@ -54,6 +50,7 @@ jobs:
           echo 'RAG missing-identity guard: PASS. Authenticated D1 retrieval is NOT TESTED by this unauthenticated smoke.' >> "$GITHUB_STEP_SUMMARY"
           probe memory_unauthenticated -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"action":"read","consent":true}' "$base/api/memory"
           if [ "$code" != 401 ]; then echo 'Memory unauthorized access check failed'; exit 1; fi
+          jq -e 'type == "object" and (.error | type == "string")' /tmp/si-body >/dev/null
           # Check the real provider last so storage, CORS, RAG and AI evidence remains visible on upstream outages.
           probe pi_invalid -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -H 'Authorization: Bearer invalid-test-token-not-real' -d '{}' "$base/api/pi/verify"
           if [ "$code" != 401 ]; then echo "Pi invalid-token check BLOCKED/FAIL: expected 401; got $code (502 means verification unavailable)."; exit 1; fi
