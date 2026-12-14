@@ -674,7 +674,7 @@ export default {
       const ready = aiConfigured && accessConfigured && knowledgeIngestConfigured && knowledgeReviewConfigured && mcpReadConfigured &&
         checks.d1_core_schema && checks.d1_review_audit_schema && checks.d1_crm_rfq_schema && checks.memory_kv_read;
       return Response.json({
-        service: "PortWay SI", status: "online", build_marker: "portway-pr54-rag-date-validation-20261212", release: "portway-cas-validation-v1",
+        service: "PortWay SI", status: "online", build_marker: "portway-pr54-staging-hardening-20261214", release: "portway-cas-validation-v2",
         ready, ai_configured: aiConfigured, access_configured: accessConfigured,
         knowledge_ingest_configured: knowledgeIngestConfigured, knowledge_review_configured: knowledgeReviewConfigured,
         mcp_read_configured: mcpReadConfigured,
