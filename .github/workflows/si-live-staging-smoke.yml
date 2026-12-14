@@ -1,6 +1,12 @@
 name: SI live staging smoke
 on:
+  push:
+    branches:
+      - fix/portway-rag-date-validation-20261212
+    paths:
+      - ".github/workflows/si-live-staging-smoke.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:
