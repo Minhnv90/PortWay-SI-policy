@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - staging/si-handover
+      - fix/portway-rag-date-validation-20261212
+    paths:
+      - ".github/workflows/si-live-staging-smoke.yml"
   workflow_dispatch:
 permissions:
   contents: read
