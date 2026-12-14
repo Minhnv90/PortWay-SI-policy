@@ -805,14 +805,9 @@ export default {
       const access = await verifyCloudflareAccess(request, env);
       if (access.kind !== "verified") return Response.json({ error: "Verified enterprise identity required" }, { status: access.kind === "missing" || access.kind === "rejected" ? 401 : 503, headers: h });
       if (!env.MEMORY_KV) return Response.json({ error: "Memory unavailable" }, { status: 503, headers: h });
-      let input;
-      try {
-        const raw = await request.text();
-        if (raw.length > 2048) return Response.json({ error: "Request too large" }, { status: 413, headers: h });
-        input = JSON.parse(raw);
-      } catch {
-        return Response.json({ error: "Invalid JSON" }, { status: 400, headers: h });
-      }
+      const parsed = await readJsonLimited(request, 2048);
+      if (parsed.error) return Response.json({ error: parsed.error }, { status: parsed.status, headers: h });
+      const input = parsed.value;
       if (!input || typeof input !== "object" || Array.isArray(input) ||
           !["read", "save", "delete"].includes(input.action) ||
           (input.action !== "delete" && input.consent !== true)) {
