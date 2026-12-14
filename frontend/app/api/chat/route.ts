@@ -65,12 +65,15 @@ export async function POST(req: Request) {
       ? fail(result.error ?? "research_unavailable", result.status ?? 503)
       : Response.json({ answer: result.answer });
   }
-  // Explicit opt-in only. The Worker RAG endpoint requires enterprise identity and zone scope.
-  // Both the same-origin CRM/RFQ proxy and the scoped RAG bridge target the
-  // same dedicated staging Worker by default. An explicit chat origin may
-  // override it, but is not a second mandatory deployment variable.
-  const workerChatOrigin = process.env.PORTWAY_WORKER_CHAT_ORIGIN || process.env.PORTWAY_API_ORIGIN;
+  // Web2 chat remains independent unless the user explicitly selects a Workspace/Zone.
+  // PORTWAY_API_ORIGIN may be configured for CRM/RFQ proxies; that alone must not
+  // divert ordinary chat away from the AI Gateway.
   const hasWorkspaceScope = Boolean(parsed.data.workspace_id || parsed.data.zone_key);
+  const hasCompleteWorkspaceScope = Boolean(parsed.data.workspace_id && parsed.data.zone_key);
+  if (hasWorkspaceScope && !hasCompleteWorkspaceScope) return fail("workspace_scope_required", 400);
+  const workerChatOrigin = hasWorkspaceScope
+    ? (process.env.PORTWAY_WORKER_CHAT_ORIGIN || process.env.PORTWAY_API_ORIGIN)
+    : undefined;
   if (hasWorkspaceScope && !workerChatOrigin) {
     return fail("worker_rag_not_configured", 503);
   }
