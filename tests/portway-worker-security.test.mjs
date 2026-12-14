@@ -300,3 +300,31 @@ test("PORTWAY readiness fails closed when a CRM table or reviewer grant schema i
     assert.equal(missing.d1_core_schema_ready,false);
   } finally { db.close(); }
 });
+
+test("Worker rejects oversized JSON bodies before AI inference or knowledge lookup", async () => {
+  const {db,adapter}=setupDb();
+  try {
+    const token=await accessToken();
+    let aiCalls=0;
+    const env={...makeEnv(adapter),AI:{run:async()=>{aiCalls+=1;return{response:"unexpected"};}}};
+    const largeQuestion=JSON.stringify({workspace_id:"w1",zone_key:"zone-a",question:"x".repeat(50*1024)});
+    const aiRequest=new Request(origin+"/api/research-assist",{
+      method:"POST",
+      headers:{Origin:origin,"Content-Type":"application/json","Cf-Access-Jwt-Assertion":token},
+      body:largeQuestion
+    });
+    const aiResponse=await worker.fetch(aiRequest,env,{});
+    assert.equal(aiResponse.status,413);
+    assert.equal(aiCalls,0);
+
+    const largeQuery=JSON.stringify({workspace_id:"w1",zone_key:"zone-a",query:"x".repeat(50*1024)});
+    const ragRequest=new Request(origin+"/api/knowledge/search",{
+      method:"POST",
+      headers:{Origin:origin,"Content-Type":"application/json","Cf-Access-Jwt-Assertion":token},
+      body:largeQuery
+    });
+    const ragResponse=await worker.fetch(ragRequest,env,{});
+    assert.equal(ragResponse.status,413);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge").get().n,0);
+  } finally { db.close(); }
+});
