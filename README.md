@@ -5,14 +5,14 @@ PORTWAY SI is an independent Vietnamese-first business and strategic-intelligenc
 ## Current source architecture (2026-12-09)
 
 - **Frontend:** Next.js application under `frontend/`, plus static research and knowledge-admin pages.
-- **Main chat:** `frontend/app/api/chat/route.ts` uses the AI SDK Gateway/search path and a fallback model by default. This path is separate from the Worker D1 RAG service.
+- **Main chat:** `frontend/app/api/chat/route.ts` uses the AI SDK Gateway/search path by default. PR #54 adds an opt-in Worker RAG bridge that carries the verified Cloudflare Access assertion plus explicit Workspace/Zone scope; it is not accepted for live use until staging environment configuration and end-to-end checks pass.
 - **Worker AI:** `worker.js` uses the Cloudflare Workers AI binding. `POST /api/research-assist` requires a verified Cloudflare Access identity and an authorized workspace + zone.
 - **Knowledge/RAG:** dedicated D1 `KNOWLEDGE_DB`; approved-record keyword retrieval with evidence status, source metadata, counter-evidence and unknowns. This is not a vector database or live crawler.
 - **Review Cron:** the six-hour scheduled handler only selects due records and logs/returns review IDs. It does not fetch sources, change evidence or auto-approve.
 - **MCP:** read-only `search_knowledge` tool; no write or payment tools.
-- **Memory:** KV stores allowlisted presentation preferences, scoped to verified Pi UID and optionally workspace/zone, with a 30-day TTL. This is not an authoritative CRM, RFQ, payment or transaction ledger.
+- **Memory:** KV stores allowlisted presentation preferences, scoped to the verified Cloudflare Access subject and Workspace/Zone, with a 30-day TTL and explicit read/save consent. This is not an authoritative CRM, RFQ, payment or transaction ledger.
 - **Workspace identity:** enterprise endpoints use Cloudflare Access identity and workspace/zone membership.
-- **CRM/RFQ:** the zone-scoped CRM and RFQ/Quote integration is in DRAFT PR #49. Its source and CI checks are not yet merged or deployed.
+- **CRM/RFQ:** zone-scoped CRM and RFQ/Quote APIs, frontend panels, same-origin proxies and migration 0007 are included in DRAFT PR #54. They remain unmerged and are not live-accepted; migration 0007 must only be applied to the verified staging D1 after owner approval.
 
 ## Frontend-to-Worker boundary
 
