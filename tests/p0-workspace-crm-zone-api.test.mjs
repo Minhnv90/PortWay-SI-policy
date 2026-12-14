@@ -86,3 +86,28 @@ test("CRM rejects non-JSON and oversized requests before database writes", async
   assert.equal((await call(oversized, db)).status, 413);
   assert.equal(db.calls.length, 0);
 }));
+
+test("CRM cancels oversized streamed bodies instead of buffering the full request", async () => withIdentity(async () => {
+  const db = fakeDb();
+  const assertion = await token();
+  let cancelled = false;
+  let emitted = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (emitted === 0) { controller.enqueue(new Uint8Array(8192)); emitted += 1; }
+      else if (emitted === 1) { controller.enqueue(new Uint8Array(1)); emitted += 1; }
+      else controller.close();
+    },
+    cancel() { cancelled = true; }
+  });
+  const oversized = new Request("https://worker.example/api/organizations", {
+    method: "POST",
+    headers: { Origin: "https://example.test", "Cf-Access-Jwt-Assertion": assertion, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await call(oversized, db);
+  assert.equal(response.status, 413);
+  assert.equal(cancelled, true);
+  assert.equal(db.calls.length, 0);
+}));
