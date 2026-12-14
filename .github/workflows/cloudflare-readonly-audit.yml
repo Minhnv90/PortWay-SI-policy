@@ -1,6 +1,11 @@
 name: PORTWAY SI Cloudflare read-only audit
 
 on:
+  push:
+    branches:
+      - fix/portway-rag-date-validation-20261212
+    paths:
+      - ".github/workflows/cloudflare-readonly-audit.yml"
   workflow_dispatch:
 
 permissions:
