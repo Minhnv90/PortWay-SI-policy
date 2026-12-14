@@ -27,3 +27,15 @@ test("PORTWAY live staging smoke fails closed and requires complete readiness", 
   assert.match(workflow, /\.memory_kv_readable == true/);
   assert.match(workflow, /Authenticated inference is NOT TESTED/);
 });
+
+test("PORTWAY Cloudflare account audit uses read-only token and read-only commands", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/cloudflare-readonly-audit.yml", import.meta.url), "utf8");
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^\s*push:/m);
+  assert.match(workflow, /CLOUDFLARE_API_TOKEN: \$\{\{ secrets\.CLOUDFLARE_READONLY_API_TOKEN \}\}/);
+  assert.match(workflow, /d1 list --json/);
+  assert.match(workflow, /kv namespace list/);
+  assert.match(workflow, /d1 migrations list portway-si-staging --remote/);
+  assert.match(workflow, /deployments list --name portway-si-staging/);
+  assert.doesNotMatch(workflow, /wrangler deploy\s|d1 migrations apply|d1 execute|kv key put|kv key delete/);
+});
