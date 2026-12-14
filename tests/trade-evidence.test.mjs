@@ -121,12 +121,12 @@ test("trade evidence cancels oversized streamed bodies at the configured byte li
     },
     cancel() { cancelled = true; }
   });
-  const req = new Request("https://worker.example/api/trade/cases", {
+  const req = {
+    url: "https://worker.example/api/trade/cases",
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: stream,
-    duplex: "half"
-  });
+    headers: new Headers({ "Content-Type": "application/json" }),
+    body: stream
+  };
   const response = await handleTradeEvidence(req, { KNOWLEDGE_DB: db }, headers, {
     verifyAccess: authOk, resolveZone: membership
   });
