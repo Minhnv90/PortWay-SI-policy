@@ -88,7 +88,7 @@ test("Storage diagnostics counts only currently audited RAG-eligible records", a
   assert.match(capturedSql, /rag_enabled = 1/);
   assert.match(capturedSql, /review_due_at GLOB/);
   assert.match(capturedSql, /julianday\(review_due_at\) > julianday\('now'\)/);
-  assert.match(capturedSql, /EXISTS \(SELECT 1 FROM pw_knowledge_review_events/);
+  assert.match(capturedSql, /EXISTS \(SELECT 1 FROM portway_knowledge_review_events/);
   assert.match(capturedSql, /e\.record_version = portway_knowledge\.review_version/);
 });
 
@@ -179,13 +179,13 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
       id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Legacy token denied",expected_version:1,transition_id:"legacy-token-denied"
     },{Authorization:"Bearer legacy-reviewer-token"}),env,{});
     assert.equal(legacyGlobalToken.status,401);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id IN ('k1','k-zone-b','k-workspace-b')").get().n,0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge_review_events WHERE knowledge_id IN ('k1','k-zone-b','k-workspace-b')").get().n,0);
 
     const missingReviewVersion=await worker.fetch(request("/api/admin/knowledge/review",reviewerToken,"POST",{
       id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Missing version",transition_id:"missing-version"
     }),env,{});
     assert.equal(missingReviewVersion.status,400);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge_review_events WHERE knowledge_id='k1'").get().n,0);
 
     const approved=await worker.fetch(request("/api/admin/knowledge/review",reviewerToken,"POST",{
       id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Checked source",expected_version:1,transition_id:"pw-k1-v1"
@@ -202,13 +202,13 @@ test("Worker enforces Pi network/origin, workspace-zone RAG, advice boundary and
     assert.equal(afterResubmit.rag_enabled,0);
     assert.equal(afterResubmit.reviewed_by,beforeResubmit.reviewed_by);
     assert.equal(afterResubmit.reviewed_at,beforeResubmit.reviewed_at);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge_review_events WHERE knowledge_id='k1'").get().n,1);
     const reapproved=await worker.fetch(request("/api/admin/knowledge/review",reviewerToken,"POST",{
       id:"k1",workspace_id:"w1",zone_key:"zone-a",action:"approve",rag_enabled:true,reason:"Rechecked updated source",expected_version:3,transition_id:"pw-k1-v2"
     }),env,{});
     assert.equal(reapproved.status,200);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
-    const auditRows=db.prepare("SELECT from_status,to_status,record_version,review_version,reviewer_id,workspace_id,zone_key,action,transition_id FROM pw_knowledge_review_events WHERE knowledge_id='k1' ORDER BY record_version").all();
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge_review_events WHERE knowledge_id='k1'").get().n,2);
+    const auditRows=db.prepare("SELECT from_status,to_status,record_version,review_version,reviewer_id,workspace_id,zone_key,action,transition_id FROM portway_knowledge_review_events WHERE knowledge_id='k1' ORDER BY record_version").all();
     assert.deepEqual(auditRows.map(row=>({from_status:row.from_status,to_status:row.to_status,record_version:row.record_version,review_version:row.review_version,reviewer_id:row.reviewer_id,workspace_id:row.workspace_id,zone_key:row.zone_key,action:row.action,transition_id:row.transition_id})),[
       {from_status:"needs_review",to_status:"approved",record_version:2,review_version:2,reviewer_id:"reviewer-B",workspace_id:"w1",zone_key:"zone-a",action:"approved",transition_id:"pw-k1-v1"},
       {from_status:"needs_review",to_status:"approved",record_version:4,review_version:4,reviewer_id:"reviewer-B",workspace_id:"w1",zone_key:"zone-a",action:"approved",transition_id:"pw-k1-v2"}
@@ -325,7 +325,7 @@ test("Worker rejects oversized JSON bodies before AI inference or knowledge look
     });
     const ragResponse=await worker.fetch(ragRequest,env,{});
     assert.equal(ragResponse.status,413);
-    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM pw_knowledge").get().n,0);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge").get().n,0);
   } finally { db.close(); }
 });
 
