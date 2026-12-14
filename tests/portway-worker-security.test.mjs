@@ -361,3 +361,21 @@ test("Worker Memory rejects bodies above 2 KiB before Workspace lookup or KV acc
     db.close();
   }
 });
+
+test("AI and RAG endpoints reject requests without Cloudflare Access identity", async () => {
+  const {db,adapter}=setupDb();
+  try {
+    let aiCalls=0;
+    const env={...makeEnv(adapter),AI:{run:async()=>{aiCalls+=1;return{response:"unexpected"};}}};
+    const aiResponse=await worker.fetch(request("/api/research-assist",null,"POST",{
+      workspace_id:"w1",zone_key:"zone-a",question:"Tổng quan logistics Cái Mép"
+    }),env,{});
+    assert.equal(aiResponse.status,401);
+    assert.equal(aiCalls,0);
+    const ragResponse=await worker.fetch(request("/api/knowledge/search",null,"POST",{
+      workspace_id:"w1",zone_key:"zone-a",query:"Cai Mep"
+    }),env,{});
+    assert.equal(ragResponse.status,401);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM portway_knowledge").get().n,0);
+  } finally { db.close(); }
+});
