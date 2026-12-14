@@ -431,6 +431,38 @@ const KNOWLEDGE_TABLE = "portway_knowledge";
 const KNOWLEDGE_FIELDS = ["id","title","category","geography","entities","claim","summary","body","source_title","source_organization","source_url","source_type","published_at","effective_at","retrieved_at","last_checked_at","legal_status","project_stage","designed_capacity","actual_throughput","evidence_status","confidence_rationale","counter_evidence","unknowns","reviewer","approval_status","review_due_at","tags"];
 const APPROVAL_STATES = ["draft","needs_review","approved","archived"];
 const safeText = (value, max = 12000) => String(value ?? "").trim().slice(0, max);
+async function readJsonLimited(request, maxBytes = 48 * 1024) {
+  const declaredLength = request.headers.get("Content-Length");
+  if (declaredLength && /^\d+$/.test(declaredLength) && Number(declaredLength) > maxBytes) {
+    return { error: "Request too large.", status: 413 };
+  }
+  const reader = request.body?.getReader();
+  if (!reader) return { error: "Invalid JSON.", status: 400 };
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return { error: "Request too large.", status: 413 };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    return { value };
+  } catch {
+    return { error: "Invalid JSON.", status: 400 };
+  }
+}
 const normalizeKnowledgeText = value => String(value ?? "").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 async function searchKnowledge(env, question, limit = 5, scope = null) {
   if (!env.KNOWLEDGE_DB || !scope?.workspace_id || !scope?.zone_key) return [];
@@ -464,7 +496,9 @@ async function searchKnowledge(env, question, limit = 5, scope = null) {
 export async function handleKnowledge(request, env, headers, url) {
   if (url.pathname === "/api/knowledge/search" && request.method === "POST") {
     if (!env.KNOWLEDGE_DB) return Response.json({ error: "Knowledge database is not configured." }, { status: 503, headers });
-    let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return Response.json({ error: parsed.error }, { status: parsed.status, headers });
+    const body = parsed.value;
     if (!body || typeof body !== "object" || Array.isArray(body)) return Response.json({ error: "Invalid search body." }, { status: 400, headers });
     const query = safeText(body.query, 1000);
     if (!query) return Response.json({ error: "A search query is required." }, { status: 400, headers });
@@ -483,7 +517,9 @@ export async function handleKnowledge(request, env, headers, url) {
     if (!env.KNOWLEDGE_ADMIN_TOKEN || auth !== "Bearer " + env.KNOWLEDGE_ADMIN_TOKEN) return Response.json({ error: "Admin authentication required." }, { status: 401, headers });
     if (!env.KNOWLEDGE_ADMIN_ID) return Response.json({ error: "Knowledge admin identity is not configured." }, { status: 503, headers });
     if (!env.KNOWLEDGE_DB) return Response.json({ error: "Knowledge database is not configured." }, { status: 503, headers });
-    let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return Response.json({ error: parsed.error }, { status: parsed.status, headers });
+    const body = parsed.value;
     const record = body?.record;
     if (!record || typeof record !== "object" || Array.isArray(record)) return Response.json({ error: "record object is required." }, { status: 400, headers });
     const id = safeText(record.id, 120);
@@ -548,7 +584,9 @@ export async function handleKnowledge(request, env, headers, url) {
     if (reviewer?.provider !== "cloudflare_access" || typeof reviewer.subject !== "string" || !reviewer.subject.trim()) {
       return Response.json({ error: "Verified reviewer subject is unavailable." }, { status: 403, headers });
     }
-    let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return Response.json({ error: parsed.error }, { status: parsed.status, headers });
+    const body = parsed.value;
     try {
       if (!Number.isSafeInteger(body?.expected_version) || body.expected_version < 1 ||
           typeof body?.transition_id !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(body.transition_id)) {
@@ -709,7 +747,9 @@ export default {
       const identity = await verifyCloudflareAccess(request, env);
       if (identity.kind !== "verified") return Response.json({ error: "Enterprise identity required." }, { status: identity.kind === "missing" || identity.kind === "rejected" ? 401 : 503, headers: h });
       if (!env.KNOWLEDGE_DB) return Response.json({ error: "Workspace database unavailable." }, { status: 503, headers: h });
-      let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers: h }); }
+      const parsed = await readJsonLimited(request);
+      if (parsed.error) return Response.json({ error: parsed.error }, { status: parsed.status, headers: h });
+      const body = parsed.value;
       const workspaceId = safeText(body?.workspace_id,128);
       const zoneKey = normalizeZoneKey(body?.zone_key);
       const displayName = safeText(body?.display_name || body?.zone_key,120);
@@ -829,8 +869,10 @@ export default {
     if (typeof env.AI?.run !== "function" || !env.AI_MODEL) {
       return Response.json({ error: "AI service is not configured. Missing: " + [typeof env.AI?.run === "function" ? null : "AI", env.AI_MODEL ? null : "AI_MODEL"].filter(Boolean).join(", ") }, { status: 503, headers });
     }
-    let body;
-    try { body = await request.json(); if (!body || typeof body !== "object" || Array.isArray(body)) throw new TypeError("Expected JSON object"); } catch {
+    const parsed = await readJsonLimited(request);
+    if (parsed.error) return Response.json({ error: parsed.error }, { status: parsed.status, headers });
+    const body = parsed.value;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return Response.json({ error: "Invalid JSON." }, { status: 400, headers });
     }
     const question = typeof body.question === "string" ? body.question.trim() : "";
