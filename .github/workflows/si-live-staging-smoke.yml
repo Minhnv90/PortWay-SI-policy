@@ -39,19 +39,16 @@ jobs:
           probe pi_missing -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{}' "$base/api/pi/verify"
           if [ "$code" != 401 ]; then echo 'pi_missing: expected HTTP 401; verify Pi provider reachability if 502'; exit 1; fi
           jq -e 'type == "object" and (.error | type == "string")' /tmp/si-body >/dev/null
-          probe ai -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"question":"For a synthetic API test, answer only the number: 2+2 = ?","consent":true,"useMemory":false,"store":false}' "$base/api/research-assist"
-          if [ "$code" != 200 ]; then echo 'AI HTTP acceptance failed'; exit 1; fi
-          if ! jq -e '(.answer // .response // "") | type == "string" and (length > 0)' /tmp/si-body >/dev/null; then
-            echo 'AI answer missing or invalid'; exit 1
-          fi
-          if ! jq -e '(.answer // .response // "") | test("(^|[^0-9])4([^0-9]|$)")' /tmp/si-body >/dev/null; then
-            echo 'Synthetic arithmetic answer check failed'; exit 1
-          fi
-          echo 'AI HTTP, JSON answer and basic arithmetic check: PASS; broader semantic correctness, storage and Pi login remain unverified.' >> "$GITHUB_STEP_SUMMARY"
-          probe rag -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"query":"WTO"}' "$base/api/knowledge/search"
-          if [ "$code" != 200 ]; then echo 'RAG endpoint acceptance failed'; exit 1; fi
-          jq -e '(.records | type == "array" and length > 0) and (.records | all(.approval_status == "approved" and (.source_url | startswith("https://")))) and (.records | any(.id == "P101" and (.source_url | test("^https://(www[.])?wto[.]org/"))))' /tmp/si-body >/dev/null
-          jq -r '"RAG returned records: " + (.records | length | tostring)' /tmp/si-body >> "$GITHUB_STEP_SUMMARY"
+          # Both Worker AI and knowledge search require a verified Cloudflare Access identity.
+          # This unauthenticated smoke must prove the routes fail closed; it must not expect public inference or RAG.
+          probe ai_unauth -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"question":"Synthetic unauthenticated smoke check: 2+2?","consent":true,"useMemory":false,"store":false}' "$base/api/research-assist"
+          if [ "$code" != 401 ]; then echo "AI missing-identity guard failed: expected 401, got $code"; exit 1; fi
+          jq -e 'type == "object" and (.error | type == "string")' /tmp/si-body >/dev/null
+          echo 'AI missing-identity guard: PASS. Authenticated inference is NOT TESTED by this unauthenticated smoke.' >> "$GITHUB_STEP_SUMMARY"
+          probe rag_unauth -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"query":"WTO"}' "$base/api/knowledge/search"
+          if [ "$code" != 401 ]; then echo "RAG missing-identity guard failed: expected 401, got $code"; exit 1; fi
+          jq -e 'type == "object" and (.error | type == "string")' /tmp/si-body >/dev/null
+          echo 'RAG missing-identity guard: PASS. Authenticated D1 retrieval is NOT TESTED by this unauthenticated smoke.' >> "$GITHUB_STEP_SUMMARY"
           probe memory_unauthenticated -X POST -H "Origin: $origin" -H 'Content-Type: application/json' -d '{"action":"read","consent":true}' "$base/api/memory"
           if [ "$code" != 401 ]; then echo 'Memory unauthorized access check failed'; exit 1; fi
           # Check the real provider last so storage, CORS, RAG and AI evidence remains visible on upstream outages.
