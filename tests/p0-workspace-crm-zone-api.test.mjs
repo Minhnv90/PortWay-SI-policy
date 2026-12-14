@@ -100,12 +100,12 @@ test("CRM cancels oversized streamed bodies instead of buffering the full reques
     },
     cancel() { cancelled = true; }
   });
-  const oversized = new Request("https://worker.example/api/organizations", {
+  const oversized = {
+    url: "https://worker.example/api/organizations",
     method: "POST",
-    headers: { Origin: "https://example.test", "Cf-Access-Jwt-Assertion": assertion, "Content-Type": "application/json" },
-    body: stream,
-    duplex: "half"
-  });
+    headers: new Headers({ Origin: "https://example.test", "Cf-Access-Jwt-Assertion": assertion, "Content-Type": "application/json" }),
+    body: stream
+  };
   const response = await call(oversized, db);
   assert.equal(response.status, 413);
   assert.equal(cancelled, true);
