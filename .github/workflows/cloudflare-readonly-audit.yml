@@ -48,6 +48,11 @@ jobs:
           set -euo pipefail
           npx --yes wrangler@4.173.1 kv namespace list | tee /tmp/portway-kv-list.txt
           grep -F '6b09f0ac73b5454b8940b0b11ec5603f' /tmp/portway-kv-list.txt
+      - name: Audit remote D1 size and state (read only)
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.173.1 d1 info portway-si-staging --json | tee /tmp/portway-d1-info.json
+          cat /tmp/portway-d1-info.json >> "$GITHUB_STEP_SUMMARY"
       - name: Audit remote D1 migration state (read only)
         run: |
           set -euo pipefail
