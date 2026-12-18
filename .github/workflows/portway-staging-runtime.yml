@@ -1,0 +1,32 @@
+name: PORTWAY SI staging runtime tests
+on:
+  pull_request:
+    branches:
+      - staging/si-handover
+    paths:
+      - 'worker.js'
+      - 'wrangler.staging.toml'
+      - 'trust-connect.mjs'
+      - 'tests/**'
+      - '.github/workflows/portway-staging-runtime.yml'
+  push:
+    branches:
+      - feature/portway-staging-runtime-diagnostics
+    paths:
+      - 'worker.js'
+      - 'wrangler.staging.toml'
+      - 'trust-connect.mjs'
+      - 'tests/**'
+      - '.github/workflows/portway-staging-runtime.yml'
+permissions:
+  contents: read
+jobs:
+  staging-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/trust-connect.test.mjs tests/staging-diagnostics.test.mjs
