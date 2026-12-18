@@ -1,0 +1,20 @@
+name: TRUST CONNECT staging tests
+on:
+  pull_request:
+    paths:
+      - "trust-connect.mjs"
+      - "tests/trust-connect.test.mjs"
+      - ".github/workflows/trust-connect-tests.yml"
+  push:
+    branches:
+      - "feature/portway-trust-connect-staging"
+jobs:
+  trust-connect-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run TRUST CONNECT mock acceptance tests
+        run: node --test tests/trust-connect.test.mjs
