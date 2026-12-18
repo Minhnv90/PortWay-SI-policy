@@ -61,7 +61,7 @@ jobs:
           check cors_denied_http test "$code" = 403
           check cors_denied_no_allow_origin bash -c '! grep -qi "^access-control-allow-origin:" /tmp/pw-headers'
 
-          probe workspace_unauth "$base/api/workspaces"
+          probe workspace_unauth -H "Origin: $origin" "$base/api/workspaces"
           check workspace_unauth_http test "$code" = 401
           check workspace_unauth_body jq -e 'type == "object" and (.error | type == "string")' /tmp/pw-body
 
