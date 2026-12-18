@@ -548,8 +548,33 @@ export default {
       }
     }
     if (request.method === "GET" && url.pathname === "/api/port-weather") return handlePortWeather(url, headers, ctx);
+    if (request.method === "POST" && url.pathname === "/api/diagnostics/kv") {
+      const h = { ...headers, "Cache-Control": "no-store" };
+      if (!env.MCP_READ_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.MCP_READ_TOKEN)
+        return Response.json({ error: "Authentication required" }, { status: 401, headers: h });
+      if (env.STAGING_DIAGNOSTICS !== "true" || !env.MEMORY_KV)
+        return Response.json({ error: "Staging KV diagnostics unavailable" }, { status: 503, headers: h });
+      const key = "__diagnostics__:portway-si:" + crypto.randomUUID();
+      const value = crypto.randomUUID();
+      const checks = { write: false, read: false, delete: false };
+      try {
+        await env.MEMORY_KV.put(key, value, { expirationTtl: 120 });
+        checks.write = true;
+        checks.read = (await env.MEMORY_KV.get(key)) === value;
+        await env.MEMORY_KV.delete(key);
+        checks.delete = (await env.MEMORY_KV.get(key)) === null;
+      } catch { /* fail closed; cleanup is attempted below */ }
+      finally {
+        if (!checks.delete) {
+          try { await env.MEMORY_KV.delete(key); } catch { /* TTL remains the final cleanup guard */ }
+        }
+      }
+      const ok = Object.values(checks).every(Boolean);
+      return Response.json({ ok, checks, delete_visibility_verified: checks.delete }, { status: ok ? 200 : 503, headers: h });
+    }
     if (request.method === "GET" && url.pathname === "/api/diagnostics/storage") {
       if (!env.MCP_READ_TOKEN || request.headers.get("Authorization") !== "Bearer " + env.MCP_READ_TOKEN) return Response.json({error:"Authentication required"},{status:401,headers:{...headers,"Cache-Control":"no-store"}});
+      if (env.STAGING_DIAGNOSTICS !== "true") return Response.json({error:"Staging diagnostics disabled"},{status:503,headers:{...headers,"Cache-Control":"no-store"}});
       const checks = {d1:"missing",kv:"missing"};
       let ragEligible = null;
       if (env.KNOWLEDGE_DB) {
