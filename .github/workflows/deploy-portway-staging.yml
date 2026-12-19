@@ -1,0 +1,89 @@
+name: PORTWAY SI staging deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portway-si-staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - name: Checkout reviewed PORTWAY staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/portway-zone-pi-env-guardrails-20261204
+
+      - name: Validate owner-provisioned staging configuration
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PI_APP_ID: ${{ vars.PI_APP_ID }}
+          PI_APP_ORIGIN: ${{ vars.PI_APP_ORIGIN }}
+          ACCESS_ISSUER: ${{ vars.ACCESS_ISSUER }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+        run: |
+          set -euo pipefail
+          grep -Fx 'name = "portway-si-staging"' wrangler.toml
+          grep -Fx 'database_name = "portway-si-staging"' wrangler.toml
+          grep -Fx 'database_id = "63a484b4-ab0f-4f9f-a299-78fca28f6755"' wrangler.toml
+          grep -Fx 'id = "6b09f0ac73b5454b8940b0b11ec5603f"' wrangler.toml
+          grep -Fx 'crons = ["0 */6 * * *"]' wrangler.toml
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "Missing staging secret CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Missing staging secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "$PI_APP_ID" || { echo "Missing staging variable PI_APP_ID (Pi Developer Portal Testnet app ID)"; exit 1; }
+          test "$PI_APP_ORIGIN" = "https://portwaysix5564.pinet.com" || { echo "PI_APP_ORIGIN must exactly match the registered PORTWAY Testnet app origin"; exit 1; }
+          printf '%s' "$ACCESS_ISSUER" | grep -Eiq '^https://[a-z0-9.-]+\.cloudflareaccess\.com/?$' || { echo "ACCESS_ISSUER must be the Cloudflare Access team issuer URL"; exit 1; }
+          test -n "$ACCESS_AUD" || { echo "Missing staging variable ACCESS_AUD (Cloudflare Access application audience tag)"; exit 1; }
+
+      - name: Install pinned Wrangler
+        run: npm install --global wrangler@4.173.1
+
+      - name: Deploy PORTWAY SI staging Worker only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PI_APP_ID: ${{ vars.PI_APP_ID }}
+          PI_APP_ORIGIN: ${{ vars.PI_APP_ORIGIN }}
+          ACCESS_ISSUER: ${{ vars.ACCESS_ISSUER }}
+          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
+        run: |
+          set -euo pipefail
+          npx wrangler deploy --config wrangler.toml \
+            --var "PI_APP_NETWORK:testnet" \
+            --var "PI_APP_ID:$PI_APP_ID" \
+            --var "PI_APP_ORIGIN:$PI_APP_ORIGIN" \
+            --var "ACCESS_ISSUER:$ACCESS_ISSUER" \
+            --var "ACCESS_AUD:$ACCESS_AUD"
+
+      - name: Verify deployed release and unauthenticated security boundaries
+        shell: bash
+        env:
+          PI_APP_ORIGIN: ${{ vars.PI_APP_ORIGIN }}
+        run: |
+          set -euo pipefail
+          base="https://portway-si-staging.nguyenminh2290.workers.dev"
+          code=$(curl -sS --max-time 30 -o /tmp/pw-status.json -w '%{http_code}' "$base/api/status")
+          test "$code" = 200
+          jq -e '.build_marker == "portway-ict-wto-pi-20261128-v1" and .release == "business-weather-knowledge-v4"' /tmp/pw-status.json
+          code=$(curl -sS --max-time 30 -H "Origin: $PI_APP_ORIGIN" -o /tmp/pw-pi.json -w '%{http_code}' "$base/api/pi/config")
+          test "$code" = 200
+          jq -e '.network == "testnet" and .sandbox == true' /tmp/pw-pi.json
+          code=$(curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' -d '{"question":"unauthorized probe","consent":true,"store":false}' -o /tmp/pw-research.json -w '%{http_code}' "$base/api/research-assist")
+          test "$code" = 401
+          code=$(curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' -d '{"query":"unauthorized probe"}' -o /tmp/pw-rag.json -w '%{http_code}' "$base/api/knowledge/search")
+          test "$code" = 401
+          code=$(curl -sS --max-time 30 "$base/api/workspaces" -o /tmp/pw-workspaces.json -w '%{http_code}')
+          test "$code" = 401
+          code=$(curl -sS --max-time 30 -X POST -H 'Content-Type: application/json' -d '{"action":"read","consent":true}' -o /tmp/pw-memory.json -w '%{http_code}' "$base/api/memory")
+          test "$code" = 401
+          echo "PASS: deployed release marker, Pi Testnet config, and five unauthenticated security boundaries."
+          echo "NOT TESTED: authenticated Access onboarding, workspace/zone D1 migration, authorized RAG, Pi token login, Memory CRUD, AI inference, and Cron execution."
