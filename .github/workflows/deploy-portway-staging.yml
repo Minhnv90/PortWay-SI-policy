@@ -1,6 +1,15 @@
 name: PORTWAY SI staging deploy
 
 on:
+  push:
+    branches:
+      - fix/portway-zone-pi-env-guardrails-20261204
+    paths:
+      - ".github/workflows/deploy-portway-staging.yml"
+      - "worker.js"
+      - "modules/**"
+      - "wrangler.toml"
+      - "migrations/**"
   workflow_dispatch:
 
 permissions:
