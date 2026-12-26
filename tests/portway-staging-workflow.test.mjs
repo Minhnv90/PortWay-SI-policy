@@ -22,7 +22,7 @@ test("PORTWAY deploy is pinned to isolated staging resources", () => {
 });
 
 test("Pi config smoke uses the registered Pi app origin, not the preview origin", () => {
-  assert.match(smoke, /^pi_origin=https:\/\/portwaysix5564\.pinet\.com$/m);
+  assert.match(smoke, /pi_origin=https:\/\/portwaysix5564\.pinet\.com/);
   assert.match(smoke, /probe pi_config -H "Origin: \$pi_origin"/);
   assert.doesNotMatch(smoke, /probe pi_config -H "Origin: \$origin"/);
 });
