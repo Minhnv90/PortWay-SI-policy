@@ -1,7 +1,16 @@
 name: PORTWAY SI staging deploy
 
-# Manual-only: a code push must never deploy without an explicit staging release action.
+# Guarded push deploy: only a commit explicitly marked [deploy-staging] may deploy staging.
 on:
+  push:
+    branches:
+      - fix/portway-zone-pi-env-guardrails-20261204
+    paths:
+      - ".github/workflows/deploy-portway-staging.yml"
+      - "worker.js"
+      - "modules/**"
+      - "wrangler.toml"
+      - "migrations/**"
   workflow_dispatch:
 
 permissions:
@@ -13,6 +22,7 @@ concurrency:
 
 jobs:
   deploy-staging:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy-staging]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
