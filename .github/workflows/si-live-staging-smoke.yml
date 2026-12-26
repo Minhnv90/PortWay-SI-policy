@@ -24,6 +24,8 @@ jobs:
           set -euo pipefail
           base=https://portway-si-staging.nguyenminh2290.workers.dev
           origin=https://portway-si-frontend-staging.nguyenminh2290.workers.dev
+          # Pi config is bound to the registered Pi Browser app origin, not the separate frontend preview origin.
+          pi_origin=https://portwaysix5564.pinet.com
           failures=0
           check() {
             name="$1"; shift
@@ -48,7 +50,7 @@ jobs:
           check status_identity jq -e '.service == "PortWay SI" and .status == "online" and .ai_configured == true and (.missing_config | length == 0)' /tmp/pw-body
           check status_build_marker jq -e '.build_marker == "portway-ict-wto-pi-20261128-v1" and .release == "business-weather-knowledge-v4"' /tmp/pw-body
 
-          probe pi_config -H "Origin: $origin" "$base/api/pi/config"
+          probe pi_config -H "Origin: $pi_origin" "$base/api/pi/config"
           check pi_config_http test "$code" = 200
           check pi_config_testnet jq -e '.network == "testnet" and .sandbox == true' /tmp/pw-body
 
