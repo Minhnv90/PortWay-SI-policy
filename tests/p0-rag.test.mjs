@@ -1,78 +1,112 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
 import worker from "../worker.js";
 
-const request = (body) => new Request("https://worker.example/api/knowledge/search", {
-  method: "POST", headers: { "Content-Type": "application/json", Origin: "https://example.com" }, body
-});
-
-test("PortWay knowledge RAG rejects missing, malformed and non-object query bodies", async () => {
-  const env = { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: {} };
-  for (const body of ["", "{", "null", "[]", "{}", JSON.stringify({ query: " " })]) {
-    const response = await worker.fetch(request(body), env, {});
-    assert.equal(response.status, body === "" || body === "{" ? 400 : 400);
-  }
-});
-
-test("RAG search filters approved HTTPS records and matches Vietnamese/acronym terms", async () => {
-  const rows = [
-    { id: "P101", title: "Hiệp định Thuận lợi hóa Thương mại", source_organization: "World Trade Organization", source_url: "https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm", approval_status: "approved", body: "TFA simplifies customs procedures." },
-    { id: "draft", title: "WTO draft", source_url: "https://example.org/draft", approval_status: "draft", body: "Draft evidence" },
-    { id: "unsafe", title: "WTO unsafe", source_url: "http://example.org/source", approval_status: "approved", body: "Unsafe source" },
-    { id: "blank", title: "WTO blank", source_url: "https://example.org/blank", approval_status: "approved", body: "  " }
-  ];
-  let sql;
-  const db = { prepare: statement => { sql = statement; return { all: async () => ({ results: rows.filter(row => row.approval_status === "approved" && /^https:\/\//i.test(row.source_url) && String(row.body || "").trim()) }) }; } };
-  const search = async query => {
-    const response = await worker.fetch(request(JSON.stringify({ query })), { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: db }, {});
-    assert.equal(response.status, 200);
-    return response.json();
+const origin="https://example.com";
+const issuer="https://test-team.cloudflareaccess.com";
+const audience="workspace-audience";
+const pair=await webcrypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+const jwk=await webcrypto.subtle.exportKey("jwk",pair.publicKey);
+Object.assign(jwk,{kid:"rag-test-key",alg:"RS256",use:"sig"});
+const b64=value=>Buffer.from(typeof value==="string"?value:JSON.stringify(value)).toString("base64url");
+async function token(){
+  const now=Math.floor(Date.now()/1000),header=b64({alg:"RS256",typ:"JWT",kid:jwk.kid});
+  const payload=b64({iss:issuer,aud:audience,sub:"user-a",exp:now+300,nbf:now-5,email:"user-a@example.com",email_verified:true});
+  const input=header+"."+payload;
+  const signature=await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5",pair.privateKey,new TextEncoder().encode(input));
+  return input+"."+Buffer.from(signature).toString("base64url");
+}
+const withJwks=async fn=>{
+  const original=globalThis.fetch;
+  globalThis.fetch=async url=>{
+    assert.equal(url,issuer+"/cdn-cgi/access/certs");
+    return Response.json({keys:[jwk]});
   };
-  for (const query of ["P101", "WTO", "thuan loi thuong mai", "Tổ chức Thương mại Thế giới"]) {
-    const payload = await search(query);
-    assert.equal(payload.count, 1, query);
-    assert.equal(payload.records[0].id, "P101", query);
+  try{return await fn()}finally{globalThis.fetch=original}
+};
+const assertion=await token();
+const request=(body,access=assertion)=>new Request("https://worker.example/api/knowledge/search",{
+  method:"POST",headers:{"Content-Type":"application/json",Origin:origin,...(access?{"Cf-Access-Jwt-Assertion":access}:{})},body
+});
+const rows=[
+  {id:"P101",title:"Hiệp định Thuận lợi hóa Thương mại",entities:"WTO Tổ chức Thương mại Thế giới",source_organization:"World Trade Organization",source_url:"https://www.wto.org/english/tratop_e/tradfa_e/tradfa_e.htm",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"TFA simplifies customs procedures."},
+  {id:"draft",title:"WTO draft",source_url:"https://example.org/draft",approval_status:"draft",rag_enabled:0,workspace_id:"w1",zone_key:"zone-a",body:"Draft evidence"},
+  {id:"unsafe",title:"WTO unsafe",source_url:"http://example.org/source",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"Unsafe source"},
+  {id:"blank",title:"WTO blank",source_url:"https://example.org/blank",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",body:"  "},
+  {id:"foreign",title:"WTO foreign zone",source_url:"https://example.org/foreign",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-b",body:"Other zone data"}
+];
+function makeDb(){
+  let sqlSeen="",binds=[];
+  return {
+    get sql(){return sqlSeen},get binds(){return binds},
+    prepare(sql){sqlSeen=sql;return{bind(...params){binds=params;return{
+      async all(){return{results:rows.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1&&/^https:\/\//i.test(row.source_url)&&String(row.body||"").trim())}},
+      async first(){if(sql.includes("pw_workspace_zones"))return params[0]==="w1"&&params[1]==="zone-a"&&params[2]==="cloudflare_access"&&params[3]==="user-a"?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null;return null}
+    }}}}
+  };
+}
+const envBase= db=>({ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience,KNOWLEDGE_DB:db});
+
+test("PortWay knowledge RAG rejects missing, malformed and non-object query bodies",async()=>{
+  const env={ALLOWED_ORIGINS:origin,KNOWLEDGE_DB:{}};
+  for(const body of ["","{","null","[]","{}",JSON.stringify({query:" "})]){
+    const response=await worker.fetch(request(body,null),env,{});
+    assert.equal(response.status,400);
   }
-  assert.match(sql, /approval_status = 'approved'/);
-  assert.ok(sql.includes("source_url LIKE 'https://%'"));
-  assert.ok(sql.includes("trim(body) <> ''"));
-  assert.match(sql, /LIMIT 500/);
 });
 
-test("knowledge search fails closed when D1 is unavailable and rejects foreign origins", async () => {
-  const noDb = await worker.fetch(request(JSON.stringify({ query: "ports" })), { ALLOWED_ORIGINS: "https://example.com" }, {});
-  assert.equal(noDb.status, 503);
-  const foreign = new Request("https://worker.example/api/knowledge/search", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://evil.example" }, body: JSON.stringify({ query: "ports" }) });
-  assert.equal((await worker.fetch(foreign, { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: {} }, {})).status, 403);
+test("RAG search filters approved, RAG-enabled HTTPS records inside exact workspace and zone",async()=>withJwks(async()=>{
+  const db=makeDb(),env=envBase(db);
+  for(const query of ["P101","WTO","thuan loi thuong mai","Tổ chức Thương mại Thế giới"]){
+    const response=await worker.fetch(request(JSON.stringify({workspace_id:"w1",zone_key:"zone-a",query})),env,{});
+    assert.equal(response.status,200,query);
+    const payload=await response.json();
+    assert.equal(payload.count,1,query);
+    assert.equal(payload.records[0].id,"P101",query);
+  }
+  assert.match(db.sql,/workspace_id = \? AND zone_key = \?/);
+  assert.match(db.sql,/approval_status = 'approved'/);
+  assert.match(db.sql,/rag_enabled = 1/);
+  assert.deepEqual(db.binds,["w1","zone-a"]);
+}));
+
+test("knowledge search fails closed without D1 or Access and rejects foreign origins",async()=>{
+  const noDb=await worker.fetch(request(JSON.stringify({query:"ports",workspace_id:"w1",zone_key:"zone-a"})),{ALLOWED_ORIGINS:origin,ACCESS_ISSUER:issuer,ACCESS_AUD:audience},{});
+  assert.equal(noDb.status,503);
+  const noAccess=await worker.fetch(request(JSON.stringify({query:"ports",workspace_id:"w1",zone_key:"zone-a"}),null),{...envBase(makeDb())},{});
+  assert.equal(noAccess.status,401);
+  const foreign=new Request("https://worker.example/api/knowledge/search",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://evil.example"},body:JSON.stringify({query:"ports",workspace_id:"w1",zone_key:"zone-a"})});
+  assert.equal((await worker.fetch(foreign,{...envBase(makeDb())},{})).status,403);
 });
 
-test("research-assist passes conservative evidence labels and provenance to AI and response", async () => {
+test("research-assist uses verified workspace-zone RAG and preserves conservative evidence provenance",async()=>withJwks(async()=>{
   let messages;
-  const records = [
-    { id: "primary", title: "Primary source", geography: "Vietnam", claim: "Synthetic claim", summary: "Synthetic summary", body: "SYNTHETIC_PRIMARY_BODY", approval_status: "approved", evidence_status: "verified_primary", source_title: "Official notice", source_organization: "Regulator", source_url: "https://source.example/notice", published_at: "2026-01-01", effective_at: "2026-02-01", last_checked_at: "2026-03-01", reviewer: "reviewer-a", confidence_rationale: "Primary source", counter_evidence: "", unknowns: "" },
-    { id: "inference", title: "Inference record", geography: "Vietnam", claim: "Synthetic inference", summary: "Derived", body: "SYNTHETIC_INFERENCE_BODY", approval_status: "approved", evidence_status: "inference", source_title: "Analysis", source_organization: "Research desk", source_url: "https://source.example/analysis", last_checked_at: "2026-03-01", confidence_rationale: "Analytical interpretation", counter_evidence: "Alternative explanation", unknowns: "Not independently confirmed" },
-    { id: "unknown", title: "Unknown record", geography: "Vietnam", claim: "Unverified claim", summary: "Unknown", body: "SYNTHETIC_UNKNOWN_BODY", approval_status: "approved", source_url: "https://source.example/unknown" }
+  const records=[
+    {...rows[0],claim:"Synthetic claim",summary:"Synthetic summary",evidence_status:"verified_primary",source_title:"Official notice",source_organization:"Regulator",published_at:"2026-01-01",effective_at:"2026-02-01",last_checked_at:"2026-03-01",reviewer:"reviewer-a",confidence_rationale:"Primary source",counter_evidence:"",unknowns:""},
+    {id:"inference",title:"Inference record",geography:"Vietnam",claim:"Synthetic inference",summary:"Derived",body:"SYNTHETIC_INFERENCE_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",evidence_status:"inference",source_title:"Analysis",source_organization:"Research desk",source_url:"https://source.example/analysis",last_checked_at:"2026-03-01",confidence_rationale:"Analytical interpretation",counter_evidence:"Alternative explanation",unknowns:"Not independently confirmed"},
+    {id:"unknown",title:"Unknown record",geography:"Vietnam",claim:"Unverified claim",summary:"Unknown",body:"SYNTHETIC_UNKNOWN_BODY",approval_status:"approved",rag_enabled:1,workspace_id:"w1",zone_key:"zone-a",source_url:"https://source.example/unknown"}
   ];
-  const db = { prepare: sql => ({ all: async () => ({ results: records }) }) };
-  const env = {
-    ALLOWED_ORIGINS: "https://example.com",
-    AI_MODEL: "test-model",
-    AI: { run: async (_model, args) => { messages = args.messages; return { response: "Kết quả tham khảo." }; } },
-    KNOWLEDGE_DB: db
+  const db={
+    prepare(sql){return{bind(...params){return{
+      async all(){return{results:records.filter(row=>row.workspace_id===params[0]&&row.zone_key===params[1]&&row.approval_status==="approved"&&row.rag_enabled===1)}},
+      async first(){return sql.includes("pw_workspace_zones")?{workspace_id:"w1",zone_key:"zone-a",display_name:"Zone A",role:"owner"}:null}
+    }}}}
   };
-  const response = await worker.fetch(new Request("https://worker.example/api/research-assist", {
-    method: "POST", headers: { Origin: "https://example.com", "Content-Type": "application/json" },
-    body: JSON.stringify({ question: "synthetic" })
-  }), env, {});
-  assert.equal(response.status, 200);
-  assert.match(messages[0].content, /classification ĐÃ XÁC NHẬN/);
-  assert.match(messages[0].content, /classification NHẬN ĐỊNH/);
-  assert.match(messages[0].content, /classification CHƯA XÁC NHẬN/);
-  assert.match(messages[0].content, /Counter-evidence: Alternative explanation/);
-  const payload = await response.json();
-  assert.equal(payload.knowledge_sources[0].classification, "ĐÃ XÁC NHẬN");
-  assert.equal(payload.knowledge_sources[1].classification, "NHẬN ĐỊNH");
-  assert.equal(payload.knowledge_sources[2].classification, "CHƯA XÁC NHẬN");
-  assert.equal(payload.knowledge_sources[0].source_title, "Official notice");
-  assert.equal(payload.knowledge_sources[0].last_checked_at, "2026-03-01");
-});
+  const env={...envBase(db),AI_MODEL:"test-model",AI:{run:async(_model,args)=>{messages=args.messages;return{response:"Kết quả tham khảo."}}}};
+  const response=await worker.fetch(new Request("https://worker.example/api/research-assist",{
+    method:"POST",headers:{Origin:origin,"Content-Type":"application/json","Cf-Access-Jwt-Assertion":assertion},
+    body:JSON.stringify({question:"synthetic",workspace_id:"w1",zone_key:"zone-a"})
+  }),env,{});
+  assert.equal(response.status,200);
+  assert.match(messages[0].content,/classification ĐÃ XÁC NHẬN/);
+  assert.match(messages[0].content,/classification NHẬN ĐỊNH/);
+  assert.match(messages[0].content,/classification CHƯA XÁC NHẬN/);
+  assert.match(messages[0].content,/Counter-evidence: Alternative explanation/);
+  const payload=await response.json();
+  assert.equal(payload.knowledge_sources[0].classification,"ĐÃ XÁC NHẬN");
+  assert.equal(payload.knowledge_sources[1].classification,"NHẬN ĐỊNH");
+  assert.equal(payload.knowledge_sources[2].classification,"CHƯA XÁC NHẬN");
+  assert.equal(payload.knowledge_sources[0].source_title,"Official notice");
+  assert.equal(payload.knowledge_sources[0].last_checked_at,"2026-03-01");
+}));

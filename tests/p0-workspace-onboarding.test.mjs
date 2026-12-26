@@ -41,7 +41,7 @@ const fakeDb = ({ batchError = null } = {}) => {
   return {
     statements,
     prepare(sql) { return { bind(...params) { statements.push({ sql, params }); return { sql, params }; } }; },
-    async batch(items) { if (batchError) throw batchError; assert.equal(items.length, 2); return items.map(() => ({ success: true })); }
+    async batch(items) { if (batchError) throw batchError; assert.equal(items.length, 4); return items.map(() => ({ success: true })); }
   };
 };
 
@@ -53,12 +53,16 @@ test("POST workspace creates workspace and owner membership from verified Access
   assert.equal(data.workspace.display_name, "CAMIL Pilot");
   assert.equal(data.workspace.role, "owner");
   assert.match(data.workspace.id, /^[0-9a-f-]{36}$/i);
-  assert.equal(db.statements.length, 2);
+  assert.equal(db.statements.length, 4);
   assert.match(db.statements[0].sql, /INSERT INTO pw_workspaces/);
   assert.deepEqual(db.statements[0].params.slice(1), ["CAMIL Pilot", "verified-owner", "cloudflare_access"]);
   assert.match(db.statements[1].sql, /INSERT INTO pw_workspace_members/);
   assert.deepEqual(db.statements[1].params, [data.workspace.id, "verified-owner", "cloudflare_access"]);
   assert.match(db.statements[1].sql, /'owner', 'active'/);
+  assert.match(db.statements[2].sql, /INSERT INTO pw_workspace_zones/);
+  assert.deepEqual(db.statements[2].params, [data.workspace.id]);
+  assert.match(db.statements[3].sql, /INSERT INTO pw_workspace_zone_members/);
+  assert.deepEqual(db.statements[3].params, [data.workspace.id, "verified-owner", "cloudflare_access"]);
 }));
 
 test("rejects missing Access assertion and ignores spoofed identity headers", async () => withJwks(async () => {
