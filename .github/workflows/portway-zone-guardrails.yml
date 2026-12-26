@@ -18,5 +18,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Execute PORTWAY SQLite integration suite
-        run: node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs tests/frontend-api-base-safety.test.mjs
+      - name: Execute PORTWAY SQLite and staging workflow safety suites
+        run: node --test tests/portway-sqlite-integration.test.mjs tests/trade-evidence.test.mjs tests/portway-worker-security.test.mjs tests/si-security-review.test.mjs tests/frontend-api-base-safety.test.mjs tests/portway-staging-workflow.test.mjs
