@@ -5,10 +5,13 @@ import { readFileSync } from "node:fs";
 const deploy = readFileSync(new URL("../.github/workflows/deploy-portway-staging.yml", import.meta.url), "utf8");
 const smoke = readFileSync(new URL("../.github/workflows/si-live-staging-smoke.yml", import.meta.url), "utf8");
 
-test("PORTWAY staging deploy is manual-only", () => {
+test("PORTWAY staging deploy requires an explicit release marker", () => {
   const triggerBlock = deploy.split(/^permissions:\s*$/m, 1)[0];
-  assert.match(triggerBlock, /^on:\s*\n\s+workflow_dispatch:\s*$/m);
-  assert.doesNotMatch(triggerBlock, /^\s+push:\s*$/m);
+  assert.match(triggerBlock, /^on:\s*\n\s+push:\s*$/m);
+  assert.match(triggerBlock, /- fix\/portway-zone-pi-env-guardrails-20261204/);
+  assert.match(triggerBlock, /^\s+workflow_dispatch:\s*$/m);
+  assert.match(deploy, /if: github\.event_name == 'workflow_dispatch' \|\| contains\(github\.event\.head_commit\.message, '\[deploy-staging\]'\)/);
+  assert.doesNotMatch(deploy, /if:\s*true/);
 });
 
 test("PORTWAY deploy is pinned to isolated staging resources", () => {
