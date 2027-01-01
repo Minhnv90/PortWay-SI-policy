@@ -26,7 +26,7 @@ function workspaceDb(db = null) {
   return {
     prepare(sql) {
       if (sql.includes('pw_workspace_members')) {
-        return { bind() { return { first: async () => ({ workspace_id: 'workspace-test', display_name: 'Test Workspace', role: 'owner' }) }; } };
+        return { bind(workspaceId) { return { first: async () => workspaceId === 'workspace-test' ? ({ workspace_id: 'workspace-test', display_name: 'Test Workspace', role: 'owner' }) : null }; } };
       }
       if (db?.prepare) return db.prepare(sql);
       return { bind() { return { all: async () => ({ results: [] }), first: async () => null }; } };
@@ -206,4 +206,23 @@ test('redirected Pi identity cannot read Memory or add preferences to chat', asy
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test("knowledge search denies a different workspace before knowledge retrieval", async () => {
+  let retrievals = 0;
+  const db = workspaceDb({ prepare() { retrievals++; return { all: async () => ({ results: [] }) }; } });
+  const response = await worker.fetch(req("/api/knowledge/search", JSON.stringify({ query: "logistics", workspace_id: "victim-workspace" })), { ...env, KNOWLEDGE_DB: db }, {});
+  assert.equal(response.status, 403);
+  assert.equal(retrievals, 0);
+});
+
+test("research assist denies a different workspace before AI or Memory", async () => {
+  let aiCalls = 0;
+  let memoryCalls = 0;
+  const db = workspaceDb();
+  const isolated = { ...env, KNOWLEDGE_DB: db, MEMORY_KV: { async get() { memoryCalls++; return null; } }, AI: { async run() { aiCalls++; return { response: "must not run" }; } } };
+  const response = await worker.fetch(req("/api/research-assist", JSON.stringify({ question: "logistics", workspace_id: "victim-workspace", memoryConsent: true })), isolated, {});
+  assert.equal(response.status, 403);
+  assert.equal(aiCalls, 0);
+  assert.equal(memoryCalls, 0);
 });
