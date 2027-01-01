@@ -26,10 +26,10 @@ function workspaceDb(db = null) {
   return {
     prepare(sql) {
       if (sql.includes('pw_workspace_members')) {
-        return { first: async () => ({ workspace_id: 'workspace-test', display_name: 'Test Workspace', role: 'owner' }) };
+        return { bind() { return { first: async () => ({ workspace_id: 'workspace-test', display_name: 'Test Workspace', role: 'owner' }) }; } };
       }
       if (db?.prepare) return db.prepare(sql);
-      return { all: async () => ({ results: [] }), first: async () => null };
+      return { bind() { return { all: async () => ({ results: [] }), first: async () => null }; } };
     }
   };
 }
