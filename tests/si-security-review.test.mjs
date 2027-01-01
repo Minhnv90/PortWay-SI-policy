@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.js';
-const env={ALLOWED_ORIGINS:'https://example.com',AI_MODEL:'mock',AI:{run:async()=>({response:'Test answer'})}};
+const env={ALLOWED_ORIGINS:'https://example.com',AI_MODEL:'mock',STAGING_DIAGNOSTICS:'true',AI:{run:async()=>({response:'Test answer'})}};
 const req=(path,body,headers={})=>new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com',...headers},body});
 test('missing Pi token rejected',async()=>assert.equal((await worker.fetch(req('/api/pi/verify','{}'),env,{})).status,401));
 test('invalid research body rejected',async()=>{for(const body of ['null','[]','{','{}'])assert.equal((await worker.fetch(req('/api/research-assist',body),env,{})).status,400)});
