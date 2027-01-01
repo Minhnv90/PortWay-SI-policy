@@ -480,11 +480,11 @@ async function handleKnowledge(request, env, headers, url) {
   if (url.pathname === "/api/knowledge/search" && request.method === "POST") {
     let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return Response.json({ error: "Invalid search body." }, { status: 400, headers });
+    const query = safeText(body.query, 1000);
+    if (!query) return Response.json({ error: "A search query is required." }, { status: 400, headers });
     const access = await authorizeWorkspaceRequest(request, env, body.workspace_id);
     if (!access.ok) return Response.json({ error: access.error }, { status: access.status, headers: { ...headers, "Cache-Control": "no-store" } });
     if (!env.KNOWLEDGE_DB) return Response.json({ error: "Knowledge database is not configured." }, { status: 503, headers });
-    const query = safeText(body.query, 1000);
-    if (!query) return Response.json({ error: "A search query is required." }, { status: 400, headers });
     const records = await searchKnowledge(env, query, 8);
     return Response.json({ records, count: records.length, mode: "approved_records_keyword_search", workspace_id: access.workspace.id }, { headers: { ...headers, "Cache-Control": "no-store" } });
   }
@@ -626,13 +626,13 @@ export default {
     try { body = await request.json(); if (!body || typeof body !== "object" || Array.isArray(body)) throw new TypeError("Expected JSON object"); } catch {
       return Response.json({ error: "Invalid JSON." }, { status: 400, headers });
     }
+    const question = typeof body.question === "string" ? body.question.trim() : "";
+    if (!question || question.length > 8000) return Response.json({ error: "Question must contain 1–8000 characters." }, { status: 400, headers });
     const access = await authorizeWorkspaceRequest(request, env, body.workspace_id);
     if (!access.ok) return Response.json({ error: access.error }, { status: access.status, headers: { ...headers, "Cache-Control": "no-store" } });
     if (typeof env.AI?.run !== "function" || !env.AI_MODEL) {
       return Response.json({ error: "AI service is not configured. Missing: " + [typeof env.AI?.run === "function" ? null : "AI", env.AI_MODEL ? null : "AI_MODEL"].filter(Boolean).join(", ") }, { status: 503, headers });
     }
-    const question = typeof body.question === "string" ? body.question.trim() : "";
-    if (!question || question.length > 8000) return Response.json({ error: "Question must contain 1–8000 characters." }, { status: 400, headers });
     const evidence = Array.isArray(body.evidence) ? body.evidence.slice(0, 8).map(item => ({
       title: String(item?.title || "").slice(0, 300),
       url: String(item?.url || "").slice(0, 1000),
