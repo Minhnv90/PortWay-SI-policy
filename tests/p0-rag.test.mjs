@@ -23,8 +23,8 @@ globalThis.fetch = async (url, options) => String(url) === ACCESS_ISSUER + "/cdn
 
 const workspaceDb = db => ({
   prepare(sql) {
-    if (sql.includes("pw_workspace_members")) return { first: async () => ({ workspace_id: "workspace-test", display_name: "Test Workspace", role: "owner" }) };
-    return db?.prepare ? db.prepare(sql) : { all: async () => ({ results: [] }), first: async () => null };
+    if (sql.includes("pw_workspace_members")) return { bind() { return { first: async () => ({ workspace_id: "workspace-test", display_name: "Test Workspace", role: "owner" }) }; } };
+    return db?.prepare ? db.prepare(sql) : { bind() { return { all: async () => ({ results: [] }), first: async () => null }; } };
   }
 });
 const request = (body) => {
