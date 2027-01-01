@@ -1,8 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
 import worker from '../worker.js';
-const env={ALLOWED_ORIGINS:'https://example.com',AI_MODEL:'mock',AI:{run:async()=>({response:'Test answer'})}};
-const req=(path,body,headers={})=>new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com',...headers},body});
+
+const ACCESS_ISSUER = 'https://portway-test.cloudflareaccess.com';
+const ACCESS_AUD = 'portway-test-audience';
+const accessPair = await webcrypto.subtle.generateKey(
+  { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: 'SHA-256' },
+  true, ['sign', 'verify']
+);
+const accessJwk = await webcrypto.subtle.exportKey('jwk', accessPair.publicKey);
+Object.assign(accessJwk, { kid: 'portway-test-key', alg: 'RS256', use: 'sig' });
+const b64 = value => Buffer.from(JSON.stringify(value)).toString('base64url');
+const jwtHeader = b64({ alg: 'RS256', typ: 'JWT', kid: 'portway-test-key' });
+const jwtClaims = b64({ iss: ACCESS_ISSUER, aud: ACCESS_AUD, sub: 'test-workspace-owner', exp: 4102444800, nbf: 0 });
+const jwtInput = jwtHeader + '.' + jwtClaims;
+const accessSignature = await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5', accessPair.privateKey, new TextEncoder().encode(jwtInput));
+const ACCESS_TOKEN = jwtInput + '.' + Buffer.from(accessSignature).toString('base64url');
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, options) => {
+  if (String(url) === ACCESS_ISSUER + '/cdn-cgi/access/certs') return Response.json({ keys: [accessJwk] });
+  return originalFetch(url, options);
+};
+function workspaceDb(db = null) {
+  return {
+    prepare(sql) {
+      if (sql.includes('pw_workspace_members')) {
+        return { first: async () => ({ workspace_id: 'workspace-test', display_name: 'Test Workspace', role: 'owner' }) };
+      }
+      if (db?.prepare) return db.prepare(sql);
+      return { all: async () => ({ results: [] }), first: async () => null };
+    }
+  };
+}
+const env={
+  ALLOWED_ORIGINS:'https://example.com',
+  ACCESS_ISSUER,
+  ACCESS_AUD,
+  KNOWLEDGE_DB:workspaceDb(),
+  AI_MODEL:'mock',
+  AI:{run:async()=>({response:'Test answer'})}
+};
+const req=(path,body,headers={})=>{
+  let finalBody=body;
+  if ((path==='/api/research-assist'||path==='/api/knowledge/search') && typeof body==='string') {
+    try { const parsed=JSON.parse(body); if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)) finalBody=JSON.stringify({...parsed,workspace_id:parsed.workspace_id||'workspace-test'}); } catch {}
+  }
+  return new Request('https://worker.example'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com','Cf-Access-Jwt-Assertion':ACCESS_TOKEN,...headers},body:finalBody});
+};
 test('missing Pi token rejected',async()=>assert.equal((await worker.fetch(req('/api/pi/verify','{}'),env,{})).status,401));
 test('invalid research body rejected',async()=>{for(const body of ['null','[]','{','{}'])assert.equal((await worker.fetch(req('/api/research-assist',body),env,{})).status,400)});
 test('AI response and provider error',async()=>{const r=await worker.fetch(req('/api/research-assist',JSON.stringify({question:'Test logistics'})),env,{});assert.equal(r.status,200);assert.equal((await r.json()).answer,'Test answer');const bad={...env,AI:{run:async()=>{throw Error('mock failure')}}};assert.equal((await worker.fetch(req('/api/research-assist',JSON.stringify({question:'Test logistics'})),bad,{})).status,502)});
@@ -10,7 +55,7 @@ test('untrusted origin rejected',async()=>assert.equal((await worker.fetch(req('
 
 test('knowledge search rejects malformed JSON objects',async()=>{for(const body of ['null','[]','{','{}']){const request=new Request('https://worker.example/api/knowledge/search',{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com'},body});const response=await worker.fetch(request,{ALLOWED_ORIGINS:'https://example.com',KNOWLEDGE_DB:{}},{});assert.equal(response.status,400);}});
 
-test('RAG uses bound parameters and approved HTTPS nonempty source filters',async()=>{let sql,params;const record={title:'Test logistics',approval_status:'approved',source_url:'https://example.com/source',body:'Synthetic evidence'};const db={prepare:s=>{sql=s;return {all:async()=>({results:[record]})}}};const response=await worker.fetch(req('/api/knowledge/search',JSON.stringify({query:'logistics'})),{...env,KNOWLEDGE_DB:db},{});assert.equal(response.status,200);assert.equal((await response.json()).count,1);assert.match(sql,/approval_status = 'approved'/);assert.match(sql,/source_url LIKE 'https:\/\/%'/);assert.match(sql,/trim\(body\) <> ''/);assert.match(sql,/LIMIT 500/);assert.ok(!sql.includes('logistics'));});
+test('RAG uses bound parameters and approved HTTPS nonempty source filters',async()=>{let sql,params;const record={title:'Test logistics',approval_status:'approved',source_url:'https://example.com/source',body:'Synthetic evidence'};const db={prepare:s=>{sql=s;return {all:async()=>({results:[record]})}}};const response=await worker.fetch(req('/api/knowledge/search',JSON.stringify({query:'logistics'})),{...env,KNOWLEDGE_DB:workspaceDb(db)},{});assert.equal(response.status,200);assert.equal((await response.json()).count,1);assert.match(sql,/approval_status = 'approved'/);assert.match(sql,/source_url LIKE 'https:\/\/%'/);assert.match(sql,/trim\(body\) <> ''/);assert.match(sql,/LIMIT 500/);assert.ok(!sql.includes('logistics'));});
 
 test('storage diagnostics read only and fail closed',async()=>{const request=(token='test-read-token')=>new Request('https://worker.example/api/diagnostics/storage',{headers:{Origin:'https://example.com',Authorization:'Bearer '+token}});const protectedEnv={...env,MCP_READ_TOKEN:'test-read-token'};const db={prepare:()=>({first:async()=>({total:2})})};const kv={get:async()=>null,put:async()=>assert.fail('Unexpected write'),delete:async()=>assert.fail('Unexpected delete')};assert.equal((await worker.fetch(request('wrong'),{...protectedEnv,KNOWLEDGE_DB:{prepare:()=>assert.fail('Unauthorized read')}},{})).status,401);assert.equal((await worker.fetch(request(),env,{})).status,401);const good=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:kv},{});assert.equal(good.status,200);assert.equal((await good.json()).rag_eligible,2);const missing=await worker.fetch(request(),protectedEnv,{});assert.equal(missing.status,503);const failed=await worker.fetch(request(),{...protectedEnv,KNOWLEDGE_DB:db,MEMORY_KV:{get:async()=>{throw Error('outage')}}},{});assert.equal(failed.status,503);});
 
@@ -79,7 +124,7 @@ test('RAG executes actual staging schema and returns approved WTO source for its
     insert.run('generic', 'Port logistics', 'Thông tin logistics.', 'Logistics data', 'Other publisher', 'https://example.invalid/port', 'approved', 'unknown', '2026-11-28');
     const d1 = { prepare: sql => ({ all: async () => ({ results: db.prepare(sql).all() }) }) };
     const query = async (q) => {
-      const result = await worker.fetch(req('/api/knowledge/search', JSON.stringify({ query: q })), {...env,KNOWLEDGE_DB:d1}, {});
+      const result = await worker.fetch(req('/api/knowledge/search', JSON.stringify({ query: q })), {...env,KNOWLEDGE_DB:workspaceDb(d1)}, {});
       assert.equal(result.status, 200);
       return (await result.json()).records;
     };
