@@ -4,7 +4,7 @@ import { knowledgeMcp } from "./modules/knowledge-mcp.mjs";
 import { preferenceMemory, memoryContext } from "./modules/memory.mjs";
 import { verifyPiIdentity } from "./modules/pi-auth.mjs";
 import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
-import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
+import { listWorkspaceMemberships, resolveWorkspaceMembership } from "./modules/workspace-auth.mjs";
 import { handleTradeEvidence } from "./modules/trade-evidence.mjs";
 const localPortWayKnowledge = [
   {
