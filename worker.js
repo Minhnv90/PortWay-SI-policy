@@ -4,7 +4,7 @@ import { knowledgeMcp } from "./modules/knowledge-mcp.mjs";
 import { preferenceMemory, memoryContext } from "./modules/memory.mjs";
 import { verifyPiIdentity } from "./modules/pi-auth.mjs";
 import { verifyCloudflareAccess } from "./modules/cloudflare-access.mjs";
-import { listWorkspaceMemberships } from "./modules/workspace-auth.mjs";
+import { listWorkspaceMemberships, resolveWorkspaceMembership } from "./modules/workspace-auth.mjs";
 import { handleTradeEvidence } from "./modules/trade-evidence.mjs";
 const localPortWayKnowledge = [
   {
@@ -454,15 +454,39 @@ async function searchKnowledge(env, question, limit = 5) {
   scored.sort((a, b) => b.score - a.score);
   return scored.slice(0, Math.max(1, Math.min(8, limit))).map(item => item.record);
 }
+async function authorizeWorkspaceRequest(request, env, workspaceId) {
+  const identity = await verifyCloudflareAccess(request, env);
+  if (identity.kind === "missing" || identity.kind === "rejected") {
+    return { ok: false, status: 401, error: "Cloudflare Access authentication required." };
+  }
+  if (identity.kind !== "verified") {
+    return { ok: false, status: 503, error: identity.kind === "misconfigured"
+      ? "Enterprise sign-in is not configured."
+      : "Enterprise identity verification unavailable." };
+  }
+  if (typeof workspaceId !== "string" || !workspaceId.trim() || workspaceId.length > 128) {
+    return { ok: false, status: 400, error: "A valid workspace_id is required." };
+  }
+  try {
+    const workspace = await resolveWorkspaceMembership(env, identity.principal, workspaceId);
+    if (!workspace) return { ok: false, status: 403, error: "Active workspace membership required." };
+    return { ok: true, principal: identity.principal, workspace };
+  } catch {
+    return { ok: false, status: 503, error: "Workspace authorization unavailable." };
+  }
+}
+
 async function handleKnowledge(request, env, headers, url) {
   if (url.pathname === "/api/knowledge/search" && request.method === "POST") {
-    if (!env.KNOWLEDGE_DB) return Response.json({ error: "Knowledge database is not configured." }, { status: 503, headers });
     let body; try { body = await request.json(); } catch { return Response.json({ error: "Invalid JSON." }, { status: 400, headers }); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return Response.json({ error: "Invalid search body." }, { status: 400, headers });
     const query = safeText(body.query, 1000);
     if (!query) return Response.json({ error: "A search query is required." }, { status: 400, headers });
+    const access = await authorizeWorkspaceRequest(request, env, body.workspace_id);
+    if (!access.ok) return Response.json({ error: access.error }, { status: access.status, headers: { ...headers, "Cache-Control": "no-store" } });
+    if (!env.KNOWLEDGE_DB) return Response.json({ error: "Knowledge database is not configured." }, { status: 503, headers });
     const records = await searchKnowledge(env, query, 8);
-    return Response.json({ records, count: records.length, mode: "approved_records_keyword_search" }, { headers });
+    return Response.json({ records, count: records.length, mode: "approved_records_keyword_search", workspace_id: access.workspace.id }, { headers: { ...headers, "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/api/admin/knowledge/upsert" && request.method === "POST") {
     const auth = request.headers.get("Authorization") || "";
@@ -598,15 +622,17 @@ export default {
     if (url.pathname !== "/api/research-assist" || request.method !== "POST") {
       return Response.json({ error: "Not found" }, { status: 404, headers });
     }
-    if (typeof env.AI?.run !== "function" || !env.AI_MODEL) {
-      return Response.json({ error: "AI service is not configured. Missing: " + [typeof env.AI?.run === "function" ? null : "AI", env.AI_MODEL ? null : "AI_MODEL"].filter(Boolean).join(", ") }, { status: 503, headers });
-    }
     let body;
     try { body = await request.json(); if (!body || typeof body !== "object" || Array.isArray(body)) throw new TypeError("Expected JSON object"); } catch {
       return Response.json({ error: "Invalid JSON." }, { status: 400, headers });
     }
     const question = typeof body.question === "string" ? body.question.trim() : "";
     if (!question || question.length > 8000) return Response.json({ error: "Question must contain 1–8000 characters." }, { status: 400, headers });
+    const access = await authorizeWorkspaceRequest(request, env, body.workspace_id);
+    if (!access.ok) return Response.json({ error: access.error }, { status: access.status, headers: { ...headers, "Cache-Control": "no-store" } });
+    if (typeof env.AI?.run !== "function" || !env.AI_MODEL) {
+      return Response.json({ error: "AI service is not configured. Missing: " + [typeof env.AI?.run === "function" ? null : "AI", env.AI_MODEL ? null : "AI_MODEL"].filter(Boolean).join(", ") }, { status: 503, headers });
+    }
     const evidence = Array.isArray(body.evidence) ? body.evidence.slice(0, 8).map(item => ({
       title: String(item?.title || "").slice(0, 300),
       url: String(item?.url || "").slice(0, 1000),

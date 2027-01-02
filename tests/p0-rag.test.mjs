@@ -1,13 +1,44 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
 import worker from "../worker.js";
 
-const request = (body) => new Request("https://worker.example/api/knowledge/search", {
-  method: "POST", headers: { "Content-Type": "application/json", Origin: "https://example.com" }, body
+const ACCESS_ISSUER = "https://portway-rag-test.cloudflareaccess.com";
+const ACCESS_AUD = "portway-rag-audience";
+const pair = await webcrypto.subtle.generateKey(
+  { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1,0,1]), hash: "SHA-256" },
+  true, ["sign", "verify"]
+);
+const jwk = await webcrypto.subtle.exportKey("jwk", pair.publicKey);
+Object.assign(jwk, { kid: "portway-rag-key", alg: "RS256", use: "sig" });
+const b64 = value => Buffer.from(JSON.stringify(value)).toString("base64url");
+const h = b64({ alg: "RS256", typ: "JWT", kid: "portway-rag-key" });
+const p = b64({ iss: ACCESS_ISSUER, aud: ACCESS_AUD, sub: "rag-test-owner", exp: 4102444800, nbf: 0 });
+const input = h + "." + p;
+const sig = await webcrypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(input));
+const token = input + "." + Buffer.from(sig).toString("base64url");
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, options) => String(url) === ACCESS_ISSUER + "/cdn-cgi/access/certs"
+  ? Response.json({ keys: [jwk] }) : originalFetch(url, options);
+
+const workspaceDb = db => ({
+  prepare(sql) {
+    if (sql.includes("pw_workspace_members")) return { bind(workspaceId) { return { first: async () => workspaceId === "workspace-test" ? ({ workspace_id: "workspace-test", display_name: "Test Workspace", role: "owner" }) : null }; } };
+    return db?.prepare ? db.prepare(sql) : { bind() { return { all: async () => ({ results: [] }), first: async () => null }; } };
+  }
 });
+const request = (body) => {
+  let finalBody = body;
+  if (typeof body === "string") {
+    try { const value = JSON.parse(body); if (value && typeof value === "object" && !Array.isArray(value)) finalBody = JSON.stringify({ ...value, workspace_id: value.workspace_id || "workspace-test" }); } catch {}
+  }
+  return new Request("https://worker.example/api/knowledge/search", {
+    method: "POST", headers: { "Content-Type": "application/json", Origin: "https://example.com", "Cf-Access-Jwt-Assertion": token }, body: finalBody
+  });
+};
 
 test("PortWay knowledge RAG rejects missing, malformed and non-object query bodies", async () => {
-  const env = { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: {} };
+  const env = { ALLOWED_ORIGINS: "https://example.com", ACCESS_ISSUER, ACCESS_AUD, KNOWLEDGE_DB: workspaceDb({}) };
   for (const body of ["", "{", "null", "[]", "{}", JSON.stringify({ query: " " })]) {
     const response = await worker.fetch(request(body), env, {});
     assert.equal(response.status, body === "" || body === "{" ? 400 : 400);
@@ -24,7 +55,7 @@ test("RAG search filters approved HTTPS records and matches Vietnamese/acronym t
   let sql;
   const db = { prepare: statement => { sql = statement; return { all: async () => ({ results: rows.filter(row => row.approval_status === "approved" && /^https:\/\//i.test(row.source_url) && String(row.body || "").trim()) }) }; } };
   const search = async query => {
-    const response = await worker.fetch(request(JSON.stringify({ query })), { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: db }, {});
+    const response = await worker.fetch(request(JSON.stringify({ query })), { ALLOWED_ORIGINS: "https://example.com", ACCESS_ISSUER, ACCESS_AUD, KNOWLEDGE_DB: workspaceDb(db) }, {});
     assert.equal(response.status, 200);
     return response.json();
   };
@@ -43,7 +74,7 @@ test("knowledge search fails closed when D1 is unavailable and rejects foreign o
   const noDb = await worker.fetch(request(JSON.stringify({ query: "ports" })), { ALLOWED_ORIGINS: "https://example.com" }, {});
   assert.equal(noDb.status, 503);
   const foreign = new Request("https://worker.example/api/knowledge/search", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://evil.example" }, body: JSON.stringify({ query: "ports" }) });
-  assert.equal((await worker.fetch(foreign, { ALLOWED_ORIGINS: "https://example.com", KNOWLEDGE_DB: {} }, {})).status, 403);
+  assert.equal((await worker.fetch(foreign, { ALLOWED_ORIGINS: "https://example.com", ACCESS_ISSUER, ACCESS_AUD, KNOWLEDGE_DB: workspaceDb({}) }, {})).status, 403);
 });
 
 test("research-assist passes conservative evidence labels and provenance to AI and response", async () => {
@@ -56,13 +87,14 @@ test("research-assist passes conservative evidence labels and provenance to AI a
   const db = { prepare: sql => ({ all: async () => ({ results: records }) }) };
   const env = {
     ALLOWED_ORIGINS: "https://example.com",
+    ACCESS_ISSUER, ACCESS_AUD,
     AI_MODEL: "test-model",
     AI: { run: async (_model, args) => { messages = args.messages; return { response: "Kết quả tham khảo." }; } },
-    KNOWLEDGE_DB: db
+    KNOWLEDGE_DB: workspaceDb(db)
   };
   const response = await worker.fetch(new Request("https://worker.example/api/research-assist", {
     method: "POST", headers: { Origin: "https://example.com", "Content-Type": "application/json" },
-    body: JSON.stringify({ question: "synthetic" })
+    body: JSON.stringify({ question: "synthetic", workspace_id: "workspace-test" }), headers: { Origin: "https://example.com", "Content-Type": "application/json", "Cf-Access-Jwt-Assertion": token }
   }), env, {});
   assert.equal(response.status, 200);
   assert.match(messages[0].content, /classification ĐÃ XÁC NHẬN/);
